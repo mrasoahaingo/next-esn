@@ -1,11 +1,17 @@
 'use client';
 
 import { useMemo } from 'react';
+import dynamic from 'next/dynamic';
 import { BarChart3 } from 'lucide-react';
 import type { PositioningAnalysis } from '@/lib/schema';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Panel, PanelBody, PanelFooter, PanelHeader } from '@/components/app/panel';
-import { computeCategoryCoverage, type CategoryCoverage } from './matching-readout';
+import {
+  buildExperienceBars,
+  computeCategoryCoverage,
+  groupSkillsByCategory,
+  type CategoryCoverage,
+} from './matching-readout';
 
 interface MatchingReadoutProps {
   analysis: Partial<PositioningAnalysis> | null;
@@ -22,10 +28,33 @@ const SEGMENTS: ReadonlyArray<{
   { key: 'missing', label: 'Manquant', className: 'bg-primary/30' },
 ];
 
+function ChartsSkeleton(): React.JSX.Element {
+  return (
+    <div className="flex flex-col gap-3" aria-busy="true">
+      <Skeleton className="h-3.5 w-1/3 animate-none" />
+      <Skeleton className="h-[190px] w-full animate-none rounded-lg" />
+    </div>
+  );
+}
+
+/** recharts est lourd et `page.tsx` importe ce panneau statiquement : le découpage se fait ici. */
+const MatchingCharts = dynamic(() => import('./MatchingCharts').then((m) => m.MatchingCharts), {
+  loading: () => <ChartsSkeleton />,
+});
+
 function describeRow(row: CategoryCoverage): string {
   return `${row.category} : ${row.strong} fort${row.strong > 1 ? 's' : ''}, ${row.partial} partiel${
     row.partial > 1 ? 's' : ''
   }, ${row.missing} manquant${row.missing > 1 ? 's' : ''} sur ${row.total}`;
+}
+
+function SubHeading({ children, count }: { children: React.ReactNode; count: number }): React.JSX.Element {
+  return (
+    <div className="flex items-center gap-2">
+      <h3 className="text-xs font-semibold text-foreground">{children}</h3>
+      <span className="font-mono text-xs tabular-nums text-muted-foreground">{count}</span>
+    </div>
+  );
 }
 
 function CoverageBar({ row }: { row: CategoryCoverage }) {
@@ -59,14 +88,24 @@ function CoverageBar({ row }: { row: CategoryCoverage }) {
 }
 
 /**
- * Panneau de droite de l'étape 1 : une barre par catégorie de compétence, une seule
- * teinte (`primary`) dont la clarté dit le niveau. Rien d'autre : lacunes et
- * expériences restent dans la colonne de gauche.
+ * Panneau de droite de l'étape 1 : d'abord une barre par catégorie de compétence,
+ * une seule teinte (`primary`) dont la clarté dit le niveau ; puis, chargés à la
+ * demande, un radar `primary` par catégorie (liste à pastilles sous trois
+ * compétences) et la pertinence des expériences en barres colorées par statut.
+ * Lacunes et détail des expériences restent dans la colonne de gauche.
  */
 export function MatchingReadout({ analysis, isAnalyzing }: MatchingReadoutProps) {
   const rows = useMemo(
     () => computeCategoryCoverage(analysis?.skillMatches ?? []),
     [analysis?.skillMatches],
+  );
+  const groups = useMemo(
+    () => groupSkillsByCategory(analysis?.skillMatches ?? []),
+    [analysis?.skillMatches],
+  );
+  const bars = useMemo(
+    () => buildExperienceBars(analysis?.experienceRelevance ?? []),
+    [analysis?.experienceRelevance],
   );
 
   return (
@@ -76,15 +115,21 @@ export function MatchingReadout({ analysis, isAnalyzing }: MatchingReadoutProps)
         icon={BarChart3}
         title="Lecture du matching"
         count={rows.length > 0 ? `${rows.length} catégorie${rows.length > 1 ? 's' : ''}` : undefined}
-        description="Couverture des compétences attendues, par catégorie."
+        description="Couverture des compétences par catégorie, radars par catégorie et pertinence des expériences."
       />
       <PanelBody>
         {rows.length > 0 ? (
-          <ul className="flex flex-col gap-4">
-            {rows.map((row) => (
-              <CoverageBar key={row.category} row={row} />
-            ))}
-          </ul>
+          <div className="flex flex-col gap-5">
+            <div className="flex flex-col gap-3">
+              <SubHeading count={rows.length}>Couverture par catégorie</SubHeading>
+              <ul className="flex flex-col gap-4">
+                {rows.map((row) => (
+                  <CoverageBar key={row.category} row={row} />
+                ))}
+              </ul>
+            </div>
+            <MatchingCharts groups={groups} bars={bars} />
+          </div>
         ) : isAnalyzing ? (
           <ul className="flex flex-col gap-4" aria-busy="true" aria-label="Analyse des compétences en cours">
             {[0, 1, 2].map((i) => (
