@@ -2,17 +2,23 @@ import { describe, expect, it } from 'vitest';
 import {
   ALL_SKILLS_CATEGORY,
   BAR_LABEL_MAX,
+  buildCategoryDots,
   buildExperienceBars,
+  buildExperienceTimeline,
   computeCategoryCoverage,
   countStrongSkills,
   DEFAULT_SKILL_CATEGORY,
   groupSkillsByCategory,
   normalizeRelevance,
+  parseExperiencePeriod,
   RADAR_LABEL_MAX,
   RADAR_MIN_SKILLS,
+  RELEVANCE_FILL,
   relevanceToScore,
   selectRadarGroups,
   splitExperienceLabel,
+  TIMELINE_MAX_TICKS,
+  TIMELINE_MIN_WIDTH_PERCENT,
   truncateLabel,
 } from './matching-readout';
 
@@ -338,5 +344,140 @@ describe('splitExperienceLabel', () => {
   it('buildExperienceBars porte le libellé en deux lignes', () => {
     const [bar] = buildExperienceBars([{ experience: 'Dev @ Acme (2020 → 2021)', relevance: 'high' }]);
     expect(bar.label).toEqual({ role: 'Dev', detail: 'Acme · 2020 → 2021' });
+  });
+});
+
+describe('parseExperiencePeriod', () => {
+  const ref = new Date(Date.UTC(2026, 10, 1));
+  const M = (year: number, month: number) => year * 12 + month;
+
+  it('lit un mois de début et un mois de fin en français', () => {
+    expect(parseExperiencePeriod('Dev @ Acme (Octobre 2021 → Janvier 2023)', ref)).toEqual({
+      start: M(2021, 9),
+      end: M(2023, 0),
+    });
+  });
+
+  it('borne « présent », « aujourd’hui » et « en cours » au mois de référence', () => {
+    expect(parseExperiencePeriod('Dev @ Acme (mars 2022 → présent)', ref)).toEqual({ start: M(2022, 2), end: M(2026, 10) });
+    expect(parseExperiencePeriod('Dev @ Acme (Mars 2022 → aujourd’hui)', ref)).toEqual({
+      start: M(2022, 2),
+      end: M(2026, 10),
+    });
+    expect(parseExperiencePeriod('Dev @ Acme (2022 → en cours)', ref)).toEqual({ start: M(2022, 0), end: M(2026, 10) });
+  });
+
+  it('étend une année seule de janvier à décembre', () => {
+    expect(parseExperiencePeriod('Dev @ Acme (2019 → 2021)', ref)).toEqual({ start: M(2019, 0), end: M(2021, 11) });
+    expect(parseExperiencePeriod('Consultant (2020)', ref)).toEqual({ start: M(2020, 0), end: M(2020, 11) });
+  });
+
+  it('échange des bornes inversées, rend null sans date, finit en décembre avec un seul mois', () => {
+    expect(parseExperiencePeriod('Dev @ Acme (janv. 2023 → nov. 2022)', ref)).toEqual({
+      start: M(2022, 10),
+      end: M(2023, 0),
+    });
+    expect(parseExperiencePeriod('Dev @ Acme', ref)).toBeNull();
+    expect(parseExperiencePeriod('Dev @ Acme (Mars 2022)', ref)).toEqual({ start: M(2022, 2), end: M(2022, 11) });
+  });
+});
+
+describe('buildExperienceTimeline', () => {
+  const ref = new Date(Date.UTC(2026, 10, 1));
+
+  it('rend null sans barre ou dès qu’une période ne se lit pas', () => {
+    expect(buildExperienceTimeline([], ref)).toBeNull();
+    const bars = buildExperienceBars([
+      { experience: 'Dev @ Acme (2021 → 2022)', relevance: 'high' },
+      { experience: 'Freelance', relevance: 'low' },
+    ]);
+    expect(buildExperienceTimeline(bars, ref)).toBeNull();
+  });
+
+  it('place chaque expérience sur la frise en pourcentages, dans l’ordre d’entrée', () => {
+    const bars = buildExperienceBars([
+      { experience: 'Dev @ Acme (2021 → 2022)', relevance: 'high' },
+      { experience: 'Lead @ Globex (2023 → présent)', relevance: 'low' },
+    ]);
+    const timeline = buildExperienceTimeline(bars, ref);
+    expect(timeline).not.toBeNull();
+    if (!timeline) return;
+    expect(timeline.from).toBe(2021 * 12);
+    expect(timeline.to).toBe(2026 * 12 + 10);
+    expect(timeline.rows).toHaveLength(2);
+    expect(timeline.rows[0].leftPercent).toBe(0);
+    expect(timeline.rows[0].widthPercent).toBeCloseTo((24 / 71) * 100, 1);
+    expect(timeline.rows[1].leftPercent).toBeCloseTo((24 / 71) * 100, 1);
+    expect(timeline.rows[0].fill).toBe('var(--success)');
+    expect(timeline.rows[0].fill).toBe(RELEVANCE_FILL.strong);
+    expect(timeline.rows[0].description).toBe('Dev, Acme, 2021 → 2022, pertinence forte');
+    expect(timeline.rows[1].label).toEqual(splitExperienceLabel('Lead @ Globex (2023 → présent)'));
+  });
+
+  it('ne descend jamais sous la largeur minimale', () => {
+    expect(TIMELINE_MIN_WIDTH_PERCENT).toBe(1.5);
+    const bars = buildExperienceBars([
+      { experience: 'Dev @ Acme (Janvier 2006 → Décembre 2025)', relevance: 'high' },
+      { experience: 'Stage @ Globex (Mars 2010 → Mars 2010)', relevance: 'low' },
+    ]);
+    const timeline = buildExperienceTimeline(bars, ref);
+    expect(timeline?.rows[1].widthPercent).toBe(TIMELINE_MIN_WIDTH_PERCENT);
+  });
+
+  it('pose un repère par année, au plus TIMELINE_MAX_TICKS', () => {
+    expect(TIMELINE_MAX_TICKS).toBe(8);
+    const six = buildExperienceTimeline(
+      buildExperienceBars([
+        { experience: 'Dev @ Acme (2021 → 2022)', relevance: 'high' },
+        { experience: 'Lead @ Globex (2023 → présent)', relevance: 'low' },
+      ]),
+      ref,
+    );
+    expect(six?.yearTicks.map((t) => t.year)).toEqual([2021, 2022, 2023, 2024, 2025, 2026]);
+    expect(six?.yearTicks[0]).toEqual({ year: 2021, percent: 0 });
+
+    const long = buildExperienceTimeline(
+      buildExperienceBars([{ experience: 'Dev @ Acme (2000 → présent)', relevance: 'high' }]),
+      ref,
+    );
+    expect(long?.yearTicks.length).toBeLessThanOrEqual(TIMELINE_MAX_TICKS);
+    expect(long?.yearTicks[0]).toEqual({ year: 2000, percent: 0 });
+  });
+});
+
+describe('buildCategoryDots', () => {
+  const skills = [
+    { skill: 'Kafka', category: 'Backend', relevance: 'missing' },
+    { skill: 'Java', category: 'Backend', relevance: 'strong' },
+    { skill: 'Spring', category: 'Backend', relevance: 'partial' },
+    { skill: 'Kotlin', category: 'Backend', relevance: 'strong' },
+    { skill: 'AWS', category: 'Cloud', relevance: 'strong' },
+    { skill: '  ', category: 'Cloud', relevance: 'partial' },
+    { skill: 'Inconnu', category: 'Cloud', relevance: 'maybe' },
+  ];
+
+  it('garde l’ordre et les compteurs de computeCategoryCoverage', () => {
+    const rows = buildCategoryDots(skills);
+    const coverage = computeCategoryCoverage(skills);
+    expect(rows).toHaveLength(coverage.length);
+    expect(rows).toMatchObject(coverage);
+  });
+
+  it('trie les pastilles fort → partiel → manquant en gardant l’ordre d’entrée à niveau égal', () => {
+    const [backend, cloud] = buildCategoryDots(skills);
+    expect(backend.dots).toEqual([
+      { skill: 'Java', relevance: 'strong' },
+      { skill: 'Kotlin', relevance: 'strong' },
+      { skill: 'Spring', relevance: 'partial' },
+      { skill: 'Kafka', relevance: 'missing' },
+    ]);
+    expect(cloud.dots).toEqual([
+      { skill: 'AWS', relevance: 'strong' },
+      { skill: 'Compétence sans nom', relevance: 'partial' },
+    ]);
+  });
+
+  it('rend une liste vide sans compétence', () => {
+    expect(buildCategoryDots([])).toEqual([]);
   });
 });

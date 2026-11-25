@@ -1,9 +1,13 @@
 /**
- * Lecture du matching : regroupement des compétences par catégorie et taux de
- * couverture (barres, une teinte, segments par clarté), points des radars par
- * catégorie et barres de pertinence des expériences, pour le panneau de l'étape 1.
+ * Lecture du matching : compétences regroupées par catégorie (couverture et pastilles
+ * colorées par statut), points des radars par catégorie (sommets colorés par statut),
+ * barres de pertinence des expériences et frise temporelle des expériences, pour le
+ * panneau de l'étape 1. Une couleur par statut (`success` / `warning` / `destructive`),
+ * la même que les pastilles du tableau de gauche.
  * Fonctions pures, sans React ni recharts, testées dans `matching-readout.test.ts`.
  */
+
+import { extractYearMonthsFromDateString } from '@/lib/utils/cv-date-years';
 
 export type SkillRelevance = 'strong' | 'partial' | 'missing';
 
@@ -172,7 +176,8 @@ export type ExperienceBar = {
   fill: string;
 };
 
-const EXPERIENCE_FILL: Record<SkillRelevance, string> = {
+/** Couleur de statut par niveau de pertinence : jetons CSS, partagés par les pastilles, les sommets du radar et la frise. */
+export const RELEVANCE_FILL: Record<SkillRelevance, string> = {
   strong: 'var(--success)',
   partial: 'var(--warning)',
   missing: 'var(--destructive)',
@@ -194,7 +199,7 @@ export function buildExperienceBars(
       label: splitExperienceLabel(experience),
       score: RELEVANCE_SCORE[level],
       level,
-      fill: EXPERIENCE_FILL[level],
+      fill: RELEVANCE_FILL[level],
     });
   }
   return bars;
@@ -239,11 +244,19 @@ export type ExperienceLabel = {
   detail: string;
 };
 
-/**
- * « Rôle @ Entreprise (Octobre 2021 → Janvier 2023) » → deux lignes courtes :
- * le rôle, puis l'entreprise et les années. Sans « @ », tout le libellé fait office de rôle.
- */
-export function splitExperienceLabel(experience: string): ExperienceLabel {
+type ExperienceParts = {
+  /** Intitulé du poste, non tronqué. */
+  role: string;
+  /** Entreprise, non tronquée ; vide sans « @ ». */
+  company: string;
+  /** Partie parenthésée brute, « ( » comprise ; vide sans parenthèse. */
+  parens: string;
+  /** « 2021 → 2023 », « 2023 → présent », « 2021 » ; vide sans repère. */
+  years: string;
+};
+
+/** « Rôle @ Entreprise (Octobre 2021 → Janvier 2023) » découpé, sans troncature. */
+function splitExperienceParts(experience: string): ExperienceParts {
   const trimmed = experience.trim();
   const parenStart = trimmed.indexOf('(');
   const head = (parenStart === -1 ? trimmed : trimmed.slice(0, parenStart)).trim();
@@ -261,9 +274,179 @@ export function splitExperienceLabel(experience: string): ExperienceLabel {
         ? marks[0]
         : `${marks[0]} → ${marks[marks.length - 1]}`;
 
+  return { role, company, parens, years };
+}
+
+/**
+ * « Rôle @ Entreprise (Octobre 2021 → Janvier 2023) » → deux lignes courtes :
+ * le rôle, puis l'entreprise et les années. Sans « @ », tout le libellé fait office de rôle.
+ */
+export function splitExperienceLabel(experience: string): ExperienceLabel {
+  const { role, company, years } = splitExperienceParts(experience);
   const detail = [company, years].filter(Boolean).join(' · ');
   return {
     role: truncateLabel(role, EXPERIENCE_ROLE_MAX),
     detail: truncateLabel(detail, EXPERIENCE_DETAIL_MAX),
   };
+}
+
+/** « présent », « aujourd’hui », « en cours » (sans diacritiques : « present » passe aussi). */
+const ONGOING_PATTERN = /present|aujourd.hui|en cours/i;
+
+function stripDiacritics(s: string): string {
+  return s.normalize('NFD').replace(/[̀-ͯ]/g, '');
+}
+
+/**
+ * Période d'une expérience en index de mois (`année * 12 + mois`, mois 0-based), lue dans
+ * la parenthèse du libellé (ou dans tout le libellé sans parenthèse). Mois inconnu : janvier
+ * au début, décembre à la fin ; « présent » → mois de `referenceDate` ; une seule date → son
+ * année entière. `null` sans date.
+ */
+export function parseExperiencePeriod(
+  experience: string,
+  referenceDate: Date,
+): { start: number; end: number } | null {
+  const { parens } = splitExperienceParts(experience);
+  const source = parens || experience;
+  const dates = extractYearMonthsFromDateString(source);
+  if (dates.length === 0) return null;
+
+  const first = dates[0];
+  const start = first.year * 12 + (first.month ?? 0);
+
+  let end: number;
+  if (ONGOING_PATTERN.test(stripDiacritics(source))) {
+    end = referenceDate.getUTCFullYear() * 12 + referenceDate.getUTCMonth();
+  } else if (dates.length >= 2) {
+    const last = dates[dates.length - 1];
+    end = last.year * 12 + (last.month ?? 11);
+  } else {
+    end = first.year * 12 + 11;
+  }
+
+  return start <= end ? { start, end } : { start: end, end: start };
+}
+
+/** Largeur minimale d'un segment de la frise, en pourcentage, pour qu'un mois reste visible. */
+export const TIMELINE_MIN_WIDTH_PERCENT = 1.5 as const;
+/** Nombre maximal de repères d'années sur la règle de la frise. */
+export const TIMELINE_MAX_TICKS = 8 as const;
+
+export type TimelineRow = {
+  /** Nom complet, pour l'info-bulle. */
+  experience: string;
+  label: ExperienceLabel;
+  level: SkillRelevance;
+  /** Couleur de statut : jeton CSS. */
+  fill: string;
+  /** Index de mois de début. */
+  start: number;
+  /** Index de mois de fin (inclus). */
+  end: number;
+  leftPercent: number;
+  widthPercent: number;
+  /** Texte accessible : « Rôle, Entreprise, 2021 → 2023, pertinence forte ». */
+  description: string;
+};
+
+export type YearTick = { year: number; percent: number };
+
+export type ExperienceTimeline = {
+  rows: TimelineRow[];
+  /** Premier mois de la frise (index). */
+  from: number;
+  /** Dernier mois de la frise (index, inclus). */
+  to: number;
+  yearTicks: YearTick[];
+};
+
+const RELEVANCE_DESCRIPTION: Record<SkillRelevance, string> = {
+  strong: 'forte',
+  partial: 'moyenne',
+  missing: 'faible',
+};
+
+function round2(n: number): number {
+  return Math.round(n * 100) / 100;
+}
+
+/**
+ * Frise temporelle des expériences : une ligne par barre, dans l'ordre d'entrée, placée en
+ * pourcentage de la période couverte. `null` sans barre ou dès qu'une période ne se lit pas
+ * (le graphique en barres sert alors de repli).
+ */
+export function buildExperienceTimeline(
+  bars: ReadonlyArray<ExperienceBar>,
+  referenceDate: Date,
+): ExperienceTimeline | null {
+  if (bars.length === 0) return null;
+
+  const periods: Array<{ bar: ExperienceBar; start: number; end: number }> = [];
+  for (const bar of bars) {
+    const period = parseExperiencePeriod(bar.experience, referenceDate);
+    if (!period) return null;
+    periods.push({ bar, ...period });
+  }
+
+  const from = Math.min(...periods.map((p) => p.start));
+  const to = Math.max(...periods.map((p) => p.end));
+  const span = Math.max(1, to - from + 1);
+
+  const rows: TimelineRow[] = periods.map(({ bar, start, end }) => {
+    const { role, company, years } = splitExperienceParts(bar.experience);
+    const subject = [role, company, years].filter(Boolean).join(', ');
+    return {
+      experience: bar.experience,
+      label: bar.label,
+      level: bar.level,
+      fill: bar.fill,
+      start,
+      end,
+      leftPercent: round2(((start - from) / span) * 100),
+      widthPercent: Math.max(TIMELINE_MIN_WIDTH_PERCENT, round2(((end - start + 1) / span) * 100)),
+      description: `${subject}, pertinence ${RELEVANCE_DESCRIPTION[bar.level]}`,
+    };
+  });
+
+  const allTicks: YearTick[] = [];
+  for (let year = Math.ceil(from / 12); year * 12 <= to; year += 1) {
+    allTicks.push({ year, percent: round2(((year * 12 - from) / span) * 100) });
+  }
+  const step = allTicks.length > TIMELINE_MAX_TICKS ? Math.ceil(allTicks.length / TIMELINE_MAX_TICKS) : 1;
+  const yearTicks = allTicks.filter((_tick, index) => index % step === 0);
+
+  return { rows, from, to, yearTicks };
+}
+
+export type SkillDot = { skill: string; relevance: SkillRelevance };
+
+export type CategoryDots = CategoryCoverage & { dots: SkillDot[] };
+
+const DOT_ORDER: Record<SkillRelevance, number> = { strong: 0, partial: 1, missing: 2 };
+
+/** Nom affiché pour une compétence évaluée sans intitulé. */
+const UNNAMED_SKILL = 'Compétence sans nom';
+
+/**
+ * Lignes de `computeCategoryCoverage` (même ordre, mêmes compteurs), chacune avec ses
+ * pastilles triées fort → partiel → manquant (ordre d'entrée conservé à niveau égal).
+ */
+export function buildCategoryDots(skills: ReadonlyArray<ReadoutSkill>): CategoryDots[] {
+  const dotsByCategory = new Map<string, SkillDot[]>();
+  for (const s of skills) {
+    const relevance = normalizeRelevance(s.relevance);
+    if (!relevance) continue;
+    const category = s.category?.trim() || DEFAULT_SKILL_CATEGORY;
+    const dots = dotsByCategory.get(category) ?? [];
+    dots.push({ skill: s.skill?.trim() || UNNAMED_SKILL, relevance });
+    dotsByCategory.set(category, dots);
+  }
+
+  return computeCategoryCoverage(skills).map((row) => ({
+    ...row,
+    dots: [...(dotsByCategory.get(row.category) ?? [])].sort(
+      (a, b) => DOT_ORDER[a.relevance] - DOT_ORDER[b.relevance],
+    ),
+  }));
 }
