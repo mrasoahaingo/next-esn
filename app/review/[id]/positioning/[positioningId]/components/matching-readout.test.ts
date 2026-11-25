@@ -1,9 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import {
+  BAR_LABEL_MAX,
+  buildExperienceBars,
   computeCategoryCoverage,
   countStrongSkills,
   DEFAULT_SKILL_CATEGORY,
+  groupSkillsByCategory,
   normalizeRelevance,
+  RADAR_LABEL_MAX,
+  RADAR_MIN_SKILLS,
+  relevanceToScore,
+  truncateLabel,
 } from './matching-readout';
 
 describe('normalizeRelevance', () => {
@@ -73,5 +80,192 @@ describe('countStrongSkills', () => {
         { relevance: 'nope' },
       ]),
     ).toEqual({ strong: 2, total: 3 });
+  });
+});
+
+describe('relevanceToScore', () => {
+  it('convertit les trois niveaux en score 0–100 pour les graphiques', () => {
+    expect(relevanceToScore('strong')).toBe(100);
+    expect(relevanceToScore('high')).toBe(100);
+    expect(relevanceToScore('partial')).toBe(60);
+    expect(relevanceToScore('medium')).toBe(60);
+    expect(relevanceToScore('missing')).toBe(20);
+    expect(relevanceToScore('low')).toBe(20);
+  });
+
+  it('vaut 0 pour une pertinence absente ou inconnue', () => {
+    expect(relevanceToScore(undefined)).toBe(0);
+    expect(relevanceToScore('')).toBe(0);
+    expect(relevanceToScore('maybe')).toBe(0);
+  });
+});
+
+describe('truncateLabel', () => {
+  it('rend une chaîne vide sans libellé et retire les espaces autour', () => {
+    expect(truncateLabel(undefined)).toBe('');
+    expect(truncateLabel('  Java  ')).toBe('Java');
+  });
+
+  it('laisse intacte une chaîne qui tient dans la limite (25 par défaut)', () => {
+    expect(BAR_LABEL_MAX).toBe(25);
+    const exact = 'x'.repeat(25);
+    expect(truncateLabel(exact)).toBe(exact);
+  });
+
+  it('coupe à la limite, ellipse comprise', () => {
+    const long = 'x'.repeat(40);
+    const result = truncateLabel(long);
+    expect(result).toHaveLength(25);
+    expect(result.endsWith('…')).toBe(true);
+    expect(result).toBe(`${'x'.repeat(24)}…`);
+  });
+
+  it('accepte une limite explicite et retire l’espace final avant l’ellipse', () => {
+    expect(truncateLabel('Kubernetes avancé', 10)).toBe('Kubernete…');
+    expect(truncateLabel('Java et Kotlin', 9)).toBe('Java et…');
+  });
+});
+
+describe('groupSkillsByCategory', () => {
+  it('regroupe par catégorie dans le même ordre que les barres de couverture', () => {
+    const skills = [
+      { skill: 'AWS', category: 'Cloud', relevance: 'strong' },
+      { skill: 'Java', category: 'Backend', relevance: 'strong' },
+      { skill: 'Spring', category: 'Backend', relevance: 'partial' },
+      { skill: 'Kafka', category: 'Backend', relevance: 'missing' },
+    ];
+    const groups = groupSkillsByCategory(skills);
+    expect(groups.map((g) => g.category)).toEqual(
+      computeCategoryCoverage(skills).map((r) => r.category),
+    );
+    expect(groups).toEqual([
+      {
+        category: 'Backend',
+        strong: 1,
+        total: 3,
+        hasRadar: true,
+        points: [
+          { skill: 'Java', label: 'Java', score: 100, relevance: 'strong' },
+          { skill: 'Spring', label: 'Spring', score: 60, relevance: 'partial' },
+          { skill: 'Kafka', label: 'Kafka', score: 20, relevance: 'missing' },
+        ],
+      },
+      {
+        category: 'Cloud',
+        strong: 1,
+        total: 1,
+        hasRadar: false,
+        points: [{ skill: 'AWS', label: 'AWS', score: 100, relevance: 'strong' }],
+      },
+    ]);
+  });
+
+  it('trie les catégories les plus fournies d’abord, puis par ordre alphabétique', () => {
+    const groups = groupSkillsByCategory([
+      { skill: 'A', category: 'Zèbre', relevance: 'strong' },
+      { skill: 'B', category: 'Éléphant', relevance: 'strong' },
+      { skill: 'C', category: 'Data', relevance: 'strong' },
+      { skill: 'D', category: 'Data', relevance: 'partial' },
+    ]);
+    expect(groups.map((g) => g.category)).toEqual(['Data', 'Éléphant', 'Zèbre']);
+  });
+
+  it('ne propose un radar qu’à partir de trois compétences', () => {
+    expect(RADAR_MIN_SKILLS).toBe(3);
+    const [two] = groupSkillsByCategory([
+      { skill: 'Java', category: 'Backend', relevance: 'strong' },
+      { skill: 'Spring', category: 'Backend', relevance: 'partial' },
+    ]);
+    expect(two.total).toBe(2);
+    expect(two.hasRadar).toBe(false);
+  });
+
+  it('tronque le libellé du radar à 18 caractères en gardant le nom complet', () => {
+    expect(RADAR_LABEL_MAX).toBe(18);
+    const [group] = groupSkillsByCategory([
+      { skill: 'Architecture microservices', category: 'Backend', relevance: 'strong' },
+    ]);
+    expect(group.points[0]).toEqual({
+      skill: 'Architecture microservices',
+      label: 'Architecture micr…',
+      score: 100,
+      relevance: 'strong',
+    });
+  });
+
+  it('place les compétences sans catégorie dans « Autres » et ignore le reste', () => {
+    const groups = groupSkillsByCategory([
+      { skill: 'Agile', relevance: 'partial' },
+      { skill: 'Scrum', category: '   ', relevance: 'strong' },
+      { skill: '  ', category: 'Backend', relevance: 'strong' },
+      { skill: 'Inconnu', category: 'Backend', relevance: 'maybe' },
+    ]);
+    expect(groups).toEqual([
+      {
+        category: DEFAULT_SKILL_CATEGORY,
+        strong: 1,
+        total: 2,
+        hasRadar: false,
+        points: [
+          { skill: 'Agile', label: 'Agile', score: 60, relevance: 'partial' },
+          { skill: 'Scrum', label: 'Scrum', score: 100, relevance: 'strong' },
+        ],
+      },
+    ]);
+  });
+
+  it('rend une liste vide sans compétence', () => {
+    expect(groupSkillsByCategory([])).toEqual([]);
+  });
+});
+
+describe('buildExperienceBars', () => {
+  it('construit une barre par expérience, colorée par statut, dans l’ordre d’entrée', () => {
+    expect(
+      buildExperienceBars([
+        { experience: 'Tech lead Java chez Acme', relevance: 'high' },
+        { experience: 'Développeur backend', relevance: 'medium' },
+        { experience: 'Stage data', relevance: 'low' },
+      ]),
+    ).toEqual([
+      {
+        name: 'Tech lead Java chez Acme',
+        experience: 'Tech lead Java chez Acme',
+        score: 100,
+        level: 'strong',
+        fill: 'var(--success)',
+      },
+      {
+        name: 'Développeur backend',
+        experience: 'Développeur backend',
+        score: 60,
+        level: 'partial',
+        fill: 'var(--warning)',
+      },
+      { name: 'Stage data', experience: 'Stage data', score: 20, level: 'missing', fill: 'var(--destructive)' },
+    ]);
+  });
+
+  it('tronque le libellé à 25 caractères et garde le nom complet', () => {
+    const experience = 'Responsable de la plateforme data et IA chez Globex';
+    const [bar] = buildExperienceBars([{ experience, relevance: 'high' }]);
+    expect(bar.experience).toBe(experience);
+    expect(bar.name).toHaveLength(BAR_LABEL_MAX);
+    expect(bar.name.endsWith('…')).toBe(true);
+  });
+
+  it('ignore les expériences sans pertinence reconnue ou sans nom', () => {
+    expect(
+      buildExperienceBars([
+        { experience: 'Sans pertinence' },
+        { experience: 'Pertinence inconnue', relevance: 'maybe' },
+        { experience: '   ', relevance: 'high' },
+        { relevance: 'high' },
+      ]),
+    ).toEqual([]);
+  });
+
+  it('rend une liste vide sans expérience', () => {
+    expect(buildExperienceBars([])).toEqual([]);
   });
 });
