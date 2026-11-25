@@ -5,7 +5,7 @@ milestone_name: Prospection
 status: parked
 stopped_at: Phase 9 arrêtée avant 09-04 — v1.3 parké (quick 261124-lfg)
 last_updated: "2026-11-24T14:34:58Z"
-last_activity: 2026-11-24 -- v1.3 Prospection parké, prospection/radar retirés du produit (quick 261124-lfg)
+last_activity: 2026-11-25 -- quick 261125-eye : graphiques de l'analyse de positionnement réhabilités (radar primary + expériences par statut)
 progress:
   total_phases: 7
   completed_phases: 0
@@ -28,7 +28,7 @@ See: `.planning/PROJECT.md` (aucun jalon actif — v1.3 parké)
 Milestone: v1.3 Prospection — PARKED (2026-11-24)
 Phase: aucune phase active (Phase 09 arrêtée avant 09-04, 3/4 plans)
 Status: Parked
-Last activity: 2026-11-24 -- prospection/radar retirés du produit, migration drop_radar prête mais non appliquée (quick 261124-lfg)
+Last activity: 2026-11-25 -- Completed quick task 261125-eye: Graphiques de l'analyse de positionnement réhabilités dans le système DESIGN.md (radar primary, expériences par statut)
 
 ## Performance Metrics
 
@@ -70,6 +70,7 @@ _To be updated after first plans complete._
 | 261124-mk0 | ZDR + inférence UE forcés sur tous les appels LLM (garde-fou lib/ai.ts + ESLint), passage à openai/gpt-6-luna (code, tarifs, migration llm) | 2026-11-24 | 68a65a9 | [261124-mk0-zdr-ue-luna](./quick/261124-mk0-zdr-ue-luna/) |
 | 261124-nhq | Raisonnement low par défaut sur gpt-6-luna, CV adapté sans « null » ni markdown dans les compétences, années d’expérience au mois près (source unique), logo PDF rastérisé ; + débogage du flux d’analyse figé et des échecs silencieux (.planning/debug/flux-analyse-fige.md) | 2026-11-24 | e1abc6c | [261124-nhq-luna-low-et-defauts-cv-adapte](./quick/261124-nhq-luna-low-et-defauts-cv-adapte/) |
 | 261124-oc9 | Écritures de flux espacées (≤ 1 / 300 ms + flush final) dans les 4 workflows de streaming : gpt-6-luna livre ~1 partiel par token, chaque partiel réécrivait tout l’état dans le flux persistant | 2026-11-24 | 5e137ca | [261124-oc9-flux-ecritures-espacees](./quick/261124-oc9-flux-ecritures-espacees/) |
+| 261125-eye | Graphiques de l'analyse de positionnement réhabilités dans le système DESIGN.md (radar primary, expériences par statut) | 2026-11-25 | ee9a511 | [261125-eye-graphiques-analyse-positionnement](./quick/261125-eye-graphiques-analyse-positionnement/) |
 
 ## Session continuity
 
