@@ -4,14 +4,19 @@ import { useMemo } from 'react';
 import dynamic from 'next/dynamic';
 import { BarChart3 } from 'lucide-react';
 import type { PositioningAnalysis } from '@/lib/schema';
+import { cn } from '@/lib/utils';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { Panel, PanelBody, PanelFooter, PanelHeader } from '@/components/app/panel';
 import {
+  buildCategoryDots,
   buildExperienceBars,
-  computeCategoryCoverage,
+  buildExperienceTimeline,
   groupSkillsByCategory,
   selectRadarGroups,
   type CategoryCoverage,
+  type CategoryDots,
+  type SkillRelevance,
 } from './matching-readout';
 
 interface MatchingReadoutProps {
@@ -19,14 +24,23 @@ interface MatchingReadoutProps {
   isAnalyzing: boolean;
 }
 
-const SEGMENTS: ReadonlyArray<{
-  key: 'strong' | 'partial' | 'missing';
-  label: string;
-  className: string;
-}> = [
-  { key: 'strong', label: 'Fort', className: 'bg-primary' },
-  { key: 'partial', label: 'Partiel', className: 'bg-primary/60' },
-  { key: 'missing', label: 'Manquant', className: 'bg-primary/30' },
+/** Une couleur par statut (DESIGN.md § Couleurs → « les trois statuts quand ils signifient quelque chose »). */
+const DOT_CLASS: Record<SkillRelevance, string> = {
+  strong: 'bg-success',
+  partial: 'bg-warning',
+  missing: 'bg-destructive',
+};
+
+const LABEL: Record<SkillRelevance, string> = {
+  strong: 'Fort',
+  partial: 'Partiel',
+  missing: 'Manquant',
+};
+
+const SEGMENTS: ReadonlyArray<{ key: SkillRelevance; label: string; className: string }> = [
+  { key: 'strong', label: LABEL.strong, className: DOT_CLASS.strong },
+  { key: 'partial', label: LABEL.partial, className: DOT_CLASS.partial },
+  { key: 'missing', label: LABEL.missing, className: DOT_CLASS.missing },
 ];
 
 function ChartsSkeleton(): React.JSX.Element {
@@ -58,7 +72,8 @@ function SubHeading({ children, count }: { children: React.ReactNode; count: num
   );
 }
 
-function CoverageBar({ row }: { row: CategoryCoverage }) {
+/** Une catégorie : son nom, sa couverture, puis une pastille par compétence colorée par statut. */
+function CategoryDotsRow({ row }: { row: CategoryDots }): React.JSX.Element {
   return (
     <li className="flex flex-col gap-1.5">
       <div className="flex items-baseline justify-between gap-3">
@@ -67,47 +82,45 @@ function CoverageBar({ row }: { row: CategoryCoverage }) {
           {row.coveragePercent} %
         </span>
       </div>
-      <div
-        className="flex h-2 w-full overflow-hidden rounded-full bg-muted"
-        role="img"
-        aria-label={describeRow(row)}
-      >
-        {SEGMENTS.map((seg) => {
-          const count = row[seg.key];
-          if (count === 0) return null;
-          return (
-            <span
-              key={seg.key}
-              className={seg.className}
-              style={{ width: `${(count / row.total) * 100}%` }}
+      <div role="img" aria-label={describeRow(row)} className="flex flex-wrap gap-1">
+        {row.dots.map((dot, index) => (
+          <Tooltip key={`${dot.skill}-${index}`}>
+            <TooltipTrigger
+              render={
+                <span
+                  className={cn('block h-3 w-3 rounded-sm', DOT_CLASS[dot.relevance])}
+                  aria-label={`${dot.skill} : ${LABEL[dot.relevance]}`}
+                />
+              }
             />
-          );
-        })}
+            <TooltipContent>{dot.skill}</TooltipContent>
+          </Tooltip>
+        ))}
       </div>
     </li>
   );
 }
 
 /**
- * Panneau de droite de l'étape 1 : d'abord une barre par catégorie de compétence,
- * une seule teinte (`primary`) dont la clarté dit le niveau ; puis, chargés à la
- * demande, un radar `primary` par catégorie (liste à pastilles sous trois
- * compétences) et la pertinence des expériences en barres colorées par statut.
- * Lacunes et détail des expériences restent dans la colonne de gauche.
+ * Panneau de droite de l'étape 1 : d'abord, par catégorie de compétence, une ligne de
+ * pastilles colorées par statut (`success` / `warning` / `destructive`, comme le tableau
+ * de gauche) avec le nom de la compétence en info-bulle ; puis, chargés à la demande,
+ * un radar `primary` par catégorie d'au moins trois compétences (sommets colorés par
+ * statut) et les expériences sur une frise temporelle, ou en barres quand une période
+ * ne se lit pas. Lacunes et détail des expériences restent dans la colonne de gauche.
  */
 export function MatchingReadout({ analysis, isAnalyzing }: MatchingReadoutProps) {
-  const rows = useMemo(
-    () => computeCategoryCoverage(analysis?.skillMatches ?? []),
-    [analysis?.skillMatches],
-  );
+  const rows = useMemo(() => buildCategoryDots(analysis?.skillMatches ?? []), [analysis?.skillMatches]);
   const groups = useMemo(
-    () => selectRadarGroups(groupSkillsByCategory(analysis?.skillMatches ?? [])),
+    () => selectRadarGroups(groupSkillsByCategory(analysis?.skillMatches ?? [])).filter((g) => g.hasRadar),
     [analysis?.skillMatches],
   );
   const bars = useMemo(
     () => buildExperienceBars(analysis?.experienceRelevance ?? []),
     [analysis?.experienceRelevance],
   );
+  const referenceDate = useMemo(() => new Date(), []);
+  const timeline = useMemo(() => buildExperienceTimeline(bars, referenceDate), [bars, referenceDate]);
 
   return (
     <Panel aria-labelledby="matching-readout-heading">
@@ -116,32 +129,32 @@ export function MatchingReadout({ analysis, isAnalyzing }: MatchingReadoutProps)
         icon={BarChart3}
         title="Lecture du matching"
         count={rows.length > 0 ? `${rows.length} catégorie${rows.length > 1 ? 's' : ''}` : undefined}
-        description="Couverture par catégorie, radar des compétences et pertinence des expériences."
+        description="Compétences par catégorie et par statut, radar, frise des expériences."
       />
       <PanelBody>
         {rows.length > 0 ? (
           <div className="flex flex-col gap-5">
             <div className="flex flex-col gap-3">
-              <SubHeading count={rows.length}>Couverture par catégorie</SubHeading>
+              <SubHeading count={rows.length}>Compétences par catégorie</SubHeading>
               <ul className="flex flex-col gap-4">
                 {rows.map((row) => (
-                  <CoverageBar key={row.category} row={row} />
+                  <CategoryDotsRow key={row.category} row={row} />
                 ))}
               </ul>
             </div>
-            <MatchingCharts groups={groups} bars={bars} />
+            <MatchingCharts groups={groups} bars={bars} timeline={timeline} />
           </div>
         ) : isAnalyzing ? (
           <ul className="flex flex-col gap-4" aria-busy="true" aria-label="Analyse des compétences en cours">
             {[0, 1, 2].map((i) => (
               <li key={i} className="flex flex-col gap-1.5">
                 <Skeleton className="h-3.5 w-1/3 animate-none" />
-                <Skeleton className="h-2 w-full animate-none rounded-full" />
+                <Skeleton className="h-3 w-full animate-none rounded-sm" />
               </li>
             ))}
           </ul>
         ) : (
-          <p className="text-sm text-muted-foreground">Les barres apparaîtront après l’analyse.</p>
+          <p className="text-sm text-muted-foreground">Les compétences apparaîtront après l’analyse.</p>
         )}
       </PanelBody>
 
@@ -151,7 +164,7 @@ export function MatchingReadout({ analysis, isAnalyzing }: MatchingReadoutProps)
             {SEGMENTS.map((seg) => (
               <div key={seg.key} className="flex items-center gap-1.5">
                 <dt className="sr-only">{seg.label}</dt>
-                <span className={`inline-block h-2 w-4 rounded-full ${seg.className}`} aria-hidden />
+                <span className={cn('inline-block h-3 w-3 rounded-sm', seg.className)} aria-hidden />
                 <dd>{seg.label}</dd>
               </div>
             ))}

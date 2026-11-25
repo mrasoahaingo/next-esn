@@ -15,9 +15,17 @@ import {
 } from 'recharts';
 import { cn } from '@/lib/utils';
 import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from '@/components/ui/chart';
-import { StatusBadge } from '@/components/app/status-badge';
-import { formatStrongSkillsCount, skillRelevanceBadge } from './relevance-badge';
-import { ALL_SKILLS_CATEGORY, type ExperienceBar, type SkillCategoryGroup, type SkillRelevance } from './matching-readout';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { formatStrongSkillsCount } from './relevance-badge';
+import {
+  ALL_SKILLS_CATEGORY,
+  RELEVANCE_FILL,
+  type ExperienceBar,
+  type ExperienceTimeline as ExperienceTimelineData,
+  type RadarPoint,
+  type SkillCategoryGroup,
+  type SkillRelevance,
+} from './matching-readout';
 
 /** Une seule teinte par graphique (DESIGN.md § Couleurs → « Graphiques ») : `primary`. */
 const RADAR_CONFIG: ChartConfig = {
@@ -58,7 +66,35 @@ function describeGroup(group: SkillCategoryGroup): string {
   return `${group.category} : ${formatStrongSkillsCount({ strong: group.strong, total: group.total }) ?? 'aucune compétence évaluée'}`;
 }
 
-/** Radar d'une catégorie : domaine 0–100 fixe, sinon une catégorie entièrement « partiel » s'étirerait à 100 %. */
+/**
+ * Sommet du radar coloré par statut. recharts passe le point calculé en `payload`,
+ * dont le `payload` est la donnée d'origine (`RadarPoint`).
+ */
+type RadarDotProps = {
+  cx?: number;
+  cy?: number;
+  index?: number;
+  payload?: { payload?: RadarPoint };
+};
+
+function renderRadarDot(props: RadarDotProps): React.JSX.Element {
+  return (
+    <circle
+      key={`dot-${props.index ?? 0}`}
+      cx={props.cx}
+      cy={props.cy}
+      r={3}
+      fill={RELEVANCE_FILL[props.payload?.payload?.relevance ?? 'missing']}
+      stroke="var(--background)"
+      strokeWidth={1}
+    />
+  );
+}
+
+/**
+ * Radar d'une catégorie : polygone et remplissage `primary`, un point par sommet coloré par
+ * statut. Domaine 0–100 fixe, sinon une catégorie entièrement « partiel » s'étirerait à 100 %.
+ */
 function SkillCategoryRadar({ group }: { group: SkillCategoryGroup }): React.JSX.Element {
   return (
     <ChartContainer
@@ -79,27 +115,10 @@ function SkillCategoryRadar({ group }: { group: SkillCategoryGroup }): React.JSX
           fillOpacity={0.2}
           strokeWidth={2}
           isAnimationActive={false}
-          dot={false}
+          dot={renderRadarDot}
         />
       </RadarChart>
     </ChartContainer>
-  );
-}
-
-/** Repli sous `RADAR_MIN_SKILLS` compétences : une liste à pastilles. */
-function SkillCategoryList({ group }: { group: SkillCategoryGroup }): React.JSX.Element {
-  return (
-    <ul className="flex flex-col gap-1.5">
-      {group.points.map((point, index) => {
-        const badge = skillRelevanceBadge(point.relevance);
-        return (
-          <li key={`${point.skill}-${index}`} className="flex items-center justify-between gap-3">
-            <span className="min-w-0 truncate text-sm text-foreground">{point.skill}</span>
-            {badge ? <StatusBadge tone={badge.tone}>{badge.label}</StatusBadge> : null}
-          </li>
-        );
-      })}
-    </ul>
   );
 }
 
@@ -133,7 +152,10 @@ function ExperienceTick({ x = 0, y = 0, index = 0, bars }: ExperienceTickProps &
   );
 }
 
-/** Une barre horizontale par expérience, colorée par statut (`success` / `warning` / `destructive`). */
+/**
+ * Repli quand une période ne se lit pas : une barre horizontale par expérience,
+ * colorée par statut (`success` / `warning` / `destructive`).
+ */
 function ExperienceRelevanceChart({ bars }: { bars: ExperienceBar[] }): React.JSX.Element {
   return (
     <ChartContainer
@@ -169,21 +191,74 @@ function ExperienceRelevanceChart({ bars }: { bars: ExperienceBar[] }): React.JS
 }
 
 /**
- * Graphiques de la lecture du matching, sous les barres de couverture : un radar
- * `primary` par catégorie d'au moins trois compétences (liste à pastilles sinon),
- * puis la pertinence des expériences en barres horizontales colorées par statut.
+ * Frise temporelle des expériences, en HTML pur : une règle d'années en tête, puis une
+ * ligne par expérience — libellé sur deux lignes à gauche, piste `muted` à droite avec
+ * un segment coloré par statut, le nom complet en info-bulle.
+ */
+function ExperienceTimeline({ timeline }: { timeline: ExperienceTimelineData }): React.JSX.Element {
+  return (
+    <div className="flex flex-col gap-2">
+      <div className="flex items-center gap-3" aria-hidden>
+        <div className="w-44 shrink-0" />
+        <div className="relative h-4 flex-1 border-b border-border">
+          {timeline.yearTicks.map((tick) => (
+            <span
+              key={tick.year}
+              className="absolute top-0 -translate-x-1/2 font-mono text-xs tabular-nums text-muted-foreground"
+              style={{ left: `${tick.percent}%` }}
+            >
+              {tick.year}
+            </span>
+          ))}
+        </div>
+      </div>
+      <ul className="flex flex-col gap-2">
+        {timeline.rows.map((row, index) => (
+          <li key={`${row.experience}-${index}`} role="img" aria-label={row.description} className="flex items-center gap-3">
+            <div className="w-44 min-w-0 shrink-0">
+              <span className="block truncate font-mono text-xs text-foreground">{row.label.role}</span>
+              {row.label.detail ? (
+                <span className="block truncate font-mono text-xs text-muted-foreground">{row.label.detail}</span>
+              ) : null}
+            </div>
+            <div className="relative h-3 flex-1 rounded-sm bg-muted">
+              <Tooltip>
+                <TooltipTrigger
+                  render={
+                    <span
+                      className="absolute inset-y-0 rounded-sm"
+                      style={{ left: `${row.leftPercent}%`, width: `${row.widthPercent}%`, backgroundColor: row.fill }}
+                    />
+                  }
+                />
+                <TooltipContent>{row.experience}</TooltipContent>
+              </Tooltip>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+/**
+ * Graphiques de la lecture du matching, sous les pastilles par catégorie : un radar
+ * `primary` par catégorie d'au moins trois compétences (sommets colorés par statut),
+ * puis les expériences sur une frise temporelle quand toutes leurs périodes se lisent,
+ * sinon en barres horizontales colorées par statut.
  * Chargé en `next/dynamic` depuis `MatchingReadout` (recharts est lourd).
  */
 export function MatchingCharts({
   groups,
   bars,
+  timeline,
 }: {
   groups: SkillCategoryGroup[];
   bars: ExperienceBar[];
+  timeline: ExperienceTimelineData | null;
 }): React.JSX.Element | null {
   if (groups.length === 0 && bars.length === 0) return null;
 
-  // Un seul radar global (aucune catégorie assez fournie) : le sous-titre ne parle plus de catégories.
   const isGlobalRadar = groups.length === 1 && groups[0].category === ALL_SKILLS_CATEGORY;
 
   return (
@@ -191,7 +266,7 @@ export function MatchingCharts({
       {groups.length > 0 ? (
         <div className="flex flex-col gap-3">
           <SubHeading count={isGlobalRadar ? groups[0].total : groups.length}>
-            {isGlobalRadar ? 'Radar des compétences' : 'Compétences par catégorie'}
+            {isGlobalRadar ? 'Radar des compétences' : 'Radar par catégorie'}
           </SubHeading>
           <ul className="flex flex-col gap-4">
             {groups.map((group) => (
@@ -202,7 +277,7 @@ export function MatchingCharts({
                     {formatStrongSkillsCount({ strong: group.strong, total: group.total })}
                   </span>
                 </div>
-                {group.hasRadar ? <SkillCategoryRadar group={group} /> : <SkillCategoryList group={group} />}
+                <SkillCategoryRadar group={group} />
               </li>
             ))}
           </ul>
@@ -212,12 +287,12 @@ export function MatchingCharts({
       {bars.length > 0 ? (
         <div className="flex flex-col gap-3">
           <SubHeading count={bars.length}>Pertinence des expériences</SubHeading>
-          <ExperienceRelevanceChart bars={bars} />
+          {timeline ? <ExperienceTimeline timeline={timeline} /> : <ExperienceRelevanceChart bars={bars} />}
           <dl className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
             {EXPERIENCE_LEGEND.map((item) => (
               <div key={item.level} className="flex items-center gap-1.5">
                 <dt className="sr-only">{item.label}</dt>
-                <span className={cn('inline-block h-2 w-4 rounded-full', item.className)} aria-hidden />
+                <span className={cn('inline-block h-3 w-3 rounded-sm', item.className)} aria-hidden />
                 <dd>{item.label}</dd>
               </div>
             ))}
