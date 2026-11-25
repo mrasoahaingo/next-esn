@@ -22,11 +22,11 @@ import {
 } from '@/components/ui/tooltip';
 import { Panel, PanelBody, PanelHeader } from '@/components/app/panel';
 import { StatusBadge } from '@/components/app/status-badge';
-import { scoreToneText } from '@/lib/utils/score-tone';
 import type { PositioningRecruiterAnswerEntry } from '@/lib/services/positioning.service';
 import { AiGenerationInfoIcon } from '@/components/ai/ai-generation-info';
 import { cn } from '@/lib/utils';
 import { countStrongSkills } from './matching-readout';
+import { ScoreGauge } from './ScoreGauge';
 import {
   confidenceBadge,
   experienceRelevanceBadge,
@@ -305,7 +305,6 @@ export function AnalysisView({
   if (!analysis && !isAnalyzing) return null;
 
   const score = analysis?.matchScore;
-  const scoreClass = score != null ? scoreToneText(score) : 'text-muted-foreground';
   const confidence = confidenceBadge(analysis?.matchScoreConfidence);
   const confidenceNote = analysis?.matchScoreConfidenceNote?.trim();
 
@@ -366,17 +365,7 @@ export function AnalysisView({
           <SectionShell status={scoreStatus} label="Calcul du score…">
             <div className="grid gap-4 sm:grid-cols-[auto_minmax(0,1fr)] sm:gap-6">
               <div className="flex flex-col items-start gap-2.5">
-                <div className="flex items-baseline gap-1.5">
-                  <span
-                    className={cn(
-                      'font-mono text-4xl font-semibold leading-none tabular-nums tracking-[-0.01em]',
-                      scoreClass,
-                    )}
-                  >
-                    {score != null ? score : '—'}
-                  </span>
-                  <span className="font-mono text-xs tabular-nums text-muted-foreground">/ 100</span>
-                </div>
+                <ScoreGauge score={score} confidence={analysis?.matchScoreConfidence} />
                 <Tooltip>
                   <TooltipTrigger
                     render={<StatusBadge tone={confidence.tone} className="cursor-help" tabIndex={0} />}
