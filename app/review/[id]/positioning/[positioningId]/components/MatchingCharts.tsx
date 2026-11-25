@@ -17,7 +17,7 @@ import { cn } from '@/lib/utils';
 import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from '@/components/ui/chart';
 import { StatusBadge } from '@/components/app/status-badge';
 import { formatStrongSkillsCount, skillRelevanceBadge } from './relevance-badge';
-import type { ExperienceBar, SkillCategoryGroup, SkillRelevance } from './matching-readout';
+import { ALL_SKILLS_CATEGORY, type ExperienceBar, type SkillCategoryGroup, type SkillRelevance } from './matching-readout';
 
 /** Une seule teinte par graphique (DESIGN.md § Couleurs → « Graphiques ») : `primary`. */
 const RADAR_CONFIG: ChartConfig = {
@@ -111,13 +111,35 @@ function describeBars(bars: ReadonlyArray<ExperienceBar>): string {
   } moyenne${counts.partial > 1 ? 's' : ''}, ${counts.missing} faible${counts.missing > 1 ? 's' : ''}`;
 }
 
+const EXPERIENCE_ROW_HEIGHT = 36;
+
+type ExperienceTickProps = { x?: number; y?: number; index?: number };
+
+/** Libellé d'axe sur deux lignes : le rôle, puis « entreprise · années » en retrait. */
+function ExperienceTick({ x = 0, y = 0, index = 0, bars }: ExperienceTickProps & { bars: ExperienceBar[] }) {
+  const label = bars[index]?.label;
+  if (!label) return null;
+  return (
+    <text x={x} y={y} textAnchor="end" fontSize={11} fontFamily="var(--font-mono)">
+      <tspan x={x} dy={label.detail ? '-0.15em' : '0.35em'} fill="var(--foreground)">
+        {label.role}
+      </tspan>
+      {label.detail ? (
+        <tspan x={x} dy="1.25em" fontSize={10} fill="var(--muted-foreground)">
+          {label.detail}
+        </tspan>
+      ) : null}
+    </text>
+  );
+}
+
 /** Une barre horizontale par expérience, colorée par statut (`success` / `warning` / `destructive`). */
 function ExperienceRelevanceChart({ bars }: { bars: ExperienceBar[] }): React.JSX.Element {
   return (
     <ChartContainer
       config={EXPERIENCE_CONFIG}
       className="aspect-auto w-full"
-      style={{ height: Math.max(96, bars.length * 28 + 16) }}
+      style={{ height: Math.max(96, bars.length * EXPERIENCE_ROW_HEIGHT + 16) }}
       role="img"
       aria-label={describeBars(bars)}
     >
@@ -126,9 +148,9 @@ function ExperienceRelevanceChart({ bars }: { bars: ExperienceBar[] }): React.JS
         <YAxis
           type="category"
           dataKey="name"
-          width={150}
+          width={184}
           interval={0}
-          tick={{ fontSize: 11, fill: 'var(--muted-foreground)', fontFamily: 'var(--font-mono)' }}
+          tick={(props: ExperienceTickProps) => <ExperienceTick {...props} bars={bars} />}
           axisLine={false}
           tickLine={false}
         />
@@ -161,11 +183,16 @@ export function MatchingCharts({
 }): React.JSX.Element | null {
   if (groups.length === 0 && bars.length === 0) return null;
 
+  // Un seul radar global (aucune catégorie assez fournie) : le sous-titre ne parle plus de catégories.
+  const isGlobalRadar = groups.length === 1 && groups[0].category === ALL_SKILLS_CATEGORY;
+
   return (
     <div className="flex flex-col gap-5">
       {groups.length > 0 ? (
         <div className="flex flex-col gap-3">
-          <SubHeading count={groups.length}>Compétences par catégorie</SubHeading>
+          <SubHeading count={isGlobalRadar ? groups[0].total : groups.length}>
+            {isGlobalRadar ? 'Radar des compétences' : 'Compétences par catégorie'}
+          </SubHeading>
           <ul className="flex flex-col gap-4">
             {groups.map((group) => (
               <li key={group.category} className="flex flex-col gap-2">

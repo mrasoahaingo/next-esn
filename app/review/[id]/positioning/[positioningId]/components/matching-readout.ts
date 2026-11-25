@@ -164,6 +164,8 @@ export type ExperienceBar = {
   name: string;
   /** Nom complet, pour l'info-bulle. */
   experience: string;
+  /** Deux lignes d'axe : rôle, puis « entreprise · années ». */
+  label: ExperienceLabel;
   score: number;
   level: SkillRelevance;
   /** Couleur de statut : jeton CSS, jamais une valeur en dur. */
@@ -189,10 +191,79 @@ export function buildExperienceBars(
     bars.push({
       name: truncateLabel(experience, BAR_LABEL_MAX),
       experience,
+      label: splitExperienceLabel(experience),
       score: RELEVANCE_SCORE[level],
       level,
       fill: EXPERIENCE_FILL[level],
     });
   }
   return bars;
+}
+
+// ─── Repli : un seul radar quand aucune catégorie n'atteint le seuil ─────────
+
+/** Titre du radar global, quand aucune catégorie n'a assez de compétences pour le sien. */
+export const ALL_SKILLS_CATEGORY = 'Toutes les compétences';
+
+/**
+ * Groupes à tracer : les groupes par catégorie si au moins l'un d'eux a un radar ;
+ * sinon, un seul radar sur toutes les compétences (à partir de `RADAR_MIN_SKILLS`),
+ * pour que la lecture graphique existe même quand l'IA découpe en petites catégories.
+ */
+export function selectRadarGroups(groups: ReadonlyArray<SkillCategoryGroup>): SkillCategoryGroup[] {
+  if (groups.some((g) => g.hasRadar)) return [...groups];
+  const points = groups.flatMap((g) => g.points);
+  if (points.length < RADAR_MIN_SKILLS) return [...groups];
+  return [
+    {
+      category: ALL_SKILLS_CATEGORY,
+      points,
+      strong: groups.reduce((n, g) => n + g.strong, 0),
+      total: points.length,
+      hasRadar: true,
+    },
+  ];
+}
+
+// ─── Libellé d'axe des expériences sur deux lignes ───────────────────────────
+
+/** Longueur maximale de la ligne « rôle » d'un libellé d'expérience. */
+export const EXPERIENCE_ROLE_MAX = 22 as const;
+/** Longueur maximale de la ligne « entreprise · années ». */
+export const EXPERIENCE_DETAIL_MAX = 30 as const;
+
+export type ExperienceLabel = {
+  /** Intitulé du poste, borné à `EXPERIENCE_ROLE_MAX`. */
+  role: string;
+  /** « Entreprise · 2021 → 2023 », borné à `EXPERIENCE_DETAIL_MAX` (« Radio France · 2023 → présent » tient) ; vide si rien à dire. */
+  detail: string;
+};
+
+/**
+ * « Rôle @ Entreprise (Octobre 2021 → Janvier 2023) » → deux lignes courtes :
+ * le rôle, puis l'entreprise et les années. Sans « @ », tout le libellé fait office de rôle.
+ */
+export function splitExperienceLabel(experience: string): ExperienceLabel {
+  const trimmed = experience.trim();
+  const parenStart = trimmed.indexOf('(');
+  const head = (parenStart === -1 ? trimmed : trimmed.slice(0, parenStart)).trim();
+  const parens = parenStart === -1 ? '' : trimmed.slice(parenStart);
+
+  const at = head.indexOf(' @ ');
+  const role = at === -1 ? head : head.slice(0, at).trim();
+  const company = at === -1 ? '' : head.slice(at + 3).trim();
+
+  const marks = parens.match(/\d{4}|présent|aujourd'hui|en cours/gi) ?? [];
+  const years =
+    marks.length === 0
+      ? ''
+      : marks.length === 1
+        ? marks[0]
+        : `${marks[0]} → ${marks[marks.length - 1]}`;
+
+  const detail = [company, years].filter(Boolean).join(' · ');
+  return {
+    role: truncateLabel(role, EXPERIENCE_ROLE_MAX),
+    detail: truncateLabel(detail, EXPERIENCE_DETAIL_MAX),
+  };
 }

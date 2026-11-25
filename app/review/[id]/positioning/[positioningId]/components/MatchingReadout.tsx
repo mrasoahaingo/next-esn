@@ -10,6 +10,7 @@ import {
   buildExperienceBars,
   computeCategoryCoverage,
   groupSkillsByCategory,
+  selectRadarGroups,
   type CategoryCoverage,
 } from './matching-readout';
 
@@ -100,7 +101,7 @@ export function MatchingReadout({ analysis, isAnalyzing }: MatchingReadoutProps)
     [analysis?.skillMatches],
   );
   const groups = useMemo(
-    () => groupSkillsByCategory(analysis?.skillMatches ?? []),
+    () => selectRadarGroups(groupSkillsByCategory(analysis?.skillMatches ?? [])),
     [analysis?.skillMatches],
   );
   const bars = useMemo(
@@ -115,7 +116,7 @@ export function MatchingReadout({ analysis, isAnalyzing }: MatchingReadoutProps)
         icon={BarChart3}
         title="Lecture du matching"
         count={rows.length > 0 ? `${rows.length} catégorie${rows.length > 1 ? 's' : ''}` : undefined}
-        description="Couverture des compétences par catégorie, radars par catégorie et pertinence des expériences."
+        description="Couverture par catégorie, radar des compétences et pertinence des expériences."
       />
       <PanelBody>
         {rows.length > 0 ? (

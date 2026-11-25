@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  ALL_SKILLS_CATEGORY,
   BAR_LABEL_MAX,
   buildExperienceBars,
   computeCategoryCoverage,
@@ -10,6 +11,8 @@ import {
   RADAR_LABEL_MAX,
   RADAR_MIN_SKILLS,
   relevanceToScore,
+  selectRadarGroups,
+  splitExperienceLabel,
   truncateLabel,
 } from './matching-readout';
 
@@ -227,7 +230,7 @@ describe('buildExperienceBars', () => {
         { experience: 'Développeur backend', relevance: 'medium' },
         { experience: 'Stage data', relevance: 'low' },
       ]),
-    ).toEqual([
+    ).toMatchObject([
       {
         name: 'Tech lead Java chez Acme',
         experience: 'Tech lead Java chez Acme',
@@ -267,5 +270,73 @@ describe('buildExperienceBars', () => {
 
   it('rend une liste vide sans expérience', () => {
     expect(buildExperienceBars([])).toEqual([]);
+  });
+});
+
+describe('selectRadarGroups', () => {
+  const skill = (name: string, category: string, relevance = 'strong') => ({ skill: name, category, relevance });
+
+  it('garde les groupes par catégorie dès que l’un d’eux a un radar', () => {
+    const groups = groupSkillsByCategory([
+      skill('Node.js', 'Backend'),
+      skill('Java', 'Backend', 'partial'),
+      skill('Go', 'Backend', 'missing'),
+      skill('Angular', 'Frontend'),
+    ]);
+    expect(selectRadarGroups(groups)).toEqual(groups);
+  });
+
+  it('fusionne en un seul radar global quand aucune catégorie n’atteint le seuil mais le total oui', () => {
+    const groups = groupSkillsByCategory([
+      skill('Node.js', 'Backend'),
+      skill('Java', 'Backend', 'partial'),
+      skill('Angular', 'Frontend', 'missing'),
+      skill('Docker', 'Cloud'),
+    ]);
+    const selected = selectRadarGroups(groups);
+    expect(selected).toHaveLength(1);
+    expect(selected[0]).toMatchObject({ category: ALL_SKILLS_CATEGORY, hasRadar: true, strong: 2, total: 4 });
+    expect(selected[0].points.map((p) => p.skill)).toEqual(['Node.js', 'Java', 'Docker', 'Angular']);
+  });
+
+  it('laisse les listes quand il y a moins de trois compétences au total', () => {
+    const groups = groupSkillsByCategory([skill('Node.js', 'Backend'), skill('Angular', 'Frontend')]);
+    expect(selectRadarGroups(groups)).toEqual(groups);
+    expect(selectRadarGroups([])).toEqual([]);
+  });
+});
+
+describe('splitExperienceLabel', () => {
+  it('sépare le rôle de l’entreprise et condense les dates en années', () => {
+    expect(splitExperienceLabel('Développeur back-end @ Radio France (Octobre 2021 → Janvier 2023)')).toEqual({
+      role: 'Développeur back-end',
+      detail: 'Radio France · 2021 → 2023',
+    });
+  });
+
+  it('garde « présent » comme borne de fin', () => {
+    expect(splitExperienceLabel('Développeur back-end @ Radio France (Janvier 2023 → présent)').detail).toBe(
+      'Radio France · 2023 → présent',
+    );
+  });
+
+  it('tronque le rôle à 22 et le détail à 30 caractères', () => {
+    const { role, detail } = splitExperienceLabel(
+      'Ingénieur Études et Développement @ Société Générale Corporate (Août 2019 → Octobre 2021)',
+    );
+    expect(role).toBe('Ingénieur Études et D…');
+    expect(role.length).toBeLessThanOrEqual(22);
+    expect(detail.length).toBeLessThanOrEqual(30);
+    expect(detail.endsWith('…')).toBe(true);
+  });
+
+  it('sans « @ » ni dates, tout le libellé est le rôle et le détail est vide', () => {
+    expect(splitExperienceLabel('Freelance')).toEqual({ role: 'Freelance', detail: '' });
+    expect(splitExperienceLabel('Consultant (2020)')).toEqual({ role: 'Consultant', detail: '2020' });
+  });
+
+  it('buildExperienceBars porte le libellé en deux lignes', () => {
+    const [bar] = buildExperienceBars([{ experience: 'Dev @ Acme (2020 → 2021)', relevance: 'high' }]);
+    expect(bar.label).toEqual({ role: 'Dev', detail: 'Acme · 2020 → 2021' });
   });
 });
