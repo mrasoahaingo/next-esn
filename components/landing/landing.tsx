@@ -11,6 +11,7 @@ import { TourProgress } from '@/components/landing/tour-progress';
 import { LandingFaq } from '@/components/landing/landing-faq';
 import { EsneoFullLogo } from '@/components/esneo-full-logo';
 import { TourStage } from '@/components/landing/stage/tour-stage';
+import { LandingBento } from '@/components/landing/bento/landing-bento';
 
 /* Photo existante (brut .media/esneo/fin-1.png, converti sans retouche en
  * public/media/esneo/face-a-face.webp) : le face-à-face que l'outil libère. */
@@ -177,6 +178,9 @@ export function Landing(): React.JSX.Element {
             <span />
           </div>
         </section>
+
+        {/* ─── Produit : cinq tuiles, une mini-scène par fait (r19) ─────────── */}
+        <LandingBento />
 
         {/* ─── Visite guidée : quatre écrans numérotés, reliés par un fil ───── */}
         <section id="fonctionnement" className="eg-tour" aria-labelledby="eg-tour-h">
