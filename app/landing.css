@@ -1453,13 +1453,9 @@ html:has(.eg-landing) {
     column-gap: 1.5rem;
     align-items: stretch;
   }
-  /* Le héros remonte de 100 px : le contenu garde sa hauteur, le haut cède
-   * 100 px au bas. */
-  .eg-hero {
-    padding-top: calc(7.5rem - 100px);
-    padding-bottom: calc(4rem + 100px);
-  }
-  /* Le slogan au milieu de la hauteur, face au cœur de la fenêtre inclinée. */
+  /* r20 : la fenêtre est à plat, le héros garde ses marges (le décalage de
+   * 100 px vers le haut servait au plan incliné de r18). */
+  /* Le slogan au milieu de la hauteur, face au cœur de la fenêtre. */
   .eg-hero__text {
     grid-column: 1 / span 5;
     align-self: center;

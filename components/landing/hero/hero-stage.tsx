@@ -44,7 +44,7 @@ const subscribe = (cb: () => void): (() => void) => {
 /**
  * Ramène une cible à l'écran dans la fenêtre qui défile (et elle seule : la
  * page ne bouge jamais), si elle n'y est pas. Mesuré en pixels de la scène
- * (a.rect), pas à l'écran : la scène est inclinée en 3D au bureau.
+ * (a.rect).
  */
 async function reveal(a: Act<S>, name: string): Promise<void> {
   const box = document.querySelector<HTMLElement>('.eg-hero .eg-hero__window');
@@ -151,10 +151,9 @@ export function HeroStage(): React.JSX.Element {
   }, [wide, halted]);
 
   return (
-    // data-ss-tilt : au bureau, la fenêtre, la carte de citation, le satellite
-    // et le curseur sont posés ensemble sur un plan incliné (hero-stage.css) ;
-    // la scène mesure alors ses cibles dans la mise en page, pas à l'écran.
-    <div className="eg-hero__live" data-live={live || undefined} data-ss-tilt>
+    // r20 : la fenêtre est à plat (plus de plan incliné) ; la scène mesure ses
+    // cibles à l'écran, comme partout.
+    <div className="eg-hero__live" data-live={live || undefined}>
       <Stage<S>
         width={596}
         height={716}
