@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'reac
 import { Stage } from '@/components/stageshow/kit/stage';
 import type { Act, Script } from '@/components/stageshow/kit/act';
 import { HeroReview, type HeroReviewApi } from '@/components/landing/hero-review';
+import { fr } from '@/components/site/fr';
 import './hero-stage.css';
 
 /**
@@ -27,9 +28,11 @@ import './hero-stage.css';
  * l'état de ce moment ; s'il quitte la scène des yeux (défilement, autre
  * onglet), elle ne reprend pas : il retrouve la fenêtre où il l'a laissée.
  */
-type S = { sat: boolean };
-const initial: S = { sat: false };
-const poster: S = { sat: true };
+type S = { sat: boolean; mail: boolean };
+const initial: S = { sat: false, mail: false };
+const poster: S = { sat: true, mail: true };
+/** Les vues derrière la fenêtre, du plus proche au plus loin. */
+const STACK: ReadonlyArray<string> = ['Mission · Tech lead Java, assureur', 'Fiche · Camille Durand'];
 
 const WIDE = '(min-width: 60rem) and (prefers-reduced-motion: no-preference)';
 const subscribe = (cb: () => void): (() => void) => {
@@ -66,13 +69,15 @@ export function HeroStage(): React.JSX.Element {
       // Une seule lecture : interrompue hors champ, la scène ne rejoue pas
       // (ce serait reculer sous les yeux) ; la carte reprend sa place.
       if (played.current) {
-        a.put({ sat: true });
+        a.put({ sat: true, mail: true });
         setHalted(true);
         return;
       }
       played.current = true;
-      // Ouverture, masquée : la relecture vierge, puis la fenêtre entre.
+      // Ouverture, masquée : la relecture vierge, puis la fenêtre entre, la
+      // carte du CV déjà posée sur son bord (l'extraction est faite).
       api.current?.restart();
+      a.put({ sat: true });
       setLive(true);
       await a.wait(1400);
 
@@ -112,16 +117,18 @@ export function HeroStage(): React.JSX.Element {
       await a.wait(200);
       await a.click();
       api.current?.decide('dispo', 'kept');
-      await a.wait(1400);
+      // La conséquence sort de la fenêtre : l'e-mail à Camille, avec la question.
+      await a.wait(350);
+      a.put({ mail: true });
+      await a.wait(1100);
 
       // 4. Le curseur sort, par la droite.
       a.mark('sortie');
       const frame = a.rect('hero-window');
       await a.move({ x: frame.x + frame.width + 48, y: frame.y + frame.height * 0.72 });
 
-      // 5. Le satellite vient devant, au bord de la fenêtre.
-      a.mark('satellite');
-      a.put({ sat: true });
+      // 5. Tenue sur l'état final : les deux cartes en place.
+      a.mark('fin');
       await a.wait(2200);
     };
   }, [wide]);
@@ -164,15 +171,36 @@ export function HeroStage(): React.JSX.Element {
       >
         {(s) => (
           <>
-            <div className="eg-hero__window" data-target="hero-window">
-              <HeroReview apiRef={api} />
-            </div>
-            <div className="eg-float ly-float" data-in={s.sat || undefined}>
-              <p className="eg-float__row">
-                <span className="eg-float__live">Extraction 5/5</span>
-                <span className="eg-float__ok">Validé</span>
-              </p>
-              <p className="eg-float__title">CV_Camille_Durand.pdf</p>
+            {/* La feuille : la fenêtre et ce qui s'accroche à ses bords (la pile
+                derrière, les deux cartes devant) ; sa hauteur est celle de la
+                fenêtre, au plus celle de la scène (elle défile dedans). */}
+            <div className="eg-hero__sheet">
+              {/* La pile : des barres de titre seules, sans bouton, derrière la fenêtre. */}
+              {STACK.map((title, i) => (
+                <div key={title} className="eg-stack" style={{ ['--i' as string]: i + 1 }} aria-hidden>
+                  <span className="eg-stack__dot" />
+                  {title}
+                </div>
+              ))}
+              <div className="eg-hero__window" data-target="hero-window">
+                <HeroReview apiRef={api} />
+              </div>
+              {/* Ce qui est entré : le CV, extrait et validé. */}
+              <div className="eg-float eg-float--cv ly-float" data-in={s.sat || undefined}>
+                <p className="eg-float__row">
+                  <span className="eg-float__live">Extraction 5/5</span>
+                  <span className="eg-float__ok">Validé</span>
+                </p>
+                <p className="eg-float__title">CV_Camille_Durand.pdf</p>
+              </div>
+              {/* Ce qui sort : l'e-mail à la consultante, avec la question du temps 3. */}
+              <div className="eg-float eg-float--mail ly-float" data-in={s.mail || undefined} aria-hidden>
+                <p className="eg-float__row">
+                  <span className="eg-float__kind">E‑mail à Camille</span>
+                  <span className="eg-float__draft">Brouillon</span>
+                </p>
+                <p className="eg-float__title">{fr('Disponible au 6 janvier ?')}</p>
+              </div>
             </div>
           </>
         )}
