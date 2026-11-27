@@ -16,6 +16,10 @@ Exécuté dans la session principale (contexte Hallmark study + stageshow néces
 2. **Bento « Produit »** (`components/landing/bento/`, section `#produit` entre le héros et la visite) : cinq tuiles, une Stage fluide par tuile (hauteur fixe en CSS, CLS 0), jouées une fois à l'apparition avec 100 ms de décalage : score pondéré par palier (héroïne), « 4 niveaux » (statistique), charte (couleur et logo), deux e-mails (diagramme à connecteurs), suivi par étape. Faits tracés vers `lib/schema.ts` ; profil fictif propre (Inès Moreau, 77/100).
 3. `.hallmark/log.json` et en-tête de `app/landing.css` : r19 ; REHEARSAL.md du héros (r19) et du bento.
 
+## Suite (r20, même jour)
+
+Après avoir vu le résultat, l'utilisateur a demandé d'abandonner le plan incliné en gardant du flou en dessous : fenêtre à plat, marges du héros d'origine, bande floue du bas à 24 % (3 px / 12 px). Pile et cartes inchangées.
+
 ## Vérifié
 
 - `tsc --noEmit`, ESLint (landing), vitest 370/370.
