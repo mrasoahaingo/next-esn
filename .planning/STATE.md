@@ -28,7 +28,7 @@ See: `.planning/PROJECT.md` (aucun jalon actif — v1.3 parké)
 Milestone: v1.3 Prospection — PARKED (2026-11-24)
 Phase: aucune phase active (Phase 09 arrêtée avant 09-04, 3/4 plans)
 Status: Parked
-Last activity: 2026-11-25 -- Completed quick task 261125-g9f: Lecture du matching v3 : pastilles de statut par catégorie, sommets du radar colorés, frise des expériences, jauge de score avec fiabilité
+Last activity: 2026-11-27 -- Completed quick task 261127-ksq: Landing : héros à satellites et pile façon fivemetrics + bento animé « Produit » sous le héros
 
 ## Performance Metrics
 
@@ -72,6 +72,7 @@ _To be updated after first plans complete._
 | 261124-oc9 | Écritures de flux espacées (≤ 1 / 300 ms + flush final) dans les 4 workflows de streaming : gpt-6-luna livre ~1 partiel par token, chaque partiel réécrivait tout l’état dans le flux persistant | 2026-11-24 | 5e137ca | [261124-oc9-flux-ecritures-espacees](./quick/261124-oc9-flux-ecritures-espacees/) |
 | 261125-eye | Graphiques de l'analyse de positionnement réhabilités dans le système DESIGN.md (radar primary, expériences par statut) | 2026-11-25 | ee9a511 | [261125-eye-graphiques-analyse-positionnement](./quick/261125-eye-graphiques-analyse-positionnement/) |
 | 261125-g9f | Lecture du matching v3 : pastilles de statut par catégorie, sommets du radar colorés, frise des expériences, jauge de score avec fiabilité | 2026-11-25 | b75b352 | [261125-g9f-lecture-du-matching-v3](./quick/261125-g9f-lecture-du-matching-v3/) |
+| 261127-ksq | Landing : héros à satellites et pile façon fivemetrics + bento animé « Produit » sous le héros | 2026-11-27 | 34243f3 | [261127-ksq-landing-heros-satellites-bento](./quick/261127-ksq-landing-heros-satellites-bento/) |
 
 ## Session continuity
 
