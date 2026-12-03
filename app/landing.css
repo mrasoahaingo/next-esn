@@ -1437,14 +1437,16 @@ html:has(.eg-landing) {
     margin-top: 3.5rem;
     grid-template-rows: auto;
   }
+  /* r27 : les satellites sont des panneaux givrés (recette en petit). */
   .eg-float {
     display: grid;
     width: min(18.75rem, 100% - 3rem);
     margin: var(--space-xs) var(--space-lg) var(--space-lg);
     padding: var(--space-sm) var(--space-md);
-    border: 1px solid var(--glass-line-strong);
-    border-radius: var(--radius-control);
-    background: var(--color-paper);
+    border: 0;
+    border-radius: var(--radius-panel);
+    background: linear-gradient(180deg, oklch(100% 0 0 / 0.97), oklch(100% 0 0 / 0.82));
+    box-shadow: var(--panel-shadow-sm);
   }
 }
 

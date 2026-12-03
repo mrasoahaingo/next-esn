@@ -93,46 +93,60 @@
     border-radius: 50%;
     background: var(--color-muted);
   }
-  /* Les satellites : à cheval sur le bord de la fenêtre, à peu près à moitié
-   * dehors (framing.md, règle 7), là où la fenêtre n'a que du chrome ou une
-   * marge : la carte du CV sur le coin haut-gauche (barre de titre) ; la
-   * carte de l'e-mail sur le coin bas-gauche (le texte de statut du pied),
-   * jamais sur « Générer » à droite (elle ne reçoit aucun clic). Absente au
-   * départ tant qu'elle n'a pas de cause, elle monte à sa place. */
+  /* Les satellites (r27). À partir de 84rem, un de chaque côté, à mi-hauteur,
+   * posés sur le bord de la fenêtre dans sa seule marge (1,25 rem dedans) : la
+   * carte du CV à gauche, à la hauteur du nom ; la carte de l'e-mail à droite,
+   * à la hauteur du point « À clarifier » qui la cause ; jamais sur un bouton.
+   * En dessous (la page n'a pas la place à côté de la fenêtre), à cheval sur
+   * les coins gauches comme avant. Absente au départ tant qu'elle n'a pas de
+   * cause, la carte de l'e-mail monte à sa place. */
   .eg-ss-hero .eg-float {
     position: absolute;
     z-index: 2;
     margin: 0;
     will-change: transform;
-    box-shadow:
-      0 1px 2px var(--glass-shade-near),
-      0 16px 32px -14px var(--glass-shade);
+    box-shadow: var(--panel-shadow-sm);
+    transform: translate(var(--float-x), var(--float-y));
     transition:
       opacity 0.4s ease,
       transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
   }
   .eg-ss-hero .eg-float--cv {
+    --float-x: -46%;
+    --float-y: -46%;
     left: 0;
     top: 0;
     width: 15.5rem;
-    transform: translate(-46%, -46%);
   }
   .eg-ss-hero .eg-float--mail {
+    --float-x: -46%;
+    --float-y: 52%;
     left: 0;
     bottom: 0;
     width: 17rem;
-    transform: translate(-46%, 52%);
     pointer-events: none;
   }
   .eg-ss-hero .eg-float:not([data-in]) {
     opacity: 0;
+    transform: translate(var(--float-x), var(--float-y)) translateY(14px);
   }
-  .eg-ss-hero .eg-float--cv:not([data-in]) {
-    transform: translate(-46%, -46%) translateY(14px);
+}
+@media (min-width: 84rem) {
+  .eg-ss-hero .eg-float--cv {
+    --float-x: calc(-100% + 1.25rem);
+    --float-y: 0;
+    top: 6.5rem;
   }
-  .eg-ss-hero .eg-float--mail:not([data-in]) {
-    transform: translate(-46%, 52%) translateY(18px);
+  .eg-ss-hero .eg-float--mail {
+    --float-x: calc(100% - 1.25rem);
+    --float-y: 0;
+    left: auto;
+    right: 0;
+    bottom: auto;
+    top: 62%;
   }
+}
+@media (min-width: 64rem) {
   .eg-float__kind {
     color: var(--color-ink);
   }

@@ -112,6 +112,12 @@ défilement doux sur la landing). Seul **le logo** est commun aux deux mondes (v
    du kit (noir translucide, `--ss-shadow-*`) et des `::after` de levée (`.esx-cv`, `.esx-ghost`, `.esr-row`) ;
    mappées sur la recette givrée : `--panel-shadow-sm` (cartes et satellites) et `--panel-lift` (ombre qui
    s'allume quand une carte se soulève) ; voile laiteux de la photo de la scène e-mail ramené à un fondu au pied.
+   **r27** (même jour, « les deux éléments flottants du héros aussi, et ils sont très mal placés ») : les satellites
+   du héros prennent la recette givrée (`--panel-shadow-sm`, rayon panneau) et, à partir de 84rem, se placent un de
+   chaque côté de la fenêtre, dans sa seule marge (1,25 rem dedans) : la carte du CV à gauche à la hauteur du
+   nom, la carte de l'e-mail à droite à la hauteur du point « À clarifier » qui la cause ; aucun recouvrement
+   d'un bouton ni d'un texte (vérifié par intersection des boîtes). Sous 84rem, à cheval sur les coins gauches
+   comme avant.
 
 Entre 4 et 5, deux tours de maquettes GPT Image 2.6 (`docs/media/esneo/propositions/`, images dans
 `.media/esneo/propositions/`), sans code :
