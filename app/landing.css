@@ -181,7 +181,7 @@ html:has(.eg-landing) {
     0 0 0 1px var(--glass-line),
     0 1px 2px var(--glass-shade-near),
     0 16px 40px -16px var(--glass-shade),
-    0 48px 80px -48px var(--glass-shade);
+    0 24px 48px -28px var(--glass-shade);
   --glass-blur: 24px;
   --glass-blur-photo: 20px;
   --glass-sat: 120%;
@@ -274,22 +274,43 @@ html:has(.eg-landing) {
   text-rendering: optimizeLegibility;
 }
 
-/* Fuites de lumière (r23) : des nappes pastel fixes aux bords de la page, une
- * seule couche absolue sous tout le contenu (jamais `background-attachment:
- * fixed`, qui repeint au défilement). Azur en haut à gauche, lilas en haut à
- * droite, rose au tiers, pêche aux deux tiers, lilas au pied. */
-.eg-landing::before {
+/* Fuites de lumière (r23) : des nappes pastel fixes aux bords de la page, en
+ * quatre couches absolues **bornées** (jamais une seule couche de la hauteur
+ * de la page : ses dégradés se rastérisent tuile par tuile au défilement, ni
+ * `background-attachment: fixed`). Azur et lilas en haut, rose au tiers,
+ * pêche aux deux tiers, lilas au pied. */
+.eg-landing::before,
+.eg-landing::after,
+.eg-tour::before,
+.eg-soon::before {
   content: '';
   position: absolute;
-  inset: 0;
   z-index: -1;
   pointer-events: none;
+}
+.eg-landing::before {
+  inset: 0 0 auto;
+  height: 48rem;
   background:
     radial-gradient(44rem 32rem at 0% 10rem, var(--leak-azur), transparent 70%),
-    radial-gradient(44rem 32rem at 100% 16rem, var(--leak-lilas), transparent 70%),
-    radial-gradient(48rem 30rem at 100% 110rem, var(--leak-rose), transparent 70%),
-    radial-gradient(48rem 30rem at 0% 200rem, var(--leak-peche), transparent 70%),
-    radial-gradient(70rem 34rem at 50% 100%, var(--leak-lilas), transparent 70%);
+    radial-gradient(44rem 32rem at 100% 16rem, var(--leak-lilas), transparent 70%);
+}
+.eg-landing::after {
+  inset: auto 0 0;
+  height: 40rem;
+  background: radial-gradient(70rem 34rem at 50% 100%, var(--leak-lilas), transparent 70%);
+}
+.eg-tour::before {
+  inset: 0 0 auto auto;
+  width: 48rem;
+  height: 40rem;
+  background: radial-gradient(48rem 30rem at 100% 40%, var(--leak-rose), transparent 70%);
+}
+.eg-soon::before {
+  inset: 0 auto auto 0;
+  width: 48rem;
+  height: 40rem;
+  background: radial-gradient(48rem 30rem at 0% 40%, var(--leak-peche), transparent 70%);
 }
 
 /* ─── Base ────────────────────────────────────────────────────────────── */
@@ -2006,6 +2027,8 @@ html:has(.eg-landing) {
 
 /* ─── Visite guidée ───────────────────────────────────────────────────── */
 .eg-tour {
+  position: relative;
+  z-index: 0;
   /* Le héros fait exactement un écran : l'écart jusqu'au titre de la visite
    * rejoint celui des autres sections. */
   padding-block: clamp(6.5rem, 10vw, 9rem) clamp(5rem, 10vw, 7rem);
@@ -2870,6 +2893,8 @@ html:has(.eg-landing) {
 
 /* ─── Bientôt : une interface nette mais éteinte, sous un givre léger ──── */
 .eg-soon {
+  position: relative;
+  z-index: 0;
   padding-block: clamp(3rem, 6vw, 5rem) clamp(5rem, 10vw, 8rem);
 }
 .eg-soon__head {
