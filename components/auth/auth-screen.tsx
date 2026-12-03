@@ -7,22 +7,22 @@ import type { SitePhoto } from '@/components/site/images';
 import { fr } from '@/components/site/fr';
 
 /**
- * Apparence Clerk des pages publiques (direction « Verre de nuit », voir DESIGN.md).
+ * Apparence Clerk des pages publiques (direction « azur plein », page claire, voir DESIGN.md).
  * Clerk calcule ses nuances à partir de couleurs qu'il sait lire : ce sont donc les
  * équivalents sRGB des jetons OKLCH de app/landing.css (même nom, même rôle).
  */
 const T = {
-  paper: '#07090e', // --color-paper
-  paper2: '#0d1017', // --color-paper-2
-  paper4: '#222630', // --color-paper-4
-  ink: '#edf0f6', // --color-ink
-  ink2: '#c3c7d1', // --color-ink-2
-  rule2: '#3d424d', // --color-rule-2
+  paper: '#f4f3f0', // --color-paper
+  paper2: '#fdfdfc', // --color-paper-2
+  paper4: '#e1dfdb', // --color-paper-4
+  ink: '#1d2230', // --color-ink
+  ink2: '#4e5569', // --color-ink-2
+  rule2: '#c4c1bb', // --color-rule-2
   accent: '#3266e4', // --color-accent
   accentHover: '#2456d3', // --color-accent-hover (5,9:1 sous texte blanc)
-  accentText: '#90baff', // --color-accent-text
-  focus: '#8cbdff', // --color-focus
-  err: '#ff8880', // --color-err
+  accentText: '#2a55c8', // --color-accent-text
+  focus: '#3266e4', // --color-focus
+  err: '#c3302a', // --color-err
 } as const;
 
 const FONT = 'var(--font-albert), "Albert Sans", ui-sans-serif, system-ui, sans-serif';

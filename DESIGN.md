@@ -1,23 +1,25 @@
 ---
 name: Esneo
 description: IA de staffing pour ESN et cabinets — extraction de CV, analyse de mission, positionnement
-direction: "Verre de nuit"
+direction: "Azur plein" (r20, 2026-12-03 ; « Verre de nuit » jusqu'à r19)
 colors:
-  paper: "oklch(14% 0.012 265)"        # #07090e
-  paper-2: "oklch(17.5% 0.014 265)"    # #0d1017
-  paper-3: "oklch(21.5% 0.016 265)"    # #161921
-  paper-4: "oklch(27% 0.02 265)"       # #222630
-  ink: "oklch(95.5% 0.008 265)"        # #edf0f6
-  ink-2: "oklch(83% 0.014 265)"        # #c3c7d1
-  muted: "oklch(72% 0.016 265)"        # #a0a5af
-  rule-2: "oklch(38% 0.02 265)"        # #3d424d
+  paper: "oklch(96% 0.005 85)"         # #f4f3f0 gris-beige clair
+  paper-2: "oklch(99.4% 0.002 85)"     # #fdfdfc cartes et fenêtres
+  paper-3: "oklch(93% 0.007 85)"       # #ecebe7
+  paper-4: "oklch(89.5% 0.009 85)"     # #e1dfdb
+  ink: "oklch(20% 0.03 264)"           # #1d2230
+  ink-2: "oklch(40% 0.025 264)"        # #4e5569
+  muted: "oklch(52% 0.02 264)"         # #6b7185
+  rule-2: "oklch(81% 0.01 85)"         # #c4c1bb
   accent: "oklch(55% 0.2 264)"         # #3266e4 (azur de marque #3466e6)
   accent-hover: "oklch(50% 0.2 264)"   # #2456d3
-  accent-text: "oklch(79% 0.12 262)"   # #90baff
-  focus: "oklch(80% 0.14 262)"         # #8cbdff
-  ok: "oklch(81% 0.14 158)"            # #66dc9e
-  warn: "oklch(86% 0.12 82)"           # #f8c970
-  err: "oklch(76% 0.15 25)"            # #ff8880
+  accent-text: "oklch(45% 0.19 264)"   # #2a55c8
+  hero: "oklch(49% 0.2 264)"           # #1f55d6 le héros en plein (blanc dessus ≥ 5,8:1)
+  night: "oklch(19% 0.045 264)"        # #121a30 bleu nuit, couleur secondaire en blocs
+  focus: "oklch(55% 0.2 264)"          # #3266e4
+  ok: "oklch(50% 0.14 158)"            # #1f8a57
+  warn: "oklch(52% 0.13 70)"           # #9a6a12
+  err: "oklch(52% 0.19 25)"            # #c3302a
 typography:
   display:
     fontFamily: "Albert Sans"
@@ -66,7 +68,14 @@ défilement doux sur la landing). Seul **le logo** est commun aux deux mondes (v
    des ESN ; le dossier de compétences comme forme de la page (onglets de dossier suspendu en `clip-path`) ;
    Hanken Grotesk ; graphite et blanc, azur seule couleur d'action. Jury 9.0 / 9.2 / 9.0. Remplacée le
    2026-11-12 ; ses fichiers ne sont plus importés (voir « Fichiers »).
-5. **« Verre de nuit »** (2026-11-12, tâche GSD `261112-27s`, ce document).
+5. **« Verre de nuit »** (2026-11-12, tâche GSD `261112-27s`, ce document) — direction jusqu'à r19.
+6. **« Azur plein »** (2026-12-03, quick `261203-t14` puis `261203-uj1`) : l'utilisateur garde la structure et
+   le mouvement de r19 (héros à satellites, bento, visite stageshow) mais juge le sombre « IA slop » (aurore
+   violette, grille au sol). Trois thèmes clairs essayés en live (`lin`, `azur-nuit`, `azur-plein`) ; retenu
+   **azur plein** : page gris-beige clair, héros dans l'azur (texte blanc, fenêtre claire posée dessus), **bleu
+   nuit** en couleur secondaire par blocs (bande fiabilité arrondie en retrait, final, tuile « 4 niveaux »).
+   Références : fivemetrics.io (héros coloré pleine largeur, page claire dessous) et une page Behance (Roomify :
+   page claire, bloc noir arrondi, bleu vif). Le verre reste, en blanc ; les jetons `.eg` sont les seuls changés.
 
 Entre 4 et 5, deux tours de maquettes GPT Image 2.6 (`docs/media/esneo/propositions/`, images dans
 `.media/esneo/propositions/`), sans code :
@@ -113,6 +122,14 @@ Le verre n'est pas un décor : il est l'interface d'Esneo, et ce qu'on voit à t
 C'est le contrat produit en un geste : l'IA propose, vous validez, pas de doublon, un statut toujours visible.
 
 ## Couleurs
+
+> **r20 (2026-12-03) :** le tableau ci-dessous décrit « Verre de nuit » (r19). Les jetons en vigueur sont ceux du
+> frontmatter : page gris-beige clair (`paper` 96 %), encres bleu-nuit, azur d'action inchangé, **héros en azur
+> plein** (`--color-hero`, texte blanc, bouton principal inversé) et **bleu nuit** (`--color-night`) scopé sur
+> `.eg-trust`, `.eg-glass--azur` et `.eg-tile--levels` avec un jeu complet de jetons sombres. Chaque bloc scopé
+> redéclare `color: var(--color-ink)` : la couleur héritée est une valeur calculée. Pages connexion / inscription /
+> 404 : même base, vitre blanche sur la photo, palette Clerk en sRGB clair (`components/auth/auth-screen.tsx`).
+
 
 Graphite bleuté, élévation par la clarté (jamais par l'ombre seule). L'azur est à la fois la couleur d'action et
 la couleur de la lumière (halos, verre teinté de l'action finale). Les jetons sont en OKLCH dans

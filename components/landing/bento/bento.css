@@ -471,3 +471,9 @@
 .bt .ss-stage[data-rewind] > * {
   opacity: 0;
 }
+
+/* La tuile des niveaux est le bloc bleu nuit de la grille (jetons scopés dans
+ * app/landing.css) : son papier est la nuit, son chiffre en blanc. */
+.eg-tile--levels {
+  background: var(--color-night);
+}
