@@ -27,3 +27,7 @@ Référence : page Dribbble « Retainable » donnée par l'utilisateur (page lav
 ## Correctif dans la foulée — défilement
 
 Première version des fuites de lumière : une seule couche absolue de la hauteur de la page (≈ 9 000 px) avec cinq dégradés radiaux ; mesure : 100 frames sur 261 au-dessus de 33 ms (Chrome rastérise ces dégradés tuile par tuile au défilement). Remplacée par quatre couches bornées (haut de page, pied, droite de la visite, gauche de « Bientôt ») ; dernière ombre des panneaux ramenée de 80 px à 48 px de flou. Mesure après : 600 frames, p99 10 ms, 0 frame > 33 ms, sur deux passes.
+
+## Suite r24 (2026-12-04) — `/hallmark` : « adoucis les bordures et les ombres, accentue l'effet glassy »
+
+`--panel-shadow` refait : fil blanc en haut (0,85), petite bordure blanche intérieure (0,45), filet d'ombre 1 px (0,05), **sur-bordure** de 3–4 px en blanc translucide (0,38, `--panel-ring`), ombres longues abaissées (0,11). Même anneau sur la pilule azur, la pilule sombre, la puce givrée et le bouton discret ; `--glass-edge`, `--glass-line-strong` abaissés. Vérifié au zoom : nav, puce, pilules, fenêtre du héros et satellites, tuiles du bento.
