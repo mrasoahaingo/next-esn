@@ -126,11 +126,6 @@ export function Landing(): React.JSX.Element {
         {/* ─── Héros (tasteskill 2.5.1, tirage hero: split) : le texte sur cinq
             colonnes, la fenêtre du produit sur six, une carte posée dessous ──── */}
         <section className="eg-hero hero hero--split" data-enter aria-labelledby="eg-h1">
-          {/* Fond : l'azur à plat, une lumière fixe derrière la fenêtre, une trame de
-              points, du grain (voir .eg-hero__bg). Décor. */}
-          <div className="eg-hero__bg" aria-hidden>
-            <span className="eg-hero__aurora" />
-          </div>
           <div className="eg-wrap wrap">
             <div className="eg-hero__grid grid hero__grid hero-text">
               <div className="eg-hero__text hero__text span-5">
@@ -419,6 +414,10 @@ export function Landing(): React.JSX.Element {
             {fr('Photographies générées par IA, personnes fictives · Candidats, consultants et missions affichés : exemples fictifs.')}
           </p>
           <p>© 2026 Esneo</p>
+        </div>
+        {/* Le mot-symbole géant, fondu, sous le pied (r23). Décor. */}
+        <div className="eg-foot__mark" aria-hidden>
+          <EsneoFullLogo title="" aria-hidden />
         </div>
       </footer>
     </div>

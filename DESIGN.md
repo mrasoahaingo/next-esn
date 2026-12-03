@@ -1,21 +1,21 @@
 ---
 name: Esneo
 description: IA de staffing pour ESN et cabinets — extraction de CV, analyse de mission, positionnement
-direction: "Azur plein" (r20, 2026-12-03 ; « Verre de nuit » jusqu'à r19)
+direction: "Verre doux" (r23, 2026-12-03 ; « Azur plein » r20–r22, « Verre de nuit » jusqu'à r19)
 colors:
-  paper: "oklch(97.2% 0.004 90)"       # #f6f6f3 gris chaud clair (r22)
-  paper-2: "oklch(100% 0 0)"           # #ffffff cartes et fenêtres
-  paper-3: "oklch(94% 0.006 90)"       # #eeeeea
-  paper-4: "oklch(90.5% 0.008 90)"     # #e3e3df
-  ink: "oklch(20% 0.03 264)"           # #1d2230
-  ink-2: "oklch(40% 0.025 264)"        # #4e5569
-  muted: "oklch(52% 0.02 264)"         # #6b7185
-  rule-2: "oklch(81% 0.01 85)"         # #c4c1bb
+  paper: "oklch(93.5% 0.009 295)"      # #ebeaf1 gris lavande clair, fuites pastel fixes (r23)
+  paper-2: "oklch(98.5% 0.003 300)"    # #fbfbfd ; panneaux : blanc translucide en dégradé
+  paper-3: "oklch(96% 0.005 300)"      # #f4f3f7
+  paper-4: "oklch(90% 0.01 295)"       # #e0dfe8
+  ink: "oklch(28% 0.05 290)"           # #332c4a gris profond violacé, jamais noir
+  ink-2: "oklch(46% 0.03 290)"         # #5c5675
+  muted: "oklch(57% 0.025 290)"        # #78728c
+  rule-2: "oklch(80% 0.012 295)"       # #c5c2d0
   accent: "oklch(55% 0.2 264)"         # #3266e4 (azur de marque #3466e6)
   accent-hover: "oklch(50% 0.2 264)"   # #2456d3
   accent-text: "oklch(45% 0.19 264)"   # #2a55c8
-  hero: "oklch(52% 0.23 266) → oklch(45% 0.22 268)"  # #2a5df0 → #1d45c9, le héros en plein, en dégradé (blanc dessus ≥ 5,2:1)
-  night: "oklch(19% 0.06 266)"         # #0f1a38 bleu nuit, couleur secondaire en blocs
+  pill-azur: "oklch(60% 0.2 263) → oklch(50% 0.22 266)"  # pilule primaire brillante (blanc dessus ≥ 4,6:1)
+  pill-dark: "oklch(36% 0.025 285) → oklch(19% 0.03 285)"  # pilule secondaire sombre brillante, halo azur
   focus: "oklch(55% 0.2 264)"          # #3266e4
   ok: "oklch(50% 0.14 158)"            # #1f8a57
   warn: "oklch(52% 0.13 70)"           # #9a6a12
@@ -86,6 +86,17 @@ défilement doux sur la landing). Seul **le logo** est commun aux deux mondes (v
    panneaux (la pilule de nav et le menu seulement), plus de reflet piloté par le défilement, plus d'ombre de 96 px :
    un filet d'un pixel, une ombre de contact et une ombre courte, azur profond sous la fenêtre du héros ; azur du
    héros plus riche en dégradé, sans grain blanc ; page en gris chaud plus propre, nuit plus bleue.
+7. **« Verre doux »** (2026-12-03, quick `261203-vjj`, troisième retour du jour) : l'utilisateur veut « un thème
+   clair avec le primary bleu azur et secondary foncé, et une UI glassy, skeumorphique, exactement comme »
+   une page Dribbble (« Retainable » : page lavande claire, fuites de lumière pastel, panneaux blancs
+   translucides à ombres douces, pilules sombres brillantes, bento pastel, mot-symbole géant au pied). Fait :
+   page gris lavande avec cinq nappes pastel fixes en une couche absolue ; panneaux = blanc translucide en
+   dégradé + liseré blanc intérieur + filet extérieur + ombres en couches (`--panel-shadow`) ; pilule azur
+   brillante (primaire) et pilule sombre brillante à halo azur (secondaire : nav, final) ; héros centré, puce,
+   titre, chapeau, pilules, puis la fenêtre produit centrée (58rem, mise en page large par container query) avec
+   pile et satellites ; tuiles du bento teintées (azur, lilas, pêche, menthe, rose) ; fiabilité et final en
+   panneaux givrés ; nav en pilule dès le haut ; mot-symbole géant fondu sous le pied. Toujours aucun
+   `backdrop-filter` hors nav et menu.
 
 Entre 4 et 5, deux tours de maquettes GPT Image 2.6 (`docs/media/esneo/propositions/`, images dans
 `.media/esneo/propositions/`), sans code :
