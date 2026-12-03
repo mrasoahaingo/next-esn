@@ -198,6 +198,19 @@ html:has(.eg-landing) {
     0 2px 6px -2px var(--glass-shade-near),
     0 20px 48px -20px var(--glass-shade),
     0 40px 72px -40px var(--glass-shade);
+  /* Les mêmes en petit (cartes et satellites des scènes) et en « levée » : l'ombre
+   * qui s'allume quand une carte se soulève (les ::after des scènes). */
+  --panel-shadow-sm:
+    inset 0 1px 0 var(--panel-top),
+    inset 0 0 0 1px var(--panel-inner),
+    0 0 0 1px var(--glass-line),
+    0 0 0 3px var(--panel-ring),
+    0 1px 2px var(--glass-shade-near),
+    0 10px 24px -12px var(--glass-shade);
+  --panel-lift:
+    0 0 0 3px var(--panel-ring),
+    0 2px 6px -2px var(--glass-shade-near),
+    0 18px 36px -16px var(--glass-shade);
   --glass-blur: 24px;
   --glass-blur-photo: 20px;
   --glass-sat: 120%;

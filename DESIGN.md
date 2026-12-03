@@ -108,6 +108,10 @@ défilement doux sur la landing). Seul **le logo** est commun aux deux mondes (v
    plus saturés (ok 0.075, warn 0.09, info 0.055, accent 0.06) ; les contrôles de la fenêtre (`.eg-ctl`) et la
    citation dépliée prennent la recette givrée (fil blanc, anneau de 2–3 px) ; bouton principal inactif en
    teinte d'accent plutôt qu'en gris ; anneau de score en azur plein sur une piste azur pâle.
+   **r26** (même jour, « l'after se trouve dans esx-cv par exemple ») : les ombres des scènes stageshow venaient
+   du kit (noir translucide, `--ss-shadow-*`) et des `::after` de levée (`.esx-cv`, `.esx-ghost`, `.esr-row`) ;
+   mappées sur la recette givrée : `--panel-shadow-sm` (cartes et satellites) et `--panel-lift` (ombre qui
+   s'allume quand une carte se soulève) ; voile laiteux de la photo de la scène e-mail ramené à un fondu au pied.
 
 Entre 4 et 5, deux tours de maquettes GPT Image 2.6 (`docs/media/esneo/propositions/`, images dans
 `.media/esneo/propositions/`), sans code :
