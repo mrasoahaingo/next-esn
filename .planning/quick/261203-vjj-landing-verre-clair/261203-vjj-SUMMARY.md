@@ -1,0 +1,29 @@
+---
+phase: quick
+plan: 261203-vjj
+status: complete
+date: 2026-12-03
+---
+
+# Quick 261203-vjj — « Verre doux » : thème clair, azur primaire, foncé secondaire, UI glassy
+
+Référence : page Dribbble « Retainable » donnée par l'utilisateur (page lavande claire, fuites pastel, panneaux translucides, pilules sombres brillantes, bento pastel, mot-symbole géant).
+
+## Fait
+
+- `app/landing.css` : jetons gris lavande + encres violacées ; `--panel-top`, `--panel-inner`, `--panel-shadow` (recette de panneau partagée : `.eg-glass`, `.eg-glass--azur`, `.eg-trust`, `.eg-frost`, tuiles) ; `--pill-azur*` et `--pill-dark*` (pilules brillantes ; `.eg-btn--light` et la pilule de nav en sombre) ; `.eg-btn--quiet` et la puce du héros en blanc givré ; nav en pilule dès le haut ; fuites pastel en `.eg-landing::before` (une couche absolue, pas de `background-attachment: fixed`) ; héros centré au bureau (colonne flex, fenêtre 58rem, `flex: none` sur le cadre) ; décor du héros, scope blanc et scope bleu nuit supprimés ; mot-symbole géant au pied.
+- `components/landing/bento/bento.css` : tuiles teintées (`--tile-tint`), plus de tuile nuit.
+- `components/landing/landing.tsx` : fond du héros retiré, bloc `.eg-foot__mark`.
+- `components/auth/auth-screen.tsx` : palette Clerk accordée.
+- `DESIGN.md` : direction, jetons, historique (7).
+
+## Vérifié
+
+- `tsc`, ESLint : OK.
+- Chrome 1800 × 987 : héros (fenêtre large à 928 px, démo jouée : satellites, 2/3 relus), bento, fiabilité, bientôt, final, pied ; `/sign-in`.
+- Contraste sur le papier : h1 12.2, lead / nav / puce 5.95, pilule azur ≥ 4.6, pilule sombre 14.5. Un seul `backdrop-filter` (nav).
+- Non vérifié : téléphone.
+
+## Correctif dans la foulée — défilement
+
+Première version des fuites de lumière : une seule couche absolue de la hauteur de la page (≈ 9 000 px) avec cinq dégradés radiaux ; mesure : 100 frames sur 261 au-dessus de 33 ms (Chrome rastérise ces dégradés tuile par tuile au défilement). Remplacée par quatre couches bornées (haut de page, pied, droite de la visite, gauche de « Bientôt ») ; dernière ombre des panneaux ramenée de 80 px à 48 px de flou. Mesure après : 600 frames, p99 10 ms, 0 frame > 33 ms, sur deux passes.
