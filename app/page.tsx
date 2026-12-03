@@ -1,4 +1,4 @@
-import { Landing } from '@/components/landing/landing';
+import { Landing, LANDING_THEMES } from '@/components/landing/landing';
 
 const TITLE = 'Esneo — Vous choisissez le profil. Esneo fait le dossier.';
 const DESCRIPTION =
@@ -22,6 +22,15 @@ export const metadata = {
 };
 
 // The landing is public — accessible whether or not the user is signed in.
-export default function HomePage() {
-  return <Landing />;
+export default async function HomePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ theme?: string | string[] }>;
+}) {
+  // Exploration de thèmes (quick 261203-t14) : ?theme=lin | azur-nuit | azur-plein ;
+  // sans paramètre, le thème par défaut.
+  const { theme } = await searchParams;
+  const wanted = Array.isArray(theme) ? theme[0] : theme;
+  const landingTheme = LANDING_THEMES.find((t) => t === wanted);
+  return <Landing theme={landingTheme} />;
 }

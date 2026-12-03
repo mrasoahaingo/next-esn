@@ -111,9 +111,12 @@ function StepShot({ step }: { step: (typeof STEPS)[number]['key'] }): React.JSX.
   );
 }
 
-export function Landing(): React.JSX.Element {
+export const LANDING_THEMES = ['lin', 'azur-nuit', 'azur-plein'] as const;
+export type LandingTheme = (typeof LANDING_THEMES)[number];
+
+export function Landing({ theme }: { theme?: LandingTheme } = {}): React.JSX.Element {
   return (
-    <div className="eg eg-landing">
+    <div className="eg eg-landing" data-theme={theme}>
       {/* Entrée du héros (tasteskill, motion.md) : la classe m-enter arme l'animation
           d'entrée ; sans script, le héros reste tel qu'écrit. */}
       <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('m-enter')" }} />
