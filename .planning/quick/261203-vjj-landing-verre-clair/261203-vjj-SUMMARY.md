@@ -35,3 +35,7 @@ Première version des fuites de lumière : une seule couche absolue de la hauteu
 ## Suite r25 (2026-12-04) — « applique la même sur l'interface du héros ; améliore les couleurs dans les interfaces, le gris, c'est très fade »
 
 Jetons d'interface teintés (paper-3 / paper-4 / bar-fill / glass-backing / inset / quiet), lavis de statut plus saturés, `--glass-line-strong` teinté ; `.eg-ctl` (Valider / Écarter) et `.eg-quote__full` en recette givrée (fil blanc, anneau `--panel-ring`) ; bouton principal inactif en teinte d'accent ; anneau de score en `--color-accent` sur piste azur pâle. Vérifié au zoom : fenêtre du héros (large), fenêtre de la visite, tuiles du bento. Les mêmes classes servant partout, la visite et le bento en profitent.
+
+## Suite r26 (2026-12-04) — « l'after se trouve dans esx-cv par exemple »
+
+Les `::after` / `::before` de levée des scènes (`.esx-cv`, `.esx-ghost`, `.esr-row`) et les jetons d'ombre du kit stageshow (`--ss-shadow-satellite|float|card|lift|hero`, noir translucide par défaut) passent sur deux nouveaux jetons de la page : `--panel-shadow-sm` (fil blanc, bordure blanche, filet, anneau 3 px, ombre courte) et `--panel-lift` (anneau + ombre lavande). Le filet inséré en double sur les satellites est retiré. `.ese-photo::after` : fondu au pied seulement. Vérifié au zoom : scène 1 (carte CV levée), scène e-mail.
