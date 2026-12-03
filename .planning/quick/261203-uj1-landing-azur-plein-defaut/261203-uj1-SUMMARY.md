@@ -24,3 +24,11 @@ Décision de l'utilisateur après 261203-t14 : azur plein, page gris-beige clair
 - Chrome, bureau 1481 px : héros, bento (tuile nuit), fiabilité (bloc nuit arrondi), final, `/sign-in`, 404, `/opengraph-image` (captures dans `captures/`).
 - Contraste (couleur calculée sur fond opaque le plus proche) : h1 6.38, lead/kicker 5.83, bouton principal 7.25, bouton discret 5.17, bento 8.2–9.0, bande 16.9, FAQ 14.8, pied 16.2.
 - Non vérifié : téléphone (viewport Chrome non redimensionnable dans Orca) ; `/sign-up` non capturé (même composant que `/sign-in`).
+
+## Suite r21 (même jour) — `/impeccable`, retour utilisateur « ça ne rend pas bien, le scroll n'est pas fluide »
+
+Diagnostic : sur un aplat azur, le héros à 100svh laissait ~400 px de vide sous la fenêtre (grille au sol + aurore en guise de meuble) ; les deux bandes de flou (`backdrop-filter`) pleine largeur du bas, le sol en `rotateX` masqué et l'aurore animée en continu étaient trois couches composées de la taille du héros, re-floutées à chaque frame ; les strips de la pile laissaient dépasser un titre rogné derrière la carte du CV ; `overscroll-behavior: contain` sur la fenêtre pouvait retenir le défilement de la page quand elle était défilable.
+
+Fait : héros `height: auto` au bureau, la scène stageshow passe en `position: relative` pour donner sa hauteur au cadre (`hero-stage.css`), cadre `grid-template-rows: auto` ; sol, aurore animée, `eg-enter-photo` et `.eg-hero__haze` supprimés (CSS + markup), lumière fixe + trame de points à la place ; strips de la pile en `color: transparent` ; `overscroll-behavior` retiré.
+
+Mesuré (Chrome 1800 × 987, défilement programmé sur 5 s) : avant 480 frames à 8,3 ms p50 / 16,6 max, après 8,3 ms p50 / 9,4 max, 0 frame > 33 ms ; `backdrop-filter` restants : la pilule de nav (+ 2 overlays de dev Next). Héros 834 px (fenêtre 602 + satellites), démo intacte (satellites, 2/3 relus).
