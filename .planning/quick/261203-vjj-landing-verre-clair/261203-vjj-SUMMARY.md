@@ -31,3 +31,7 @@ Première version des fuites de lumière : une seule couche absolue de la hauteu
 ## Suite r24 (2026-12-04) — `/hallmark` : « adoucis les bordures et les ombres, accentue l'effet glassy »
 
 `--panel-shadow` refait : fil blanc en haut (0,85), petite bordure blanche intérieure (0,45), filet d'ombre 1 px (0,05), **sur-bordure** de 3–4 px en blanc translucide (0,38, `--panel-ring`), ombres longues abaissées (0,11). Même anneau sur la pilule azur, la pilule sombre, la puce givrée et le bouton discret ; `--glass-edge`, `--glass-line-strong` abaissés. Vérifié au zoom : nav, puce, pilules, fenêtre du héros et satellites, tuiles du bento.
+
+## Suite r25 (2026-12-04) — « applique la même sur l'interface du héros ; améliore les couleurs dans les interfaces, le gris, c'est très fade »
+
+Jetons d'interface teintés (paper-3 / paper-4 / bar-fill / glass-backing / inset / quiet), lavis de statut plus saturés, `--glass-line-strong` teinté ; `.eg-ctl` (Valider / Écarter) et `.eg-quote__full` en recette givrée (fil blanc, anneau `--panel-ring`) ; bouton principal inactif en teinte d'accent ; anneau de score en `--color-accent` sur piste azur pâle. Vérifié au zoom : fenêtre du héros (large), fenêtre de la visite, tuiles du bento. Les mêmes classes servant partout, la visite et le bento en profitent.
