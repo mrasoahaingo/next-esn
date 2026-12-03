@@ -97,6 +97,11 @@ défilement doux sur la landing). Seul **le logo** est commun aux deux mondes (v
    pile et satellites ; tuiles du bento teintées (azur, lilas, pêche, menthe, rose) ; fiabilité et final en
    panneaux givrés ; nav en pilule dès le haut ; mot-symbole géant fondu sous le pied. Toujours aucun
    `backdrop-filter` hors nav et menu.
+   **r24** (2026-12-04, `/hallmark`, « adoucis les bordures et les ombres, accentue l'effet glassy avec une
+   sur-bordure légère, une petite bordure blanche discrète ») : recette de panneau = fil blanc en haut, bordure
+   blanche intérieure discrète (0,45), filet d'ombre d'un pixel (0,05), **sur-bordure** : anneau blanc translucide
+   de 3–4 px (le bord givré), puis trois ombres longues et légères (0,11) ; même anneau sur les pilules et les
+   puces ; filets et ombres partout abaissés.
 
 Entre 4 et 5, deux tours de maquettes GPT Image 2.6 (`docs/media/esneo/propositions/`, images dans
 `.media/esneo/propositions/`), sans code :

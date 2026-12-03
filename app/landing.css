@@ -61,6 +61,10 @@
  *   glossy pills (azure primary, dark secondary with an azure halo), hero centred with the product window below,
  *   pastel-tinted bento tiles, trust and final as frosted panels, giant faded wordmark in the footer; still no
  *   backdrop-filter on panels
+ * r24 (hallmark, 2026-12-04, user: "adoucis les bordures et les ombres, accentue l'effet glassy avec une sur-bordure
+ *   légère, une petite bordure blanche discrète"): panel recipe = white top line + discreet white inner border +
+ *   1px shade hairline + 3–4px translucent white outer ring (the frosted rim) + three long light shadows; same
+ *   rim on pills and chips; hairlines and shades lowered
  * loosened by user request: glass (genre ban), repeated theme axes, height transition on the hero work area (layout property)
  */
 
@@ -164,24 +168,30 @@ html:has(.eg-landing) {
   --glass-fill-solid: oklch(99% 0.002 300);
   --glass-sweep: transparent;
   --glass-sheen: transparent;
-  --glass-edge: oklch(30% 0.05 290 / 0.08);
+  --glass-edge: oklch(30% 0.05 290 / 0.06);
   --glass-spec: oklch(100% 0 0 / 0.9);
   --glass-spec-mid: oklch(100% 0 0 / 0.35);
   --glass-spec-low: oklch(100% 0 0 / 0.2);
   --glass-spec-inset: oklch(100% 0 0 / 0.9);
-  --glass-line: oklch(30% 0.05 290 / 0.08);
-  --glass-line-strong: oklch(30% 0.05 290 / 0.12);
-  --glass-shade: oklch(30% 0.07 290 / 0.16);
-  --glass-shade-near: oklch(30% 0.07 290 / 0.05);
-  --panel-top: oklch(100% 0 0 / 0.96);
-  --panel-inner: oklch(100% 0 0 / 0.6);
+  --glass-line: oklch(30% 0.05 290 / 0.05);
+  --glass-line-strong: oklch(30% 0.05 290 / 0.09);
+  --glass-shade: oklch(30% 0.07 290 / 0.11);
+  --glass-shade-near: oklch(30% 0.07 290 / 0.03);
+  /* r24 : relief adouci. De l'intérieur vers l'extérieur : un fil blanc en
+   * haut (le reflet), une petite bordure blanche discrète, le filet d'ombre
+   * d'un pixel, puis la sur-bordure : un anneau blanc translucide de 3 px qui
+   * fait le bord givré ; enfin trois ombres longues et légères. */
+  --panel-top: oklch(100% 0 0 / 0.85);
+  --panel-inner: oklch(100% 0 0 / 0.45);
+  --panel-ring: oklch(100% 0 0 / 0.38);
   --panel-shadow:
     inset 0 1px 0 var(--panel-top),
     inset 0 0 0 1px var(--panel-inner),
     0 0 0 1px var(--glass-line),
-    0 1px 2px var(--glass-shade-near),
-    0 16px 40px -16px var(--glass-shade),
-    0 24px 48px -28px var(--glass-shade);
+    0 0 0 4px var(--panel-ring),
+    0 2px 6px -2px var(--glass-shade-near),
+    0 20px 48px -20px var(--glass-shade),
+    0 40px 72px -40px var(--glass-shade);
   --glass-blur: 24px;
   --glass-blur-photo: 20px;
   --glass-sat: 120%;
@@ -469,9 +479,10 @@ html:has(.eg-landing) {
   color: var(--color-accent-ink);
   box-shadow:
     inset 0 1px 0 var(--glass-spec-mid),
-    inset 0 -1px 0 oklch(30% 0.15 266 / 0.45),
-    0 1px 2px oklch(30% 0.15 266 / 0.3),
-    0 10px 24px -10px var(--color-accent-glow);
+    inset 0 -1px 0 oklch(30% 0.15 266 / 0.3),
+    0 0 0 3px oklch(100% 0 0 / 0.3),
+    0 1px 2px oklch(30% 0.15 266 / 0.18),
+    0 12px 28px -12px var(--color-accent-glow);
 }
 /* Puce givrée : blanc translucide, liseré blanc, filet, petite ombre. */
 .eg-btn--quiet {
@@ -480,9 +491,11 @@ html:has(.eg-landing) {
   color: var(--color-ink);
   box-shadow:
     inset 0 1px 0 var(--panel-top),
+    inset 0 0 0 1px var(--panel-inner),
     0 0 0 1px var(--glass-line),
+    0 0 0 3px var(--panel-ring),
     0 1px 2px var(--glass-shade-near),
-    0 8px 20px -10px var(--glass-shade);
+    0 10px 24px -12px var(--glass-shade);
 }
 /* Pilule sombre brillante : la couleur secondaire (nav, action finale), un
  * halo azur sous elle. */
@@ -491,11 +504,12 @@ html:has(.eg-landing) {
   background: var(--pill-dark);
   color: oklch(98.5% 0.004 265);
   box-shadow:
-    inset 0 1px 0 oklch(100% 0 0 / 0.18),
-    inset 0 -1px 0 oklch(0% 0 0 / 0.45),
-    0 1px 2px oklch(0% 0 0 / 0.3),
-    0 12px 28px -10px oklch(20% 0.03 285 / 0.6),
-    0 0 44px -6px var(--color-accent-glow);
+    inset 0 1px 0 oklch(100% 0 0 / 0.16),
+    inset 0 -1px 0 oklch(0% 0 0 / 0.35),
+    0 0 0 3px oklch(100% 0 0 / 0.28),
+    0 1px 2px oklch(0% 0 0 / 0.18),
+    0 12px 28px -12px oklch(20% 0.03 285 / 0.45),
+    0 0 40px -8px var(--color-accent-glow);
 }
 @media (hover: hover) {
   .eg-btn--light:hover,
@@ -1161,7 +1175,9 @@ html:has(.eg-landing) {
   background: linear-gradient(180deg, oklch(100% 0 0 / 0.9), oklch(100% 0 0 / 0.6));
   box-shadow:
     inset 0 1px 0 var(--panel-top),
+    inset 0 0 0 1px var(--panel-inner),
     0 0 0 1px var(--glass-line),
+    0 0 0 3px var(--panel-ring),
     0 1px 2px var(--glass-shade-near);
   font-size: var(--text-xs);
   line-height: 1.25rem;
