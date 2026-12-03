@@ -102,6 +102,12 @@ défilement doux sur la landing). Seul **le logo** est commun aux deux mondes (v
    blanche intérieure discrète (0,45), filet d'ombre d'un pixel (0,05), **sur-bordure** : anneau blanc translucide
    de 3–4 px (le bord givré), puis trois ombres longues et légères (0,11) ; même anneau sur les pilules et les
    puces ; filets et ombres partout abaissés.
+   **r25** (2026-12-04, « applique la même sur l'interface du héros ; améliore les couleurs dans les interfaces,
+   le gris, c'est très fade ») : les surfaces d'interface sont teintées azur-lavande (`paper-3` 96,5 % / 0.012 /
+   275, `paper-4` 92,5 % / 0.022, barre, dos de la fenêtre, `inset`), jamais d'un gris neutre ; lavis de statut
+   plus saturés (ok 0.075, warn 0.09, info 0.055, accent 0.06) ; les contrôles de la fenêtre (`.eg-ctl`) et la
+   citation dépliée prennent la recette givrée (fil blanc, anneau de 2–3 px) ; bouton principal inactif en
+   teinte d'accent plutôt qu'en gris ; anneau de score en azur plein sur une piste azur pâle.
 
 Entre 4 et 5, deux tours de maquettes GPT Image 2.6 (`docs/media/esneo/propositions/`, images dans
 `.media/esneo/propositions/`), sans code :
