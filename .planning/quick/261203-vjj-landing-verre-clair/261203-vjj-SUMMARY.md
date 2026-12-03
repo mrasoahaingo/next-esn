@@ -39,3 +39,7 @@ Jetons d'interface teintés (paper-3 / paper-4 / bar-fill / glass-backing / inse
 ## Suite r26 (2026-12-04) — « l'after se trouve dans esx-cv par exemple »
 
 Les `::after` / `::before` de levée des scènes (`.esx-cv`, `.esx-ghost`, `.esr-row`) et les jetons d'ombre du kit stageshow (`--ss-shadow-satellite|float|card|lift|hero`, noir translucide par défaut) passent sur deux nouveaux jetons de la page : `--panel-shadow-sm` (fil blanc, bordure blanche, filet, anneau 3 px, ombre courte) et `--panel-lift` (anneau + ombre lavande). Le filet inséré en double sur les satellites est retiré. `.ese-photo::after` : fondu au pied seulement. Vérifié au zoom : scène 1 (carte CV levée), scène e-mail.
+
+## Suite r27 (2026-12-04) — « les 2 éléments flottants du héros aussi, et ils sont très mal placés »
+
+`.eg-float` : fond blanc translucide en dégradé, rayon panneau, `--panel-shadow-sm` (plus de bordure grise ni d'ombre grise). Placement ≥ 84rem : carte CV à gauche (`top: 6.5rem`, `translate(calc(-100% + 1.25rem), 0)`), carte e-mail à droite (`top: 62%`, `translate(calc(100% - 1.25rem), 0)`), les deux dans la marge de la fenêtre ; vérification JS à 1800 px : aucune intersection avec un bouton, un texte ou le SVG du score. Sous 84rem : coins gauches comme avant (pas de place à côté de la fenêtre). Variables `--float-x` / `--float-y` pour l'état caché.
