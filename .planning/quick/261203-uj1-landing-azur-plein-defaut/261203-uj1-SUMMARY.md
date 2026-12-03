@@ -32,3 +32,10 @@ Diagnostic : sur un aplat azur, le héros à 100svh laissait ~400 px de vide sou
 Fait : héros `height: auto` au bureau, la scène stageshow passe en `position: relative` pour donner sa hauteur au cadre (`hero-stage.css`), cadre `grid-template-rows: auto` ; sol, aurore animée, `eg-enter-photo` et `.eg-hero__haze` supprimés (CSS + markup), lumière fixe + trame de points à la place ; strips de la pile en `color: transparent` ; `overscroll-behavior` retiré.
 
 Mesuré (Chrome 1800 × 987, défilement programmé sur 5 s) : avant 480 frames à 8,3 ms p50 / 16,6 max, après 8,3 ms p50 / 9,4 max, 0 frame > 33 ms ; `backdrop-filter` restants : la pilule de nav (+ 2 overlays de dev Next). Héros 834 px (fenêtre 602 + satellites), démo intacte (satellites, 2/3 relus).
+
+## Suite r22 (même jour) — retour « le scroll accroche encore sur le trackpad, la couleur est fade, les ombres dégueulasses, les bordures pas classe »
+
+- Défilement : il restait deux `backdrop-filter` de la taille d'un panneau (fenêtre de suivi sur la photo, 596 × 602 ; panneau `--blur`, 623 × 419), les panneaux givrés de « Bientôt », un reflet `animation-timeline: view()` sur chaque panneau et des ombres de 96 px de flou à rastériser. Tout est retiré : il ne reste que la pilule de nav (flou) et le rail de la visite (timeline, transform).
+- Couleur : le grain blanc (SVG) et le halo blanc délavaient l'azur ; le héros est maintenant un dégradé oklch 52 % → 45 % (chroma 0.23), la lumière derrière la fenêtre est un azur plus clair, la page passe d'un beige à un gris chaud plus propre (97,2 %), les cartes en blanc pur, le bleu nuit plus saturé (chroma 0.06).
+- Ombres et bordures : `.eg-glass` = filet 1 px + ombre de contact (1 px) + ombre courte (16/40 px) ; dans le héros, filet blanc et ombre d'azur profond ; tuiles du bento = filet 1 px + ombre de contact (plus de double filet inséré) ; satellites et bloc final sur le même modèle ; lignes spéculaires et reflets retirés.
+- Contraste sur le haut du dégradé : h1 5.75, lead 5.25, nav 5.25, bouton discret 4.59.
