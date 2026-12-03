@@ -76,6 +76,11 @@ défilement doux sur la landing). Seul **le logo** est commun aux deux mondes (v
    nuit** en couleur secondaire par blocs (bande fiabilité arrondie en retrait, final, tuile « 4 niveaux »).
    Références : fivemetrics.io (héros coloré pleine largeur, page claire dessous) et une page Behance (Roomify :
    page claire, bloc noir arrondi, bleu vif). Le verre reste, en blanc ; les jetons `.eg` sont les seuls changés.
+   **r21** (même jour, `/impeccable`, retour « ça ne rend pas bien, le scroll n'est pas fluide ») : au bureau le héros
+   prend la hauteur de la fenêtre et de ses satellites (plus de vide de 100svh sous la fenêtre) ; le sol en
+   perspective, l'aurore animée, le zoom d'entrée du fond et les deux bandes de flou pleine largeur du bas sont
+   retirés (aplat azur, une lumière fixe, trame de points) ; les strips de la pile sont muets ; la fenêtre ne
+   retient plus le défilement de la page.
 
 Entre 4 et 5, deux tours de maquettes GPT Image 2.6 (`docs/media/esneo/propositions/`, images dans
 `.media/esneo/propositions/`), sans code :

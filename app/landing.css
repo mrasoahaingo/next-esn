@@ -48,6 +48,10 @@
  * r20 (2026-12-03, user decision after quick 261203-t14): « azur plein » — page gris-beige clair, héros dans l'azur
  *   (texte blanc, fenêtre claire), bleu nuit en couleur secondaire (bande fiabilité en bloc arrondi, final, tuile des
  *   niveaux) ; le « Verre de nuit » n'est plus le défaut ; référence Behance (Roomify) : page claire, bloc noir, bleu vif
+ * r21 (impeccable polish + optimize, 2026-12-03, user: « ça ne rend pas bien, le scroll n'est pas fluide ») : hero sized by
+ *   its content on desktop (no 100svh void under the window), floor grid, drifting aurora, background zoom and the
+ *   two full-width backdrop-filter haze layers removed (flat azure, one static light, dots), stack strips muted,
+ *   window no longer traps page scroll (overscroll-behavior)
  * loosened by user request: glass (genre ban), repeated theme axes, height transition on the hero work area (layout property)
  */
 
@@ -1100,24 +1104,19 @@ html:has(.eg-landing) {
   padding: 6rem 0 1.5rem;
   background: var(--color-hero);
 }
-/* Fond pleine largeur, sans photo (SaaS) : trois couches sous le contenu (.wrap, z 1).
- * 1. .eg-hero__aurora : nappes de lumière azur, indigo et cyan qui dérivent
- *    lentement (transform seul, 24 s, arrêtées en mouvement réduit) ;
- * 2. .eg-hero__bg::before : trame de points de 1.5rem dans la lumière du haut,
- *    masquée en ellipse, jamais sous le texte ;
- * 3. .eg-hero__floor : grille au sol en perspective (cases de 4rem), qui fuit
- *    vers un horizon éclairé derrière la fenêtre ; le plan incliné de la
- *    fenêtre est posé dessus ;
- * 4. .eg-hero::after : faisceau de lumière au bord haut, grain (SVG) contre les
- *    paliers des dégradés, fondu vers le papier sur les 8 derniers rem. */
+/* Fond : l'azur à plat (r21). Sous le contenu (.wrap, z 1) :
+ * 1. .eg-hero__aurora : une lumière fixe, plus claire derrière la fenêtre, plus
+ *    profonde en bas à gauche ; rien ne bouge, aucune couche composée en plus ;
+ * 2. .eg-hero__bg::before : trame de points qui s'efface vers le bas ;
+ * 3. .eg-hero::after : faisceau au bord haut, grain (SVG) contre les paliers.
+ * Le sol en perspective, l'aurore animée et la bande floue du bas (r18–r20)
+ * sont retirés : sur un aplat, ils faisaient décor, et ils coûtaient trois
+ * couches pleine largeur au défilement. */
 .eg-hero {
-  --hero-grid-line: oklch(98% 0.01 265 / 0.16);
-  --hero-dot: oklch(98% 0.01 265 / 0.28);
-  --hero-aurora-1: oklch(70% 0.17 264 / 0.7);
-  --hero-aurora-2: oklch(62% 0.2 290 / 0.35);
-  --hero-aurora-3: oklch(80% 0.12 222 / 0.4);
+  --hero-dot: oklch(98% 0.01 265 / 0.22);
+  --hero-light: oklch(74% 0.16 264 / 0.55);
+  --hero-deep: oklch(40% 0.17 268 / 0.55);
   --hero-beam: oklch(98% 0.01 265 / 0.6);
-  --hero-horizon: oklch(90% 0.08 264 / 0.3);
   --hero-top-light: oklch(92% 0.06 262 / 0.22);
 }
 .eg-hero__bg {
@@ -1126,9 +1125,6 @@ html:has(.eg-landing) {
   z-index: 0;
   overflow: hidden;
   pointer-events: none;
-  /* Point de fuite du sol : l'horizon à 40 % de la hauteur. */
-  perspective: 30rem;
-  perspective-origin: 50% 40%;
 }
 .eg-hero__bg::before {
   content: '';
@@ -1137,65 +1133,15 @@ html:has(.eg-landing) {
   background-image: radial-gradient(circle at center, var(--hero-dot) 0.75px, transparent 1.25px);
   background-size: 1.5rem 1.5rem;
   background-position: center 0;
-  -webkit-mask-image: radial-gradient(55% 45% at 50% 0%, #000 0%, transparent 100%);
-  mask-image: radial-gradient(55% 45% at 50% 0%, #000 0%, transparent 100%);
-}
-/* Le sol : un plan couché (rotateX) dont le bord haut part à l'horizon. Le
- * masque, appliqué avant la projection, efface le lointain et les côtés. */
-.eg-hero__floor {
-  position: absolute;
-  left: -50%;
-  right: -50%;
-  bottom: 0;
-  height: 100%;
-  background-image:
-    linear-gradient(var(--hero-grid-line) 1px, transparent 1px),
-    linear-gradient(90deg, var(--hero-grid-line) 1px, transparent 1px);
-  background-size: 4rem 4rem;
-  background-position: center 0;
-  transform-origin: 50% 100%;
-  transform: rotateX(72deg);
-  -webkit-mask-image:
-    linear-gradient(0deg, transparent 0%, #000 8%, #000 62%, transparent 98%),
-    linear-gradient(90deg, transparent 2%, #000 30%, #000 72%, transparent 98%);
-  -webkit-mask-composite: source-in;
-  mask-image:
-    linear-gradient(0deg, transparent 0%, #000 8%, #000 62%, transparent 98%),
-    linear-gradient(90deg, transparent 2%, #000 30%, #000 72%, transparent 98%);
-  mask-composite: intersect;
-}
-/* L'horizon : une ligne de lumière là où le sol disparaît. */
-.eg-hero__floor::before {
-  content: '';
-  position: absolute;
-  inset: 0 0 auto;
-  height: 100%;
-  background: radial-gradient(40% 30% at 50% 0%, var(--hero-horizon), transparent 100%);
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, transparent 85%);
+  mask-image: linear-gradient(180deg, #000 0%, transparent 85%);
 }
 .eg-hero__aurora {
   position: absolute;
-  inset: -25% -15% 15%;
+  inset: 0;
   background:
-    radial-gradient(42% 38% at 50% 22%, var(--hero-aurora-1), transparent 70%),
-    radial-gradient(34% 34% at 78% 48%, var(--hero-aurora-2), transparent 70%),
-    radial-gradient(30% 28% at 28% 10%, var(--hero-aurora-3), transparent 70%);
-  will-change: transform;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .eg-hero__aurora {
-    animation: eg-aurora 24s ease-in-out infinite alternate;
-  }
-}
-@keyframes eg-aurora {
-  0% {
-    transform: translate3d(-3%, -2%, 0) rotate(-4deg) scale(1);
-  }
-  50% {
-    transform: translate3d(2%, 2%, 0) rotate(2deg) scale(1.06);
-  }
-  100% {
-    transform: translate3d(4%, -1%, 0) rotate(5deg) scale(1.02);
-  }
+    radial-gradient(60% 70% at 72% 30%, var(--hero-light), transparent 70%),
+    radial-gradient(50% 60% at 10% 100%, var(--hero-deep), transparent 70%);
 }
 .eg-hero::after {
   content: '';
@@ -1280,7 +1226,6 @@ html:has(.eg-landing) {
 .eg-hero__window {
   min-height: 0;
   overflow-y: auto;
-  overscroll-behavior: contain;
   scrollbar-width: thin;
   scrollbar-color: var(--glass-line-strong) transparent;
 }
@@ -1356,17 +1301,6 @@ html:has(.eg-landing) {
   html.m-enter .eg-hero[data-enter] .eg-hero__frame {
     animation: eg-enter-settle 900ms var(--ease-out) both;
   }
-  html.m-enter .eg-hero[data-enter] .eg-hero__bg {
-    animation: eg-enter-photo 1100ms var(--ease-out) both;
-  }
-}
-@keyframes eg-enter-photo {
-  from {
-    transform: scale(1.05);
-  }
-  to {
-    transform: none;
-  }
 }
 @keyframes eg-enter-rise {
   from {
@@ -1435,25 +1369,17 @@ html:has(.eg-landing) {
   }
 }
 @media (min-width: 64rem) {
-  /* Bureau : la lumière se pose derrière la fenêtre (colonnes 7 à 12), la grille
-   * aussi ; la colonne du texte reste sur le papier. */
-  .eg-hero__aurora {
-    background:
-      radial-gradient(34% 40% at 70% 30%, var(--hero-aurora-1), transparent 70%),
-      radial-gradient(26% 34% at 90% 58%, var(--hero-aurora-2), transparent 70%),
-      radial-gradient(28% 26% at 44% 12%, var(--hero-aurora-3), transparent 70%);
+  /* Bureau (r21) : le héros prend la hauteur de son contenu, plus l'espace des
+   * satellites, au lieu de 100svh ; sur un aplat, le vide sous la fenêtre ne
+   * faisait plus atmosphère. La lumière reste derrière la fenêtre (colonnes 7 à 12). */
+  .eg-hero {
+    height: auto;
+    min-height: 0;
+    padding: 8rem 0 6.5rem;
   }
   .eg-hero__bg::before {
-    -webkit-mask-image: radial-gradient(40% 50% at 70% 0%, #000 0%, transparent 100%);
-    mask-image: radial-gradient(40% 50% at 70% 0%, #000 0%, transparent 100%);
-  }
-  /* Le sol se centre sous la fenêtre (colonnes 7 à 12). */
-  .eg-hero__bg {
-    perspective-origin: 70% 42%;
-  }
-  .eg-hero__floor {
-    left: -10%;
-    right: -50%;
+    -webkit-mask-image: radial-gradient(55% 80% at 72% 0%, #000 0%, transparent 100%);
+    mask-image: radial-gradient(55% 80% at 72% 0%, #000 0%, transparent 100%);
   }
   .eg-hero__grid {
     display: grid;
@@ -1468,12 +1394,14 @@ html:has(.eg-landing) {
     grid-column: 1 / span 5;
     align-self: center;
   }
+  /* r21 : le cadre prend la hauteur de la fenêtre (plus de hauteur imposée par
+   * la rangée, qui rognait la fenêtre à la hauteur de la colonne de texte). */
   .eg-hero__frame {
     grid-column: 7 / span 6;
-    height: 100%;
+    height: auto;
     min-height: 0;
     margin-top: 0;
-    grid-template-rows: minmax(0, 1fr) auto;
+    grid-template-rows: auto;
   }
   .eg-float {
     display: grid;

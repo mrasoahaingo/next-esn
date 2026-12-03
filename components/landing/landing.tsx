@@ -126,11 +126,10 @@ export function Landing(): React.JSX.Element {
         {/* ─── Héros (tasteskill 2.5.1, tirage hero: split) : le texte sur cinq
             colonnes, la fenêtre du produit sur six, une carte posée dessous ──── */}
         <section className="eg-hero hero hero--split" data-enter aria-labelledby="eg-h1">
-          {/* Fond abstrait, sans photo : aurores azur qui dérivent lentement, trame de
-              points en haut, grille au sol en perspective, grain (voir .eg-hero__bg). Décor. */}
+          {/* Fond : l'azur à plat, une lumière fixe derrière la fenêtre, une trame de
+              points, du grain (voir .eg-hero__bg). Décor. */}
           <div className="eg-hero__bg" aria-hidden>
             <span className="eg-hero__aurora" />
-            <span className="eg-hero__floor" />
           </div>
           <div className="eg-wrap wrap">
             <div className="eg-hero__grid grid hero__grid hero-text">
@@ -170,12 +169,6 @@ export function Landing(): React.JSX.Element {
                 <HeroStage />
               </div>
             </div>
-          </div>
-          {/* Flou progressif au bas du héros, à plat, hors du plan incliné, sur
-              toute la largeur (hero-stage.css) : deux couches de verre. */}
-          <div className="eg-hero__haze" aria-hidden>
-            <span />
-            <span />
           </div>
         </section>
 

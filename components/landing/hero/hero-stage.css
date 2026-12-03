@@ -31,6 +31,17 @@
     grid-template-rows: minmax(0, auto);
     align-content: start;
     overflow: visible;
+    /* r21 : la scène n'est plus posée en absolu dans une boîte de hauteur
+     * imposée (le héros faisait 100svh) : elle donne sa hauteur, celle de la
+     * fenêtre, au cadre et au héros. */
+    position: relative;
+    inset: auto;
+    width: 100%;
+    height: auto;
+  }
+  .eg-hero__live,
+  .eg-hero__live > .ss-fit {
+    height: auto;
   }
   /* La feuille porte la fenêtre et ses satellites : aussi haute que la
    * fenêtre, au plus que la scène ; les cartes s'accrochent à ses coins. */
@@ -41,7 +52,7 @@
     align-self: start;
     height: auto;
     min-height: 0;
-    max-height: 100%;
+    max-height: none;
   }
   .eg-ss-hero .eg-hero__window {
     position: relative;
@@ -64,7 +75,8 @@
     background: var(--glass-fill-solid);
     outline: 1px solid var(--glass-line-strong);
     outline-offset: -1px;
-    color: var(--color-ink-2);
+    /* r21 : des strips muets ; leur titre dépassait, rogné, derrière la carte du CV. */
+    color: transparent;
     font-family: var(--font-ui);
     font-size: var(--text-sm);
     line-height: 1.25rem;
@@ -171,18 +183,8 @@
   }
 }
 
-/* ─── Fenêtre à plat, flou en dessous (r20) ──────────────────────────
- * Le plan incliné de r18 est abandonné (demande de l'utilisateur) : au
- * bureau, la fenêtre est à plat dans son cadre, avec la pile derrière et les
- * deux cartes sur ses coins. Reste le flou progressif en dessous : une bande à
- * plat au bas du héros, sur toute sa largeur (.eg-hero__haze, enfant de la
- * section), deux couches de verre masquées en dégradé vertical, plus fortes
- * vers le bas ; la boîte de la scène se fond aussi sur ses derniers %. Avec la
- * vitre, trois couches floutées au plus (DESIGN.md). Rayon jamais animé.
- * Sous 60rem : sans flou. */
-.eg-hero__haze {
-  display: none;
-}
+/* ─── Fenêtre à plat (r20 ; r21 : plus de bande floue en dessous, la fenêtre
+ * finit net sur l'azur, et la section ne paie plus deux flous pleine largeur). */
 @media (min-width: 60rem) {
   .eg-hero {
     overflow: clip;
@@ -201,11 +203,8 @@
     margin: calc(-1 * var(--live-out-top)) calc(-1 * var(--live-out-x)) calc(-1 * var(--live-out-bottom));
     padding: var(--live-out-top) var(--live-out-x) var(--live-out-bottom);
     box-sizing: border-box;
-    height: calc(100% + var(--live-out-top) + var(--live-out-bottom));
+    height: auto;
     position: relative;
-    /* Le bas de la scène s'efface ; le flou de .eg-hero__haze prend le relais. */
-    -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 84%, transparent 100%);
-    mask-image: linear-gradient(180deg, #000 0%, #000 84%, transparent 100%);
   }
   /* La fenêtre défile dans son propre contour (le cadre ne rogne plus), et
    * elle est positionnée : la scène mesure ses cibles par les décalages. */
@@ -213,40 +212,8 @@
     position: relative;
     border-radius: var(--radius-window);
   }
-  .eg-hero__haze {
-    display: block;
-    position: absolute;
-    inset: auto 0 0;
-    height: 24%;
-    z-index: 2;
-    pointer-events: none;
-  }
-  .eg-hero__haze > span {
-    position: absolute;
-    inset: 0;
-    -webkit-backdrop-filter: blur(var(--haze-blur));
-    backdrop-filter: blur(var(--haze-blur));
-    -webkit-mask-image: var(--haze-mask);
-    mask-image: var(--haze-mask);
-  }
   /* Voile léger : toute la bande, de plus en plus net vers le haut. */
-  .eg-hero__haze > span:first-child {
-    --haze-blur: 3px;
-    --haze-mask: linear-gradient(0deg, #000 0, transparent 100%);
-  }
   /* Voile fort : la moitié basse de la bande. */
-  .eg-hero__haze > span:last-child {
-    --haze-blur: 12px;
-    --haze-mask: linear-gradient(0deg, #000 0, transparent 60%);
-  }
-}
-@media (prefers-reduced-transparency: reduce) {
-  .eg-hero__haze {
-    display: none !important;
-  }
 }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .eg-hero__haze {
-    display: none !important;
-  }
 }
