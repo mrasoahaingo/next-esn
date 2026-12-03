@@ -5,7 +5,7 @@ milestone_name: Prospection
 status: parked
 stopped_at: Phase 9 arrêtée avant 09-04 — v1.3 parké (quick 261124-lfg)
 last_updated: "2026-12-03T00:00:00Z"
-last_activity: 2026-12-03 -- quick 261203-t14 : trois thèmes clairs de landing commutables par ?theme=, à juger
+last_activity: 2026-12-03 -- quick 261203-uj1 : landing « azur plein » par défaut, bleu nuit en secondaire
 progress:
   total_phases: 7
   completed_phases: 0
@@ -74,6 +74,7 @@ _To be updated after first plans complete._
 | 261125-g9f | Lecture du matching v3 : pastilles de statut par catégorie, sommets du radar colorés, frise des expériences, jauge de score avec fiabilité | 2026-11-25 | b75b352 | [261125-g9f-lecture-du-matching-v3](./quick/261125-g9f-lecture-du-matching-v3/) |
 | 261127-ksq | Landing : héros à satellites et pile façon fivemetrics + bento animé « Produit » sous le héros | 2026-11-27 | 34243f3 | [261127-ksq-landing-heros-satellites-bento](./quick/261127-ksq-landing-heros-satellites-bento/) |
 | 261203-t14 | Landing : trois thèmes clairs commutables par ?theme= (lin, azur-nuit, azur-plein façon fivemetrics), animations gardées — à juger | 2026-12-03 | 5d8d064 | [261203-t14-landing-themes-clairs](./quick/261203-t14-landing-themes-clairs/) |
+| 261203-uj1 | Landing : « azur plein » par défaut (page gris-beige, héros azur, bleu nuit en secondaire), commutateur retiré, Clerk / OG / DESIGN.md accordés | 2026-12-03 | bacfa72 | [261203-uj1-landing-azur-plein-defaut](./quick/261203-uj1-landing-azur-plein-defaut/) |
 
 ## Session continuity
 

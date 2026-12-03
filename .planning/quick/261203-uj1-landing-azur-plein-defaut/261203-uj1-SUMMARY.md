@@ -1,0 +1,26 @@
+---
+phase: quick
+plan: 261203-uj1
+status: complete
+date: 2026-12-03
+---
+
+# Quick 261203-uj1 — « Azur plein » devient le thème par défaut
+
+Décision de l'utilisateur après 261203-t14 : azur plein, page gris-beige clair, bleu très sombre en secondaire (référence Behance Roomify).
+
+## Fait
+
+- `app/landing.css` : bloc de jetons `.eg` remplacé par la base claire gris-beige (teinte 85) ; `--color-hero` (azur du héros) et `--color-night` / `--color-night-2` (bleu nuit) ajoutés ; héros sur `--color-hero`, décor en blanc translucide, `::after` sans fondu (bord net) ; scope « texte du héros + nav non flottante » en blanc (bouton principal inversé) ; scope bleu nuit sur `.eg-trust` (bloc arrondi en retrait de la page, rayon ×1,5 au bureau), `.eg-glass--azur` (final) et `.eg-tile--levels` ; vitre d'authentification blanche ; bloc d'exploration supprimé ; en-tête r20.
+- `components/landing/bento/bento.css` : la tuile des niveaux prend le fond nuit.
+- `app/page.tsx`, `components/landing/landing.tsx` : commutateur `?theme=` retiré.
+- `components/auth/auth-screen.tsx` : palette Clerk en sRGB clair.
+- `app/opengraph-image.tsx` : carte de partage azur (texte blanc), photo sur fond nuit.
+- `DESIGN.md` : direction, jetons du frontmatter, historique (6), note r20 dans « Couleurs ».
+
+## Vérifié
+
+- `tsc --noEmit`, ESLint : OK.
+- Chrome, bureau 1481 px : héros, bento (tuile nuit), fiabilité (bloc nuit arrondi), final, `/sign-in`, 404, `/opengraph-image` (captures dans `captures/`).
+- Contraste (couleur calculée sur fond opaque le plus proche) : h1 6.38, lead/kicker 5.83, bouton principal 7.25, bouton discret 5.17, bento 8.2–9.0, bande 16.9, FAQ 14.8, pied 16.2.
+- Non vérifié : téléphone (viewport Chrome non redimensionnable dans Orca) ; `/sign-up` non capturé (même composant que `/sign-in`).
