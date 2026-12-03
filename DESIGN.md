@@ -3,10 +3,10 @@ name: Esneo
 description: IA de staffing pour ESN et cabinets — extraction de CV, analyse de mission, positionnement
 direction: "Azur plein" (r20, 2026-12-03 ; « Verre de nuit » jusqu'à r19)
 colors:
-  paper: "oklch(96% 0.005 85)"         # #f4f3f0 gris-beige clair
-  paper-2: "oklch(99.4% 0.002 85)"     # #fdfdfc cartes et fenêtres
-  paper-3: "oklch(93% 0.007 85)"       # #ecebe7
-  paper-4: "oklch(89.5% 0.009 85)"     # #e1dfdb
+  paper: "oklch(97.2% 0.004 90)"       # #f6f6f3 gris chaud clair (r22)
+  paper-2: "oklch(100% 0 0)"           # #ffffff cartes et fenêtres
+  paper-3: "oklch(94% 0.006 90)"       # #eeeeea
+  paper-4: "oklch(90.5% 0.008 90)"     # #e3e3df
   ink: "oklch(20% 0.03 264)"           # #1d2230
   ink-2: "oklch(40% 0.025 264)"        # #4e5569
   muted: "oklch(52% 0.02 264)"         # #6b7185
@@ -14,8 +14,8 @@ colors:
   accent: "oklch(55% 0.2 264)"         # #3266e4 (azur de marque #3466e6)
   accent-hover: "oklch(50% 0.2 264)"   # #2456d3
   accent-text: "oklch(45% 0.19 264)"   # #2a55c8
-  hero: "oklch(49% 0.2 264)"           # #1f55d6 le héros en plein (blanc dessus ≥ 5,8:1)
-  night: "oklch(19% 0.045 264)"        # #121a30 bleu nuit, couleur secondaire en blocs
+  hero: "oklch(52% 0.23 266) → oklch(45% 0.22 268)"  # #2a5df0 → #1d45c9, le héros en plein, en dégradé (blanc dessus ≥ 5,2:1)
+  night: "oklch(19% 0.06 266)"         # #0f1a38 bleu nuit, couleur secondaire en blocs
   focus: "oklch(55% 0.2 264)"          # #3266e4
   ok: "oklch(50% 0.14 158)"            # #1f8a57
   warn: "oklch(52% 0.13 70)"           # #9a6a12
@@ -81,6 +81,11 @@ défilement doux sur la landing). Seul **le logo** est commun aux deux mondes (v
    perspective, l'aurore animée, le zoom d'entrée du fond et les deux bandes de flou pleine largeur du bas sont
    retirés (aplat azur, une lumière fixe, trame de points) ; les strips de la pile sont muets ; la fenêtre ne
    retient plus le défilement de la page.
+   **r22** (même jour, `/design-taste-frontend` + `/impeccable`, retour « le scroll accroche encore sur le trackpad,
+   la couleur est fade, les ombres dégueulasses, les bordures pas classe ») : plus aucun `backdrop-filter` sur les
+   panneaux (la pilule de nav et le menu seulement), plus de reflet piloté par le défilement, plus d'ombre de 96 px :
+   un filet d'un pixel, une ombre de contact et une ombre courte, azur profond sous la fenêtre du héros ; azur du
+   héros plus riche en dégradé, sans grain blanc ; page en gris chaud plus propre, nuit plus bleue.
 
 Entre 4 et 5, deux tours de maquettes GPT Image 2.6 (`docs/media/esneo/propositions/`, images dans
 `.media/esneo/propositions/`), sans code :
