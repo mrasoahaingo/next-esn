@@ -6,7 +6,12 @@
  */
 
 import type { StatusTone } from '@/components/app/status-badge';
-import type { JobPostingExpertiseBand, JobPostingRequirementTier, JobPostingEvidenceTypeExpected } from '@/lib/schema';
+import type {
+  JobPostingAnalysis,
+  JobPostingExpertiseBand,
+  JobPostingRequirementTier,
+  JobPostingEvidenceTypeExpected,
+} from '@/lib/schema';
 import { positioningStatus, type StatusMeta } from '@/components/cvs/cv-status';
 
 export const EXPERTISE_BAND_LABEL: Record<JobPostingExpertiseBand, string> = {
@@ -131,4 +136,32 @@ export function sortPositioningsByScore<T extends { analysis: { matchScore?: num
 /** « 2 candidats sélectionnés ». */
 export function formatSelectedCount(count: number): string {
   return `${count} candidat${count > 1 ? 's' : ''} sélectionné${count > 1 ? 's' : ''}`;
+}
+
+export type JobKeyPoint = NonNullable<JobPostingAnalysis['keyPoints']>[number];
+
+/**
+ * Les points clés groupés par `category`, chaque groupe trié par rang
+ * d'importance, les groupes dans l'ordre de leur rang le plus fort. Un point
+ * sans catégorie va dans « Autres ». Pendant le flux, un point peut arriver
+ * sans libellé : il garde sa place, son texte suit.
+ */
+export function groupKeyPointsByCategory(points: readonly JobKeyPoint[] | null | undefined): [string, JobKeyPoint[]][] {
+  if (!points?.length) return [];
+  const map = new Map<string, JobKeyPoint[]>();
+  for (const kp of points) {
+    if (!kp) continue;
+    const cat = kp.category?.trim() || 'Autres';
+    const list = map.get(cat);
+    if (list) list.push(kp);
+    else map.set(cat, [kp]);
+  }
+  for (const list of map.values()) {
+    list.sort((a, b) => (a.importanceRank ?? 1) - (b.importanceRank ?? 1));
+  }
+  return [...map.entries()].sort((a, b) => {
+    const minA = Math.min(...a[1].map((p) => p.importanceRank ?? 1));
+    const minB = Math.min(...b[1].map((p) => p.importanceRank ?? 1));
+    return minA - minB;
+  });
 }

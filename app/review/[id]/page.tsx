@@ -39,10 +39,10 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { PageHeader } from '@/components/app/page-header';
 import { Panel } from '@/components/app/panel';
+import { Resolved } from '@/components/app/resolved';
 import { StepDot, type StepDotState } from '@/components/app/step-dot';
 import { useRollingNumber } from '@/lib/hooks/useRollingNumber';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { cn } from '@/lib/utils';
 import { PersonalInfo } from '../components/PersonalInfo';
 import { Skills } from '../components/Skills';
 import { Experiences } from '../components/Experiences';
@@ -81,13 +81,6 @@ function formatImportDate(iso: string | null | undefined): string | null {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return null;
   return IMPORT_DATE_FORMAT.format(date);
-}
-
-/** La section résolue monte en fondu à la place de son squelette (r34, 220 ms, transform et opacité ; rien en mouvement réduit). */
-const RISE = 'animate-in fade-in slide-in-from-bottom-1 duration-200 ease-out motion-reduce:animate-none';
-
-function Resolved({ live, children }: { live: boolean; children: React.ReactNode }) {
-  return <div className={cn(live && RISE)}>{children}</div>;
 }
 
 /** Le point d'état d'un onglet pendant l'extraction : le vocabulaire de la piste d'état des CV (r34). */

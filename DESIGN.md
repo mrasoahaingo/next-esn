@@ -183,6 +183,18 @@ défilement doux sur la landing). Seul **le logo** est commun aux deux mondes (v
    les onglets portent le point d'état de la piste des CV (`components/app/step-dot.tsx`, partagé avec
    `CvStepTrack` : vide, anneau, coche) au lieu d'un point qui pulse ; leur compteur roule (`useRollingNumber`).
    Le vol du fichier depuis le CV papier n'est pas reporté : c'est une illustration, pas un geste du produit.
+   **r35** (même jour, « continue avec l'analyse de mission (visite 02) ») : cinquième scène reportée, la visite
+   02 (golds `choreography` et `loading`). Sur `/positions/[id]`, le tableau des points clés
+   (`components/mission-job-analysis.tsx`) a sa géométrie dès le départ (en-tête réel, lignes en barres avec leur
+   rang « #1 »… en mono, pastille vide à la place du palier) ; pendant le flux, chaque point qui arrive monte en
+   fondu à sa place, sa pastille de palier (Bloquant / Indispensable / Important / Souhaitable, les mots de
+   `mission-format.ts`) se pose un temps après son texte, et les lignes glissent vers leur rang quand les groupes
+   se reclassent (`useFlipRows`, r33). La synthèse (`mission-synthesis-panel.tsx`) a ses sections dès le départ
+   (niveau attendu, résumé, mots-clés, « À clarifier avec le client » marqué « ? » en mono) en squelettes à la
+   géométrie de ce qui vient ; chacune se résout à sa place, et les listes obligatoires ne sont plus comblées
+   pendant le flux (`use-mission-job-analysis.ts`). `RISE` et `Resolved` sont partagés
+   (`components/app/resolved.tsx`). La demande du client annotée et sa ligne ne sont pas reportées : la fiche de
+   poste est déjà à côté, en entier.
 
 Entre 4 et 5, deux tours de maquettes GPT Image 2.6 (`docs/media/esneo/propositions/`, images dans
 `.media/esneo/propositions/`), sans code :
@@ -474,8 +486,9 @@ composant par composant, sous le système de l'établi (jetons shadcn, pas de ve
 Fait : la colonne d'état des CV (r31, `CvStepTrack`) ; les points de l'analyse du positionnement (r32,
 `SkillPoint`, sans les décisions Valider / Écarter : voir r31–r32 dans l'historique) ; les scores et le
 reclassement (r33, `ScoreValue`, `useRollingNumber`, `useFlipRows`) ; la zone de dépôt et le squelette de la
-fiche (r34, `CvDropzone`, `CvSectionSkeleton`, `StepDot`, `useUploadCv` avec progression). Reste : l'analyse de
-la mission en paliers (visite 02), le streaming des brouillons (visite 04).
+fiche (r34, `CvDropzone`, `CvSectionSkeleton`, `StepDot`, `useUploadCv` avec progression) ; l'analyse de la
+mission en paliers (r35, `KeyPointsSkeleton`, pastille de palier différée, `useFlipRows` sur les points,
+sections de la synthèse à leur géométrie). Reste : le streaming des brouillons (visite 04).
 Règles du report : les pièces du kit stageshow (`components/stageshow/kit`) ne vont **pas** dans l'app
 (elles sont des illustrations) ; on reprend leurs recettes avec les composants shadcn de l'établi (`Collapse`
 → `Collapsible`, `Count`/`Roll` → une petite animation de texte maison en transform/opacity, `Check` →
@@ -680,6 +693,14 @@ reste (couleurs, typographie, état de l'IA, mouvement, interdits) tient toujour
   fondu à sa place (220 ms, transform et opacité ; rien en mouvement réduit). Les onglets portent le `StepDot`
   (`components/app/step-dot.tsx`, le même que la piste d'état des CV : à venir, en cours, extraite) tant que
   l'extraction court, et leur compteur roule à l'arrivée des éléments.
+- **Analyse d'une mission pendant le flux** (r35, `components/mission-job-analysis.tsx`,
+  `components/missions/mission-synthesis-panel.tsx`, la visite 02 de la landing) : le tableau des points clés
+  garde son en-tête et montre quatre lignes à sa géométrie (rang en mono, barres, pastille vide) avant le premier
+  point ; chaque point arrivé entre en fondu montant (`Resolved`), sa pastille de palier reste vide tant que le
+  palier n'est pas là, puis le badge se pose ; les lignes et leurs en-têtes de catégorie portent `data-flip-key`
+  et glissent quand l'ordre change. Dans la synthèse, les sections sont là dès le départ, en squelettes à la
+  géométrie du contenu (pastille et ligne du niveau, lignes du résumé, puces des mots-clés, lignes « ? » des
+  questions) ; une section résolue monte en fondu à sa place. Jamais de repli de texte pendant le flux.
 - Les icônes **guident** : en-têtes de panneau, entrées du menu, actions. Jamais en fond, jamais dans un carré
   coloré lumineux (interdit v1 maintenu).
 

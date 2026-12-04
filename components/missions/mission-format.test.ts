@@ -3,6 +3,7 @@ import {
   formatPositioningCount,
   formatSelectedCount,
   formatWeight,
+  groupKeyPointsByCategory,
   missionHeaderDescription,
   missionPageTitle,
   missionPositioningStatus,
@@ -80,5 +81,26 @@ describe('formats', () => {
     expect(formatPositioningCount(3)).toBe('3 positionnements');
     expect(formatSelectedCount(1)).toBe('1 candidat sélectionné');
     expect(formatSelectedCount(2)).toBe('2 candidats sélectionnés');
+  });
+});
+
+describe('groupKeyPointsByCategory', () => {
+  const kp = (label: string, category: string, importanceRank: number) =>
+    ({ id: label, label, category, importanceRank, aspect: 'technical', roleInMission: '' }) as never;
+
+  it('groupe par catégorie, trie par rang, et classe les groupes par leur rang le plus fort', () => {
+    const groups = groupKeyPointsByCategory([
+      kp('Kafka', 'Technique', 3),
+      kp('Encadrement', 'Management', 2),
+      kp('Java', 'Technique', 1),
+    ]);
+    expect(groups.map(([c]) => c)).toEqual(['Technique', 'Management']);
+    expect(groups[0][1].map((p) => p.label)).toEqual(['Java', 'Kafka']);
+  });
+
+  it('range un point sans catégorie dans « Autres » et ignore les trous du flux', () => {
+    const groups = groupKeyPointsByCategory([kp('Assurance', '', 4), undefined as never]);
+    expect(groups).toEqual([['Autres', [expect.objectContaining({ label: 'Assurance' })]]]);
+    expect(groupKeyPointsByCategory(undefined)).toEqual([]);
   });
 });
