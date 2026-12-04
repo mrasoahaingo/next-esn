@@ -3,36 +3,36 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { Stage } from '@/components/stageshow/kit/stage';
 import type { Act, Script } from '@/components/stageshow/kit/act';
-import { HeroReview, type HeroReviewApi } from '@/components/landing/hero-review';
-import { fr } from '@/components/site/fr';
+import { CANDIDATE_EMAIL, HeroReview, type HeroReviewApi } from '@/components/landing/hero-review';
+import { StatusBadge } from '@/components/app/status-badge';
 import './hero-stage.css';
 
 /**
  * La fenêtre du héros jouée une fois, comme une démonstration (gold
  * `hero-demo` : temps nommés, curseur, une carte qui vient devant), puis
  * rendue au visiteur. Ce n'est pas une copie : c'est la vraie fenêtre
- * (HeroReview), pilotée par le script avec sa propre logique.
+ * (HeroReview, composée des composants de l'app), pilotée par le script avec
+ * sa propre logique.
  *
- * Temps (voir REHEARSAL.md) : 1 le curseur valide le point fort (sa
- * conséquence, 1/3 relus) ; 2 il ouvre la citation du CV du point faible ;
- * 3 il valide « À clarifier » (la citation se referme, question ajoutée à
- * l'e-mail, 2/3, la carte de l'e-mail monte au bord de la fenêtre) ; 4 il
- * sort ; 5 tenue. Le point faible reste au visiteur,
- * « Générer » reste verrouillé.
+ * Temps (voir REHEARSAL.md) : 1 le curseur ouvre la citation du CV de Kafka
+ * (Partiel) ; 2 il la referme ; 3 il clique « Rédiger les e-mails » : l'étape
+ * « E-mails » du stepper s'allume ; 4 il clique « Générer les e-mails » : la
+ * génération démarre, « E-mail candidat » passe « En cours » et la carte de
+ * l'e-mail monte au bord de la fenêtre ; 5 il sort ; 6 tenue.
  *
  * Poster = l'état final (rendu serveur, sans script, mouvement réduit, sous
  * 60rem). Avec script et mouvement, à partir de 60rem, la fenêtre est masquée
- * dès la première peinture (CSS, html.m-enter) le temps de revenir à la
- * relecture vierge, puis entre en fondu et joue : rien ne recule sous les
- * yeux. Un appui ou une touche du visiteur, n'importe où, arrête tout net à
- * l'état de ce moment ; s'il quitte la scène des yeux (défilement, autre
- * onglet), elle ne reprend pas : il retrouve la fenêtre où il l'a laissée.
+ * dès la première peinture (CSS, html.m-enter) le temps de revenir à
+ * l'analyse, puis entre en fondu et joue : rien ne recule sous les yeux. Un
+ * appui ou une touche du visiteur, n'importe où, arrête tout net à l'état de
+ * ce moment ; s'il quitte la scène des yeux (défilement, autre onglet), elle
+ * ne reprend pas : il retrouve la fenêtre où il l'a laissée.
  */
 type S = { mail: boolean };
 const initial: S = { mail: false };
 const poster: S = { mail: true };
 /** Les vues derrière la fenêtre, du plus proche au plus loin. */
-const STACK: ReadonlyArray<string> = ['Mission · Tech lead Java, assureur', 'Fiche · Camille Durand'];
+const STACK: ReadonlyArray<string> = ['Mission · Tech lead Java', 'CV · Camille Durand'];
 
 const WIDE = '(min-width: 60rem) and (prefers-reduced-motion: no-preference)';
 const subscribe = (cb: () => void): (() => void) => {
@@ -74,51 +74,46 @@ export function HeroStage(): React.JSX.Element {
         return;
       }
       played.current = true;
-      // Ouverture, masquée : la relecture vierge, puis la fenêtre entre.
+      // Ouverture, masquée : l'analyse du matching, puis la fenêtre entre.
       api.current?.restart();
       setLive(true);
       await a.wait(1400);
 
-      // 1. Le point fort : valider, la conséquence s'écrit, 1/3 relus.
-      a.mark('fort');
-      await reveal(a, 'keep-java');
-      await a.move({ at: 'keep-java', x: 0.8, y: 0.7 });
-      await a.wait(220);
-      await a.click();
-      api.current?.decide('java', 'kept');
-      await a.wait(1300);
-
-      // 2. Le point faible : ouvrir sa citation du CV, la lire.
+      // 1. Kafka (Partiel) : ouvrir sa citation du CV, la lire.
       a.mark('citation');
       await reveal(a, 'quote-kafka');
-      await a.move({ at: 'quote-kafka', x: 0.1, y: 0.9 });
+      await a.move({ at: 'quote-kafka', x: 0.25, y: 0.6 });
       await a.wait(200);
       await a.click();
       api.current?.quote('kafka');
-      await a.wait(350);
-      // Le curseur se range hors de la carte, dans l'allée entre la citation
-      // et les boutons, le temps de la lire.
-      const aisle = a.rect('drop-kafka');
-      await a.move({ x: aisle.x - 12, y: aisle.y + aisle.height * 0.5 });
-      await a.wait(1700);
+      await a.wait(2300);
 
-      // 3. « À clarifier » : la citation refermée, valider ; la question part
-      // dans l'e-mail au consultant, 2/3 relus.
-      a.mark('clarifier');
-      await a.move({ at: 'quote-kafka', x: 0.97, y: 0.7 });
-      await a.wait(150);
+      // 2. La refermer, d'un second clic sur la même ligne.
+      a.mark('referme');
       await a.click();
       api.current?.quote(null);
-      await a.wait(250);
-      await reveal(a, 'keep-dispo');
-      await a.move({ at: 'keep-dispo', x: 0.8, y: 0.7 });
+      await a.wait(700);
+
+      // 3. Le bouton principal de l'étape : « Rédiger les e-mails ».
+      a.mark('emails');
+      await reveal(a, 'primary');
+      await a.move({ at: 'primary', x: 0.5, y: 0.55 });
+      await a.wait(220);
+      await a.click();
+      api.current?.primary();
+      await a.wait(1400);
+
+      // 4. Le même bouton, devenu « Générer les e-mails » : la génération part,
+      // « E-mail candidat » passe « En cours », la carte de l'e-mail sort.
+      a.mark('generer');
+      await a.move({ at: 'primary', x: 0.5, y: 0.55 });
       await a.wait(200);
       await a.click();
-      api.current?.decide('dispo', 'kept');
-      // La conséquence sort de la fenêtre : l'e-mail à Camille, avec la question.
-      await a.wait(350);
+      api.current?.primary();
+      await a.wait(500);
+      await reveal(a, 'mail-candidate');
       a.put({ mail: true });
-      await a.wait(1100);
+      await a.wait(1600);
 
       // 4. Le curseur sort, par la droite.
       a.mark('sortie');
@@ -139,6 +134,7 @@ export function HeroStage(): React.JSX.Element {
       if (!e.isTrusted) return;
       setHalted(true);
       setLive(true);
+      api.current?.freeze();
     };
     document.addEventListener('pointerdown', takeOver, true);
     document.addEventListener('keydown', takeOver, true);
@@ -182,13 +178,15 @@ export function HeroStage(): React.JSX.Element {
               <div className="eg-hero__window" data-target="hero-window">
                 <HeroReview apiRef={api} />
               </div>
-              {/* Ce qui sort : l'e-mail à la consultante, avec la question du temps 3. */}
+              {/* Ce qui sort : l'e-mail candidat que la génération du temps 4 écrit. */}
               <div className="eg-float eg-float--mail ly-float" data-in={s.mail || undefined} aria-hidden>
                 <p className="eg-float__row">
-                  <span className="eg-float__kind">E‑mail à Camille</span>
-                  <span className="eg-float__draft">Brouillon</span>
+                  <span className="eg-float__kind">E-mail candidat</span>
+                  <StatusBadge tone="info" pulse>
+                    En cours
+                  </StatusBadge>
                 </p>
-                <p className="eg-float__title">{fr('Disponible au 6 janvier ?')}</p>
+                <p className="eg-float__title">{CANDIDATE_EMAIL.subject}</p>
               </div>
             </div>
           </>

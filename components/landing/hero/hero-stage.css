@@ -57,6 +57,9 @@
   .eg-ss-hero .eg-hero__window {
     position: relative;
     z-index: 1;
+    /* La page de positionnement est plus haute que le héros : elle défile
+     * dans sa fenêtre, dont la hauteur reste celle d'une vue. */
+    max-height: 44rem;
   }
   /* La pile (ADN fivemetrics) : derrière la fenêtre, deux barres de titre qui
    * dépassent par le haut, chacune plus petite et plus sombre que la

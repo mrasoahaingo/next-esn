@@ -1,582 +1,501 @@
 'use client';
 
-import { useEffect, useLayoutEffect, useRef, useState, type MutableRefObject } from 'react';
-import { Check, FileText, Info, Lock, Mail, RotateCcw, X } from 'lucide-react';
+import { useEffect, useRef, useState, type MutableRefObject } from 'react';
+import { Bold, ChevronRight, Gauge, Italic, List, ListOrdered, Mail, Underline, Wrench } from 'lucide-react';
+import type { PositioningAnalysis, PositioningEmail } from '@/lib/schema';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Field, FieldGroup, FieldLabel } from '@/components/ui/field';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { PageHeader } from '@/components/app/page-header';
+import { Panel, PanelBody, PanelHeader } from '@/components/app/panel';
+import { StatusBadge } from '@/components/app/status-badge';
+import { buildBreadcrumbs } from '@/components/app-breadcrumbs';
+import { buildMissionPositionHeadline } from '@/lib/services/positioning.service';
+import { matchScoreConfidenceShortLabel } from '@/lib/utils/match-score-confidence';
+import { formatStepSummaryLine, type StepStateRow } from '@/lib/workflow/compute-step-status';
+import { getFrenchStepShortLabel } from '@/lib/workflow/workflow-step-labels';
+import {
+  PositioningStepper,
+  type PositioningStep,
+} from '@/app/review/[id]/positioning/[positioningId]/components/PositioningStepper';
+import { ScoreGauge } from '@/app/review/[id]/positioning/[positioningId]/components/ScoreGauge';
+import { SkillPoint } from '@/app/review/[id]/positioning/[positioningId]/components/SkillPoint';
+import { EmailDraftStream } from '@/app/review/[id]/positioning/[positioningId]/components/EmailDraftStream';
+import { WorkflowStatusPanel } from '@/app/review/[id]/positioning/[positioningId]/components/WorkflowStatusPanel';
+import { countStrongSkills } from '@/app/review/[id]/positioning/[positioningId]/components/matching-readout';
+import {
+  confidenceBadge,
+  formatStrongSkillsCount,
+} from '@/app/review/[id]/positioning/[positioningId]/components/relevance-badge';
 import { fr } from '@/components/site/fr';
 
 /**
- * La grande fenêtre du héros : un positionnement tel que l'IA le propose, que
- * le visiteur relit point par point. Chaque point cite le CV, et chaque
- * décision dit sa vraie conséquence (mis en avant, pas survendu, question au
- * consultant, retiré de l'analyse). « Générer le CV adapté » reste inactif tant
- * que tout n'est pas relu, puis pendant la génération (jamais deux lancements).
- * Consultant et mission fictifs.
+ * La grande fenêtre du héros : la page réelle d'un positionnement
+ * (`app/review/[id]/positioning/[positioningId]/page.tsx`), recomposée avec les
+ * composants de l'app (PageHeader, PositioningStepper, ScoreGauge, SkillPoint,
+ * WorkflowStatusPanel, EmailDraftStream, Panel, StatusBadge, Button). Étape 1 :
+ * l'analyse du matching (Score, Compétences, « Citation du CV ») et le bouton
+ * principal « Rédiger les e-mails » ; étape 2 : les deux panneaux d'e-mails,
+ * puis « Générer les e-mails » et le brouillon qui s'écrit. Rien d'autre que
+ * ce que l'app sait faire. Consultant et mission fictifs.
  */
 
-type Verdict = 'pending' | 'kept' | 'dropped';
-type Kind = 'fort' | 'faible' | 'clarifier';
-type Phase = 'review' | 'generating' | 'done';
+type SkillMatch = NonNullable<PositioningAnalysis['skillMatches']>[number];
+type Gen = 'idle' | 'running';
 
-const ITEMS: ReadonlyArray<{
-  id: string;
-  kind: Kind;
-  short: string;
-  text: string;
-  quote: string;
-  /** Où la citation se trouve dans le CV (montré quand on l'ouvre). */
-  source: string;
-  /** Conséquence quand le point est validé. */
-  kept: string;
-  /** Résumé de la conséquence, une fois les documents prêts. */
-  effect: string;
-}> = [
+const CANDIDATE = 'Camille Durand';
+const MISSION = buildMissionPositionHeadline({ title: 'Tech lead Java', company: 'Assureur IARD' }) ?? '';
+const CV_FILE = 'CV_Camille_Durand.pdf';
+const SCORE = 84;
+const CONFIDENCE = 'high' as const;
+
+const SKILLS: ReadonlyArray<Partial<SkillMatch> & { id: string }> = [
   {
     id: 'java',
-    kind: 'fort',
-    short: 'Java et Spring Boot',
-    text: 'Java 17 et Spring Boot : 6 ans, dont la mission en cours',
-    quote: '« Migration du moteur de tarification vers Spring Boot 3 (2024) »',
-    source: 'Expériences · Assureur IARD, 2024',
-    kept: 'Mis en avant dans le CV adapté',
-    effect: 'Java et Spring Boot : mis en avant dans le CV adapté.',
+    skill: 'Java 17 et Spring Boot',
+    category: 'Back-end',
+    relevance: 'strong',
+    comment: fr('6 ans de pratique, dont la mission en cours.'),
+    evidenceQuote: fr('Migration du moteur de tarification vers Spring Boot 3 (2024)'),
   },
   {
     id: 'kafka',
-    kind: 'faible',
-    short: 'Kafka',
-    text: 'Kafka : une seule mention, sur un projet de 2019',
-    quote: '« Bus d’événements Kafka pour les notifications clients (2019) »',
-    source: 'Expériences · Projet de 2019',
-    kept: 'Le CV adapté ne survendra pas Kafka',
-    effect: 'Kafka : présenté tel quel, sans survente.',
+    skill: 'Kafka',
+    category: 'Messagerie',
+    relevance: 'partial',
+    comment: fr('Une seule mention, sur un projet de 2019.'),
+    evidenceQuote: fr('Bus d’événements Kafka pour les notifications clients (2019)'),
   },
   {
-    id: 'dispo',
-    kind: 'clarifier',
-    short: 'Disponibilité au 6 janvier',
-    text: 'Disponibilité au 6 janvier : le CV indique une mission en cours',
-    quote: '« Assureur IARD, La Défense · depuis mars 2022, en cours »',
-    source: 'Expériences · Mission en cours',
-    kept: 'Question ajoutée à l’e-mail au consultant',
-    effect: 'Disponibilité : question posée dans l’e-mail à Camille.',
+    id: 'lead',
+    skill: 'Encadrement d’équipe',
+    relevance: 'strong',
+    comment: fr('Tech lead d’une équipe de 5 développeurs.'),
+    evidenceQuote: fr('Encadrement de 5 développeurs : revues de code, rituels agiles'),
+  },
+  {
+    id: 'k8s',
+    skill: 'Kubernetes',
+    category: 'Cloud',
+    relevance: 'missing',
+    comment: fr('Demandé par la fiche, absent du CV.'),
+    evidenceQuote: 'NO_EVIDENCE',
+    note: fr('La fiche le classe « Souhaitable » : à aborder avec le candidat.'),
   },
 ];
 
-const KIND: Record<Kind, { label: string; tone: string }> = {
-  fort: { label: 'Point fort', tone: 'ok' },
-  faible: { label: 'Point faible', tone: 'warn' },
-  clarifier: { label: 'À clarifier', tone: 'info' },
+const SUMMARY = fr(
+  'Profil solide sur Java et l’encadrement, au cœur de la mission. Kafka reste à confirmer ; Kubernetes, souhaitable, n’apparaît pas dans le CV.',
+);
+
+/** Les deux brouillons que l'IA écrit à l'étape 2 (HTML, comme le flux réel). */
+export const CANDIDATE_EMAIL = {
+  subject: fr('Mission tech lead Java chez un assureur : disponible au 6 janvier ?'),
+  body: [
+    fr('<p>Bonjour Camille,</p>'),
+    fr('<p>Un assureur IARD de La Défense cherche un tech lead Java pour sa plateforme de tarification. Votre migration vers Spring Boot 3 correspond exactement à son besoin.</p>'),
+    fr('<p>Seriez-vous disponible au 6 janvier ? Je peux vous présenter la mission cette semaine.</p>'),
+  ].join(''),
+};
+const CLIENT_EMAIL = {
+  subject: fr('Tech lead Java : proposition de Camille Durand'),
+  body: [
+    fr('<p>Bonjour,</p>'),
+    fr('<p>Suite à votre demande, je vous propose Camille Durand, tech lead Java depuis six ans. Elle a mené la migration d’un moteur de tarification vers Spring Boot 3 et encadre une équipe de 5 développeurs.</p>'),
+  ].join(''),
 };
 
-/** Durée de rédaction simulée par document (ms). */
-const DOC_MS = 850;
-/** Durée de l'ajustement de hauteur entre la relecture et les documents (ms). */
-const RESIZE_MS = 420;
+const wordsOf = (html: string): number => html.replace(/<[^>]*>/g, ' ').split(/\s+/).filter(Boolean).length;
+const STREAM_WORDS = Math.max(wordsOf(CANDIDATE_EMAIL.body), wordsOf(CLIENT_EMAIL.body));
+/** Un mot toutes les 90 ms, comme un flux réel lu à l'écran. */
+const WORD_MS = 90;
 
-const freshVerdicts = (): Record<string, Verdict> =>
-  Object.fromEntries(ITEMS.map((i) => [i.id, 'pending'])) as Record<string, Verdict>;
+/** Le HTML tronqué à ses `n` premiers mots (balises gardées, fermées par le navigateur). */
+function firstWords(html: string, n: number): string {
+  let left = n;
+  return html.replace(/(<[^>]*>)|([^<]+)/g, (_m, tag: string | undefined, text: string | undefined) => {
+    if (tag) return left > 0 ? tag : '';
+    const parts = (text ?? '').split(/(\s+)/);
+    let out = '';
+    for (const p of parts) {
+      if (/^\s+$/.test(p) || p === '') {
+        if (left > 0) out += p;
+        continue;
+      }
+      if (left <= 0) break;
+      out += p;
+      left -= 1;
+    }
+    return out;
+  });
+}
+
+function draftOf(email: { subject: string; body: string }, words: number): Partial<PositioningEmail> | null {
+  if (words <= 0) return null;
+  return { subject: email.subject, body: firstWords(email.body, words) };
+}
+
+/** Les étapes du flux de génération des e-mails (`positioningGenerate`, mode `emails`). */
+const GEN_KEYS = ['email', 'emailFirstContact', 'emailBulletPoints', 'candidateEmail'] as const;
+function genRows(words: number): StepStateRow[] {
+  return GEN_KEYS.map((key) => ({
+    stepKey: key,
+    label: getFrenchStepShortLabel('positioningGenerate', key, 'emails'),
+    status:
+      key === 'email' || key === 'candidateEmail'
+        ? 'running'
+        : key === 'emailFirstContact' && words >= STREAM_WORDS
+          ? 'running'
+          : 'pending',
+  }));
+}
 
 /**
- * L'état de départ affiché (rendu serveur, sans script, mouvement réduit,
- * téléphone) : celui où s'arrête la démo animée du héros, le point fort et le
- * point à clarifier relus, le point faible laissé au visiteur.
+ * L'état affiché sans script (rendu serveur, mouvement réduit, téléphone) :
+ * celui où s'arrête la démo, l'étape « E-mails » en cours de génération,
+ * les brouillons écrits.
  */
-export const POSTER_VERDICTS: Readonly<Record<string, Verdict>> = { java: 'kept', kafka: 'pending', dispo: 'kept' };
+export const POSTER = { step: 2 as PositioningStep, gen: 'running' as Gen, words: STREAM_WORDS };
 
 /** Ce que la scène animée du héros (components/landing/hero) peut faire. */
 export type HeroReviewApi = {
-  /** Retour à la relecture vierge (scène masquée par sa page à ce moment). */
+  /** Retour à l'analyse du matching (scène masquée par sa page à ce moment). */
   restart: () => void;
-  /** La même décision qu'un clic sur « Valider » ou « Écarter ». */
-  decide: (id: string, v: 'kept' | 'dropped') => void;
-  /** Ouvre la citation d'un point (ou referme, avec null), comme un clic dessus. */
+  /** Ouvre la citation d'une compétence (ou referme, avec null), comme un clic dessus. */
   quote: (id: string | null) => void;
+  /** Le clic sur le bouton principal : « Rédiger les e-mails », puis « Générer les e-mails ». */
+  primary: () => void;
+  /** La main au visiteur : le flux s'arrête où il en est. */
+  freeze: () => void;
 };
 
-const reducedMotion = (): boolean => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
 export function HeroReview({ apiRef }: { apiRef?: MutableRefObject<HeroReviewApi | null> } = {}): React.JSX.Element {
-  const [verdicts, setVerdicts] = useState<Record<string, Verdict>>(() => ({ ...POSTER_VERDICTS }));
-  const [phase, setPhase] = useState<Phase>('review');
-  const [made, setMade] = useState(0);
-  /** La citation ouverte en entier (une à la fois), par-dessus la suite. */
+  const [step, setStep] = useState<PositioningStep>(POSTER.step);
+  const [gen, setGen] = useState<Gen>(POSTER.gen);
+  const [words, setWords] = useState(POSTER.words);
+  const [streaming, setStreaming] = useState(false);
   const [quote, setQuote] = useState<string | null>(null);
+  const [variant, setVariant] = useState('full');
   const rootRef = useRef<HTMLDivElement>(null);
-  const stackRef = useRef<HTMLDivElement>(null);
-  const docsHeadRef = useRef<HTMLDivElement>(null);
-  const footRef = useRef<HTMLDivElement>(null);
-  const lastHeight = useRef(0);
-  const timers = useRef<{ ids: number[] }>({ ids: [] });
-  const genRef = useRef<HTMLButtonElement>(null);
-  const replayRef = useRef<HTMLButtonElement>(null);
-  const focusNext = useRef<'gen' | 'replay' | null>(null);
 
+  const running = gen === 'running';
+
+  // Le brouillon s'écrit mot à mot tant que le flux tourne.
   useEffect(() => {
-    const bag = timers.current;
-    return () => bag.ids.forEach((id) => window.clearTimeout(id));
-  }, []);
-
-  // La fenêtre vit dans le cadre du héros (components/landing/landing.tsx) : il a
-  // une hauteur fixe (CLS nul) et la fait défiler quand elle le dépasse, barre
-  // d'action collée à son bas à partir de 640 px (app/landing.css).
-
-  // Hauteur connue de la zone de travail, tenue à jour hors animation.
-  useEffect(() => {
-    const el = stackRef.current;
-    if (!el || !('ResizeObserver' in window)) return;
-    const ro = new ResizeObserver(() => {
-      if (!el.classList.contains('is-resizing')) lastHeight.current = el.offsetHeight;
-    });
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
-
-  const inReview = phase === 'review';
-  const showPreview = !inReview && made >= 2;
-  const layoutKey = inReview ? 'review' : 'docs';
-
-  // Relecture → documents : seul le contenu utile est monté, et la hauteur
-  // glisse de l'ancienne à la nouvelle au lieu de laisser du verre vide.
-  useLayoutEffect(() => {
-    const el = stackRef.current;
-    if (!el) return;
-    el.classList.remove('is-resizing');
-    el.style.height = '';
-    const to = el.offsetHeight;
-    const from = lastHeight.current;
-    lastHeight.current = to;
-    if (!from || Math.abs(to - from) < 2 || reducedMotion()) return;
-    el.style.height = `${from}px`;
-    void el.offsetHeight;
-    el.classList.add('is-resizing');
-    el.style.height = `${to}px`;
-    const id = window.setTimeout(() => {
-      el.classList.remove('is-resizing');
-      el.style.height = '';
-    }, RESIZE_MS + 60);
+    if (!streaming || !running || words >= STREAM_WORDS) return;
+    const id = window.setTimeout(() => setWords((w) => w + 1), WORD_MS);
     return () => window.clearTimeout(id);
-  }, [layoutKey]);
+  }, [streaming, running, words]);
 
-  // Téléphone : on ramène « Documents » à l'écran si la fenêtre a raccourci.
-  useEffect(() => {
-    if (layoutKey !== 'docs') return;
-    if (!window.matchMedia('(max-width: 39.99rem)').matches) return;
-    const id = window.setTimeout(() => {
-      docsHeadRef.current?.scrollIntoView({ block: 'nearest', behavior: reducedMotion() ? 'auto' : 'smooth' });
-    }, 60);
-    return () => window.clearTimeout(id);
-  }, [layoutKey]);
-
-  // Le bouton qui portait le focus disparaît en fin de génération : le focus
-  // passe au bouton suivant pour ne pas perdre le clavier.
-  useEffect(() => {
-    const target = focusNext.current === 'replay' && phase === 'done' ? replayRef.current
-      : focusNext.current === 'gen' && phase === 'review' ? genRef.current
-      : null;
-    focusNext.current = null;
-    if (!target) return;
-    target.focus({ preventScroll: true });
-    const id = window.setTimeout(() => {
-      const behavior = reducedMotion() ? 'auto' : 'smooth';
-      // Téléphone, fin de démo : la fenêtre s'aligne sur le bas de l'écran, la
-      // barre reprend sa place sous « Vos décisions » au lieu de les recouvrir.
-      if (phase === 'done' && window.matchMedia('(max-width: 39.99rem)').matches) {
-        rootRef.current?.scrollIntoView({ block: 'end', behavior });
-      } else {
-        footRef.current?.scrollIntoView({ block: 'nearest', behavior });
-      }
-    }, RESIZE_MS + 60);
-    return () => window.clearTimeout(id);
-  }, [phase]);
-
-  const reviewed = ITEMS.filter((i) => verdicts[i.id] !== 'pending').length;
-  const allReviewed = reviewed === ITEMS.length;
-  const dropped = ITEMS.filter((i) => verdicts[i.id] === 'dropped');
-  const ready = inReview && allReviewed;
-  const kept = (id: string) => verdicts[id] === 'kept';
-
-  const docs: ReadonlyArray<{ id: string; icon: 'file' | 'mail'; label: string; detail: string }> = [
-    {
-      id: 'cv',
-      icon: 'file',
-      label: 'CV adapté',
-      detail: kept('java') ? 'À votre charte, Java et Spring Boot en avant' : 'Dossier de compétences, à votre charte',
-    },
-    { id: 'client', icon: 'mail', label: 'E-mail au client', detail: 'Proposition de Camille Durand' },
-    {
-      id: 'consultant',
-      icon: 'mail',
-      label: 'E-mail à Camille',
-      detail: kept('dispo') ? 'La mission et une question sur sa disponibilité' : 'Présentation de la mission',
-    },
-  ];
-
-  const decide = (id: string, v: Verdict) => {
-    if (phase !== 'review') return;
-    setVerdicts((prev) => ({ ...prev, [id]: prev[id] === v ? 'pending' : v }));
+  const toStep = (next: PositioningStep): void => {
+    if (running) return;
+    setQuote(null);
+    setStep(next);
+    rootRef.current?.closest('.eg-hero__window')?.scrollTo({ top: 0 });
   };
 
-  // Une citation ouverte se referme par Échap ou par un appui ailleurs que sur elle.
-  useEffect(() => {
-    if (!quote) return;
-    const onDown = (e: PointerEvent) => {
-      const el = e.target instanceof Element ? e.target.closest('[data-quote]') : null;
-      if (el?.getAttribute('data-quote') !== quote) setQuote(null);
-    };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setQuote(null);
-    };
-    document.addEventListener('pointerdown', onDown);
-    document.addEventListener('keydown', onKey);
-    return () => {
-      document.removeEventListener('pointerdown', onDown);
-      document.removeEventListener('keydown', onKey);
-    };
-  }, [quote]);
+  const generate = (): void => {
+    if (running) return;
+    setWords(0);
+    setGen('running');
+    setStreaming(true);
+  };
 
-  // La scène du héros pilote la même logique que les boutons.
+  const cancel = (): void => {
+    setStreaming(false);
+    setGen('idle');
+    setWords(0);
+  };
+
+  const primaryRef = useRef<() => void>(() => {});
+  useEffect(() => {
+    primaryRef.current = step === 1 ? () => toStep(2) : generate;
+  });
+
   useEffect(() => {
     if (!apiRef) return;
     apiRef.current = {
       restart: () => {
-        timers.current.ids.forEach((id) => window.clearTimeout(id));
-        timers.current.ids = [];
-        setVerdicts(freshVerdicts());
+        setStreaming(false);
+        setGen('idle');
+        setWords(0);
         setQuote(null);
-        setMade(0);
-        setPhase('review');
+        setStep(1);
+        rootRef.current?.closest('.eg-hero__window')?.scrollTo({ top: 0 });
       },
-      decide: (id, v) => setVerdicts((prev) => ({ ...prev, [id]: v })),
       quote: setQuote,
+      primary: () => primaryRef.current(),
+      freeze: () => setStreaming(false),
     };
     return () => {
       apiRef.current = null;
     };
   }, [apiRef]);
 
-  const generate = () => {
-    if (!ready) return;
-    setQuote(null);
-    setPhase('generating');
-    setMade(0);
-    const bag = timers.current;
-    docs.forEach((_, i) => {
-      bag.ids.push(window.setTimeout(() => setMade(i + 1), DOC_MS * (i + 1)));
-    });
-    bag.ids.push(
-      window.setTimeout(() => {
-        if (document.activeElement === genRef.current) focusNext.current = 'replay';
-        setPhase('done');
-      }, DOC_MS * docs.length + 350),
-    );
-  };
-
-  const reset = () => {
-    timers.current.ids.forEach((id) => window.clearTimeout(id));
-    timers.current.ids = [];
-    focusNext.current = 'gen';
-    setVerdicts(freshVerdicts());
-    setMade(0);
-    setPhase('review');
-  };
+  // ─── En-tête de page : titre, description d'étape, méta mono, une primaire ───
+  const strong = countStrongSkills([...SKILLS]);
+  const meta = [
+    `${SCORE} / 100`,
+    `fiabilité ${matchScoreConfidenceShortLabel(CONFIDENCE).toLowerCase()}`,
+    `${strong.strong} compétence${strong.strong > 1 ? 's' : ''} forte${strong.strong > 1 ? 's' : ''} sur ${strong.total}`,
+  ].join(' · ');
+  const primary = running
+    ? { label: 'Générer', disabled: true }
+    : step === 1
+      ? { label: 'Rédiger les e-mails', disabled: false }
+      : { label: 'Générer les e-mails', disabled: false };
+  const confidence = confidenceBadge(CONFIDENCE);
+  const rows = genRows(words);
+  const crumbs = buildBreadcrumbs('/review/c/positioning/p', { id: 'c', positioningId: 'p' });
 
   return (
     <div
       ref={rootRef}
-      className="eg-glass eg-glass--photo eg-review"
+      className="eg-glass eg-glass--photo eg-review eg-appui"
       data-ui="window"
       role="group"
-      aria-label="Exemple interactif : relire un positionnement proposé par l’IA"
-      data-phase={phase}
+      aria-label="Exemple : un positionnement dans Esneo"
+      data-step={step}
     >
-      <div className="eg-win__bar">
-        <p className="eg-win__crumb">
-          <span className="eg-crumb-pre">
-            Positionnements <span aria-hidden>›</span>{' '}
-          </span>
-          Camille Durand
-        </p>
-        <span className="eg-chip eg-chip--ok">
-          <span className="eg-dot" aria-hidden />
-          Confiance élevée
-        </span>
-      </div>
+      {/* L'en-tête de la coque : le fil d'Ariane réel. */}
+      <nav aria-label="Fil d’Ariane" className="eg-app__bar">
+        <ol className="flex min-w-0 items-center gap-1 text-sm">
+          {crumbs.map((c, i) => {
+            const last = i === crumbs.length - 1;
+            return (
+              <li key={c.label} className="flex min-w-0 items-center gap-1">
+                {i > 0 ? <ChevronRight className="size-3.5 shrink-0 text-muted-foreground/60" aria-hidden /> : null}
+                <span
+                  aria-current={last ? 'page' : undefined}
+                  className={last ? 'truncate font-medium text-foreground' : 'truncate text-muted-foreground'}
+                >
+                  {c.label}
+                </span>
+              </li>
+            );
+          })}
+        </ol>
+      </nav>
 
-      <div className="eg-review__body">
-        <div className="eg-review__summary">
-          <div className="eg-review__who">
-            <p className="eg-review__name">Camille Durand</p>
-            <p className="eg-review__role">{fr('Tech lead Java · 11 ans d’expérience')}</p>
-          </div>
-          <div className="eg-score" role="img" aria-label="Score : 84 sur 100">
-            <svg viewBox="0 0 100 100" className="eg-score__ring" aria-hidden>
-              <circle cx="50" cy="50" r="44" className="eg-score__track" />
-              <circle cx="50" cy="50" r="44" className="eg-score__value" pathLength={100} strokeDasharray="84 100" />
-            </svg>
-            <span className="eg-score__num" aria-hidden>
-              <span className="eg-score__n">84</span>
-              <span className="eg-score__of">/100</span>
-            </span>
-          </div>
-          <dl className="eg-review__facts">
-            <div>
-              <dt>Mission</dt>
-              <dd>{fr('Tech lead Java · assureur, La Défense')}</dd>
-            </div>
-            <div>
-              <dt>Score pondéré</dt>
-              <dd>{fr('Fondé sur les 5 dernières années du parcours')}</dd>
-            </div>
-          </dl>
-          <p className="eg-review__scorenote" data-changed={dropped.length > 0 || undefined}>
-            <Info aria-hidden />
-            <span>
-              {dropped.length
-                ? fr('Score inchangé : il dépend des points clés de la fiche.')
-                : fr('Le score dépend des points clés de la fiche, pas de vos décisions.')}
-            </span>
-          </p>
+      <div className="eg-app__page">
+        <PageHeader
+          title={`${CANDIDATE} × ${MISSION}`}
+          description={step === 1 ? 'Analyse du matching' : 'E-mails à relire'}
+          meta={
+            <>
+              <span>{meta}</span>
+              <span aria-hidden> · </span>
+              <span>Ouvrir le CV</span>
+              <span aria-hidden> · </span>
+              <span>Fiche mission</span>
+              <span aria-hidden> · </span>
+              <span>Enregistrement automatique</span>
+            </>
+          }
+          actions={
+            <>
+              {running ? (
+                <Button type="button" variant="ghost" onClick={cancel}>
+                  Annuler
+                </Button>
+              ) : null}
+              <Button
+                type="button"
+                disabled={primary.disabled}
+                onClick={() => primaryRef.current()}
+                data-target="primary"
+                data-cursor="pointer"
+              >
+                {primary.label}
+              </Button>
+            </>
+          }
+          status={
+            running ? (
+              <WorkflowStatusPanel
+                kind="generation"
+                state="running"
+                rows={rows}
+                summaryLine={formatStepSummaryLine('positioningGenerate', rows, 'emails')}
+              />
+            ) : null
+          }
+        />
+
+        <div data-target="stepper">
+          <PositioningStepper
+            current={step}
+            // L'étape 3 (CV retravaillé) n'est pas montrée ici : son clic ne mène nulle part.
+            onSelect={(s) => (s === 3 ? undefined : toStep(s))}
+            disabledReason={(s) => (running && s !== step ? 'Une génération est en cours.' : null)}
+          />
         </div>
 
-        <div className="eg-review__main">
-          <div className="eg-review__stack" ref={stackRef}>
-            {inReview ? (
-              <div className="eg-pane" key="review">
-                <div className="eg-review__head">
-                  <p className="eg-review__title">À relire</p>
-                  <p className="eg-count">{`${reviewed}/${ITEMS.length} relus`}</p>
-                </div>
-                <ul className="eg-points">
-                  {ITEMS.map((item) => {
-                    const v = verdicts[item.id];
-                    const k = KIND[item.kind];
-                    return (
-                      <li key={item.id} className="eg-point" data-verdict={v}>
-                        <div className="eg-point__body">
-                          <span className={`eg-chip eg-chip--${k.tone}`}>{k.label}</span>
-                          <p className="eg-point__text">{fr(item.text)}</p>
-                          {/* La citation tient sur une ligne ; un clic l'ouvre en entier,
-                              avec sa place dans le CV, dans une carte posée sous elle
-                              (rien ne bouge autour : CLS nul). */}
-                          <div className="eg-quote" data-quote={item.id} data-open={quote === item.id || undefined}>
-                            <button
-                              type="button"
-                              className="eg-quote__line"
-                              data-target={`quote-${item.id}`}
-                              data-cursor="pointer"
-                              aria-expanded={quote === item.id}
-                              aria-controls={`eg-quote-${item.id}`}
-                              onClick={() => setQuote((q) => (q === item.id ? null : item.id))}
-                            >
-                              <span className="eg-quote__label">Citation du CV</span>
-                              <span className="eg-quote__text">{fr(item.quote)}</span>
-                            </button>
-                            <div className="eg-quote__full" id={`eg-quote-${item.id}`} aria-hidden={quote !== item.id || undefined}>
-                              <p className="eg-quote__src">
-                                <FileText aria-hidden />
-                                <span>{fr(`CV_Camille_Durand.pdf · ${item.source}`)}</span>
-                              </p>
-                              <p className="eg-quote__whole">{fr(item.quote)}</p>
-                            </div>
-                          </div>
-                          <p
-                            className={`eg-point__note${v === 'kept' ? ' eg-point__note--ok' : ''}`}
-                            data-empty={v === 'pending' || undefined}
-                          >
-                            {v === 'kept' ? (
-                              <>
-                                <Check aria-hidden />
-                                {fr(item.kept)}
-                              </>
-                            ) : v === 'dropped' ? (
-                              <>
-                                <X aria-hidden />
-                                {fr('Retiré de l’analyse')}
-                              </>
-                            ) : null}
-                          </p>
-                        </div>
-                        <div className="eg-point__actions">
-                          <button
-                            type="button"
-                            className="eg-ctl eg-ctl--keep"
-                            data-target={`keep-${item.id}`}
-                            data-cursor="pointer"
-                            aria-pressed={v === 'kept'}
-                            onClick={() => decide(item.id, 'kept')}
-                            aria-label={`Valider : ${item.text}`}
-                          >
-                            <Check aria-hidden />
-                            Valider
-                          </button>
-                          <button
-                            type="button"
-                            className="eg-ctl eg-ctl--drop"
-                            data-target={`drop-${item.id}`}
-                            data-cursor="pointer"
-                            aria-pressed={v === 'dropped'}
-                            onClick={() => decide(item.id, 'dropped')}
-                            aria-label={`Écarter : ${item.text}`}
-                          >
-                            <X aria-hidden />
-                            Écarter
-                          </button>
-                        </div>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </div>
-            ) : (
-              <div className="eg-pane" key="docs">
-                <div className="eg-review__head" ref={docsHeadRef}>
-                  <p className="eg-review__title">Documents</p>
-                  <p className="eg-count">{`${made}/${docs.length} prêts`}</p>
-                </div>
-                {/* L'aperçu occupe sa place dès le début de la génération (contenu
-                    réel masqué sous un squelette) : rien ne bouge quand il apparaît. */}
-                <div className="eg-docs__preview" data-ready={showPreview || undefined} aria-busy={!showPreview || undefined}>
-                  <div className="eg-docs__preview-content" aria-hidden={!showPreview || undefined}>
-                    {kept('dispo') ? (
-                      <>
-                        <p className="eg-docs__preview-label">{fr('Aperçu · e-mail à Camille')}</p>
-                        <p className="eg-docs__preview-subj">
-                          {fr('Objet : Mission tech lead Java, une question avant d’envoyer votre dossier')}
-                        </p>
-                        <p className="eg-docs__preview-text">
-                          {fr(
-                            'Bonjour Camille, une mission de tech lead Java chez un assureur de La Défense correspond à votre parcours. Avant de proposer votre dossier : êtes-vous disponible au 6 janvier ?',
-                          )}
-                        </p>
-                      </>
-                    ) : (
-                      <>
-                        <p className="eg-docs__preview-label">{fr('Aperçu · e-mail au client')}</p>
-                        <p className="eg-docs__preview-subj">{fr('Objet : Tech lead Java, proposition de Camille Durand')}</p>
-                        <p className="eg-docs__preview-text">
-                          {fr(
-                            'Bonjour, suite à votre demande, je vous propose Camille Durand, tech lead Java depuis six ans, qui encadre une équipe de 5 développeurs…',
-                          )}
-                        </p>
-                      </>
-                    )}
+        {step === 1 ? (
+          <div className="flex flex-col gap-4">
+            <Panel aria-labelledby="eg-score-h">
+              <PanelHeader
+                id="eg-score-h"
+                icon={Gauge}
+                title="Score"
+                actions={
+                  <Button variant="outline" size="sm" type="button">
+                    Relancer l’analyse
+                  </Button>
+                }
+              />
+              <PanelBody>
+                <div className="grid gap-4 @md:grid-cols-[auto_minmax(0,1fr)] @md:gap-6">
+                  <div className="flex flex-col items-start gap-2.5">
+                    <ScoreGauge score={SCORE} confidence={CONFIDENCE} />
+                    <StatusBadge tone={confidence.tone}>{confidence.label}</StatusBadge>
                   </div>
-                  {showPreview ? null : (
-                    <div className="eg-docs__preview-skeleton">
-                      <p className="eg-docs__preview-label">{fr('Aperçu en cours de rédaction…')}</p>
-                      <span className="eg-skel eg-skel--w1" />
-                      <span className="eg-skel eg-skel--w2" />
-                      <span className="eg-skel eg-skel--w2" />
-                      <span className="eg-skel eg-skel--w4" />
-                      <span className="eg-skel eg-skel--w2" />
-                      <span className="eg-skel eg-skel--w3" />
-                    </div>
-                  )}
+                  <p className="min-w-0 text-sm leading-relaxed text-foreground">{SUMMARY}</p>
                 </div>
-                <ul className="eg-docs__list">
-                  {docs.map((d, i) => {
-                    const state = i < made ? 'done' : i === made && phase === 'generating' ? 'run' : 'wait';
-                    return (
-                      <li key={d.id} className="eg-doc" data-state={state}>
-                        <span className="eg-doc__icon" aria-hidden>
-                          {d.icon === 'file' ? <FileText /> : <Mail />}
-                        </span>
-                        <span className="eg-doc__text">
-                          <span className="eg-doc__label">{fr(d.label)}</span>
-                          <span className="eg-doc__detail">{d.detail}</span>
-                        </span>
-                        {state === 'done' ? (
-                          <span className="eg-chip eg-chip--ok">
-                            <Check aria-hidden />À relire
-                          </span>
-                        ) : state === 'run' ? (
-                          <span className="eg-chip eg-chip--run">
-                            <span className="eg-spin" aria-hidden />
-                            Rédaction
-                          </span>
-                        ) : (
-                          <span className="eg-chip">En attente</span>
-                        )}
-                      </li>
-                    );
-                  })}
-                </ul>
-                <div className="eg-effects">
-                  <p className="eg-effects__label">Vos décisions, appliquées</p>
-                  <ul className="eg-effects__list">
-                    {ITEMS.map((item) => (
-                      <li key={item.id} data-verdict={verdicts[item.id]}>
-                        {verdicts[item.id] === 'dropped'
-                          ? fr(`${item.short} : retiré de l’analyse.`)
-                          : fr(item.effect)}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </div>
-            )}
-          </div>
-        </div>
-      </div>
+              </PanelBody>
+            </Panel>
 
-      <div className="eg-review__foot" ref={footRef}>
-        <p className="eg-review__status" id="eg-review-status" aria-live="polite">
-          {phase === 'review' ? (
-            allReviewed ? (
-              <span>
-                <strong>Tout est relu.</strong>{' '}
-                {dropped.length
-                  ? fr(`${dropped.length} point${dropped.length > 1 ? 's' : ''} retiré${dropped.length > 1 ? 's' : ''} de l’analyse ; score inchangé.`)
-                  : 'Chaque point sera traité selon votre décision.'}
-              </span>
-            ) : (
-              <span>Validez ou écartez chaque point pour générer le CV adapté.</span>
-            )
-          ) : phase === 'generating' ? (
-            <span>
-              <strong>Génération en cours.</strong> {fr('Un seul lancement à la fois.')}
-            </span>
-          ) : (
-            <span className="eg-review__done">
-              <Check aria-hidden />
-              <span>
-                <strong>{fr('CV adapté et e-mails prêts')}</strong>, à relire avant envoi.
-              </span>
-            </span>
-          )}
-        </p>
-        {phase === 'done' ? (
-          <button ref={replayRef} type="button" className="eg-btn eg-btn--quiet" onClick={reset}>
-            <RotateCcw aria-hidden />
-            Rejouer l’exemple
-          </button>
+            <Panel aria-labelledby="eg-skills-h">
+              <PanelHeader
+                id="eg-skills-h"
+                icon={Wrench}
+                title="Compétences"
+                count={formatStrongSkillsCount(strong)}
+              />
+              <PanelBody padded={false}>
+                <ul className="divide-y divide-border">
+                  {SKILLS.map((s) => (
+                    <SkillPoint
+                      key={s.id}
+                      skill={s}
+                      cvFileName={CV_FILE}
+                      open={quote === s.id}
+                      onOpenChange={(o) => setQuote(o ? s.id : null)}
+                      lineData={{ 'data-target': `quote-${s.id}`, 'data-cursor': 'pointer' }}
+                    />
+                  ))}
+                </ul>
+              </PanelBody>
+            </Panel>
+          </div>
         ) : (
-          <button
-            ref={genRef}
-            type="button"
-            className="eg-btn eg-btn--primary"
-            aria-disabled={!ready || undefined}
-            data-loading={phase === 'generating' || undefined}
-            aria-describedby="eg-review-status"
-            onClick={generate}
-          >
-            {phase === 'generating' ? (
-              <>
-                <span className="eg-spin" aria-hidden />
-                Génération…
-              </>
-            ) : ready ? (
-              'Générer le CV adapté'
-            ) : (
-              <>
-                <Lock aria-hidden />
-                Générer le CV adapté
-                <span className="eg-btn__count">{`${reviewed}/${ITEMS.length} relus`}</span>
-              </>
-            )}
-          </button>
+          <div className="grid gap-4 @2xl:grid-cols-2">
+            <Tabs value={variant} onValueChange={(v) => setVariant(String(v))} className="min-w-0 gap-0">
+              <Panel aria-labelledby="eg-mail-client-h" className="h-full">
+                <PanelHeader
+                  id="eg-mail-client-h"
+                  icon={Mail}
+                  title="E-mail client"
+                  actions={
+                    running ? (
+                      <StatusBadge tone="info" pulse>
+                        En cours
+                      </StatusBadge>
+                    ) : (
+                      <Button type="button" variant="outline" size="sm" onClick={generate}>
+                        Générer
+                      </Button>
+                    )
+                  }
+                />
+                <div className="border-b border-border px-4">
+                  <TabsList variant="line" aria-label="Variante de l’e-mail client" className="h-10 gap-4">
+                    <TabsTrigger value="full" className="flex-none px-0">
+                      Complet
+                    </TabsTrigger>
+                    <TabsTrigger value="firstContact" className="flex-none px-0">
+                      Premier contact
+                    </TabsTrigger>
+                    <TabsTrigger value="bulletPoints" className="flex-none px-0">
+                      Points clés
+                    </TabsTrigger>
+                  </TabsList>
+                </div>
+                <PanelBody>
+                  {running ? (
+                    <EmailDraftStream
+                      email={variant === 'full' ? draftOf(CLIENT_EMAIL, words) : null}
+                      title="Génération : E-mail complet de positionnement"
+                    />
+                  ) : (
+                    <EmptyEmail title="E-mail complet de positionnement" />
+                  )}
+                </PanelBody>
+              </Panel>
+            </Tabs>
+
+            <Panel aria-labelledby="eg-mail-candidate-h" data-target="mail-candidate">
+              <PanelHeader
+                id="eg-mail-candidate-h"
+                icon={Mail}
+                title="E-mail candidat"
+                description="Proposition de la mission au candidat."
+                actions={
+                  running ? (
+                    <StatusBadge tone="info" pulse>
+                      En cours
+                    </StatusBadge>
+                  ) : undefined
+                }
+              />
+              <PanelBody>
+                {running ? (
+                  <EmailDraftStream email={draftOf(CANDIDATE_EMAIL, words)} title="Génération : e-mail candidat" />
+                ) : (
+                  <EmptyEmail title="E-mail de proposition au candidat" />
+                )}
+              </PanelBody>
+            </Panel>
+          </div>
         )}
       </div>
     </div>
+  );
+}
+
+/**
+ * L'éditeur d'e-mail vide de l'étape 2, avant la première génération, à la
+ * géométrie de `EmailEditor` (objet, barre de mise en forme, corps de 300 px)
+ * sans charger TipTap sur la landing.
+ */
+function EmptyEmail({ title }: { title: string }): React.JSX.Element {
+  const tools = [
+    { label: 'Gras', icon: Bold },
+    { label: 'Italique', icon: Italic },
+    { label: 'Souligné', icon: Underline },
+  ];
+  const lists = [
+    { label: 'Liste à puces', icon: List },
+    { label: 'Liste numérotée', icon: ListOrdered },
+  ];
+  return (
+    <section aria-label={title}>
+      <FieldGroup className="gap-4">
+        <Field>
+          <FieldLabel className="text-xs text-muted-foreground">Objet</FieldLabel>
+          <Input value="" readOnly placeholder="Objet de l’e-mail" aria-label="Objet" />
+        </Field>
+        <Field>
+          <FieldLabel className="text-xs text-muted-foreground">Corps</FieldLabel>
+          <div className="overflow-hidden rounded-lg border border-input bg-field">
+            <div role="toolbar" aria-label="Mise en forme" className="flex items-center gap-0.5 border-b border-border px-2 py-1.5">
+              {tools.map(({ label, icon: Icon }) => (
+                <Button key={label} type="button" variant="ghost" size="icon-xs" aria-label={label} className="text-muted-foreground hover:text-foreground">
+                  <Icon className="h-4 w-4" />
+                </Button>
+              ))}
+              <div className="mx-1 h-4 w-px bg-border" aria-hidden />
+              {lists.map(({ label, icon: Icon }) => (
+                <Button key={label} type="button" variant="ghost" size="icon-xs" aria-label={label} className="text-muted-foreground hover:text-foreground">
+                  <Icon className="h-4 w-4" />
+                </Button>
+              ))}
+            </div>
+            <p className="min-h-[300px] px-3 py-2 text-sm text-muted-foreground">Corps de l’e-mail…</p>
+          </div>
+        </Field>
+      </FieldGroup>
+    </section>
   );
 }

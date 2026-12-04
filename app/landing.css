@@ -1478,6 +1478,47 @@ html:has(.eg-landing) {
 .eg-review {
   container: review / inline-size;
 }
+/* 2026-12-04 (quick-261204-pej) : un aperçu fait des composants de l'app
+ * (`.eg-appui`) rend ses éléments aux couches Tailwind (preflight, utilitaires,
+ * jetons de app/globals.css). Sans cela, les règles d'éléments hors couche de
+ * la landing (`:where(.eg) button`, marges des p et listes) et la garde du kit
+ * stageshow (`all: revert` sur p, button, li… dans une scène) l'emportent sur
+ * tout utilitaire en couche : boutons nus, titres à la taille du navigateur.
+ * `revert-layer` hors couche retombe sur les couches, donc sur Tailwind. */
+.eg-appui :is(p, h1, h2, h3, h4, h5, h6, ul, ol, li, dl, dt, dd, a, figure, figcaption, blockquote, pre, code, hr, table, th, td, button, input, label) {
+  all: revert-layer;
+}
+.eg-appui {
+  font-family: var(--font-ui);
+  color: var(--foreground);
+}
+/* 2026-12-04 (quick-261204-pej) : la fenêtre du héros est la page réelle d'un
+ * positionnement, faite des composants de l'app (jetons de app/globals.css) :
+ * l'en-tête de la coque (48 px, fil d'Ariane), puis la page sur sa toile. */
+.eg-app__bar {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  height: 3rem;
+  padding: 0 1rem;
+  border-bottom: 1px solid var(--glass-line);
+  font-family: var(--font-ui);
+}
+.eg-app__page {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1.25rem 1rem 1.5rem;
+  color: var(--foreground);
+}
+@container review (min-width: 40rem) {
+  .eg-app__bar {
+    padding: 0 1.5rem;
+  }
+  .eg-app__page {
+    padding: 1.5rem;
+  }
+}
 
 /* Fenêtre de positionnement */
 .eg-review__body {
