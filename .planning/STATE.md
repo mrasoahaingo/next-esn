@@ -5,7 +5,7 @@ milestone_name: Prospection
 status: parked
 stopped_at: Phase 9 arrêtée avant 09-04 — v1.3 parké (quick 261124-lfg)
 last_updated: "2026-12-04T00:00:00Z"
-last_activity: 2026-12-04 -- quick 261204-mfq : la recette « Verre doux » sur les pages CVs, missions et positionnement (r38)
+last_activity: 2026-12-04 -- quick 261204-mmk : la recette « Verre doux » sur les pages réglages et administration (r39)
 progress:
   total_phases: 7
   completed_phases: 0
@@ -87,6 +87,7 @@ _To be updated after first plans complete._
 | 261204-iy0 | Brouillons d'e-mail qui s'écrivent mot à mot à la géométrie de l'éditeur (EmailDraftStream, draftParagraphs testé), squelette qui sort avant le premier mot, éditeur préchargé : visite 04 reportée dans l'établi (r36), les six scènes sont reportées | 2026-12-04 | 6d98e1b | [261204-iy0-streaming-brouillons](./quick/261204-iy0-streaming-brouillons/) |
 | 261204-lof | L'établi rejoint « Verre doux » : jetons clair / sombre, panneau givré (glass-card), pilules (azur, sombre, givrée), toile à fuites pastel sous un volet et un en-tête translucides, thème clair par défaut, anciens utilitaires remappés (r37) | 2026-12-04 | fcbfcf9 | [261204-lof-dashboard-verre-doux](./quick/261204-lof-dashboard-verre-doux/) |
 | 261204-mfq | Recette « Verre doux » sur CVs, missions et positionnement : toile visible, alertes et colonnes givrées, champs et éditeurs en bg-field, puces de filtre et onglets en pilules, restes violets et ambre retirés (r38) | 2026-12-04 | fc4dda2 | [261204-mfq-pages-verre-doux](./quick/261204-mfq-pages-verre-doux/) |
+| 261204-mmk | Recette « Verre doux » sur réglages et administration : PageHeader et panneaux, chiffres clés de l'admin en KpiCard, couleurs héritées retirées, Button danger pour les confirmations de suppression (r39) | 2026-12-04 | b9f7905 | [261204-mmk-reglages-verre-doux](./quick/261204-mmk-reglages-verre-doux/) |
 
 ## Session continuity
 
