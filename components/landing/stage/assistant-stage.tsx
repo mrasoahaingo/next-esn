@@ -1,6 +1,7 @@
 'use client';
 
-import { Badge, Bar, Collapse, Stage, Stream, type Act } from '@/components/landing/stage/kit';
+import { Bar, Collapse, Stage, Stream, type Act } from '@/components/landing/stage/kit';
+import { StatusBadge } from '@/components/app/status-badge';
 import { Text } from '@/components/stageshow/kit/window';
 import { Field } from '@/components/stageshow/kit/controls/Field';
 import './stage.css';
@@ -15,11 +16,11 @@ import './soon.css';
  * place, la source Esneo en dernier.
  * Pas d'étincelle, pas de violet. Poster = la réponse complète avec sa source.
  * Mots réels : la question, la réponse (le positionnement de Camille, déjà
- * sur la page : 84/100, confiance élevée, CV adapté à relire) et la source.
+ * sur la page : 84 / 100, fiabilité élevée, le vocabulaire de l'app) et la source.
  */
 const Q = 'Où en sont les positionnements de Camille ?';
 const A =
-  'Un positionnement en cours : tech lead Java chez un assureur de La Défense, 84/100, confiance élevée. Le CV adapté et l’e-mail au client sont des brouillons à relire.';
+  'Un positionnement analysé : tech lead Java chez un assureur de La Défense, 84\u00a0/\u00a0100, fiabilité élevée. Les e-mails et le CV retravaillé restent à générer.';
 const WORDS = A.split(' ').length;
 
 type S = { draft: string; sent: boolean; phase: 'idle' | 'thinking' | 'answer'; words: number; source: boolean };
@@ -52,13 +53,11 @@ export function AssistantStage(): React.JSX.Element {
   return (
     <Stage<S> width={360} height={300} fluid initial={initial} poster={poster} script={script} play="once" theme="dark" className="eg-ss esa">
       {(s) => (
-        <div className="esa-body">
+        <div className="esa-body eg-app">
           <div className="esa-head">
             <span className="esa-head__app">Claude</span>
             <span className="esa-head__link">
-              <Badge tone="success" dot>
-                Esneo connecté
-              </Badge>
+              <StatusBadge tone="ok">Esneo connecté</StatusBadge>
               <span className="esa-head__mcp">MCP</span>
             </span>
           </div>
