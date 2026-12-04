@@ -97,6 +97,11 @@ html:has(.eg),
 body:has(.eg) {
   overflow-x: clip;
 }
+/* Thème clair forcé : next-themes pose `.dark` et `color-scheme: dark` (en
+ * style en ligne) sur <html> quand l'utilisateur a choisi « Nuit » dans l'app. */
+html:has(.eg) {
+  color-scheme: light !important;
+}
 html:has(.eg-landing) {
   scroll-behavior: smooth;
   scroll-padding-top: 6rem;
@@ -1479,7 +1484,9 @@ html:has(.eg-landing) {
     /* Dans la colonne flex, `flex: 1 1 0` (base, pour le héros à 100svh)
      * écraserait le cadre à zéro : il prend la hauteur de la fenêtre. */
     flex: none;
-    width: min(58rem, 100%);
+    /* 2026-12-04 : plus large que la nav (60rem), sinon la fenêtre et la barre
+     * se lisent comme deux bandes de même taille. */
+    width: min(72rem, 100%);
     height: auto;
     min-height: 0;
     margin-top: 3.5rem;

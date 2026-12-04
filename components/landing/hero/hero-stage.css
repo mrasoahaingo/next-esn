@@ -96,12 +96,12 @@
     border-radius: 50%;
     background: var(--color-muted);
   }
-  /* Le satellite (r27) : la carte de l'e-mail, à la hauteur du point
-   * « À clarifier » qui la cause, posée sur le bord droit de la fenêtre dans
-   * sa seule marge (1,25 rem dedans) à partir de 84rem ; en dessous, à cheval
-   * sur le coin bas-gauche. Jamais sur un bouton. Absente au départ tant
-   * qu'elle n'a pas de cause, elle monte à sa place. La carte « Extraction
-   * 5/5 » à gauche est retirée (2026-12-04) : elle déséquilibrait le centrage. */
+  /* Le satellite (r27) : la carte de l'e-mail candidat, posée sur le pied de
+   * la fenêtre, à droite ; à partir de 84rem elle chevauche le coin bas-droit
+   * (2026-12-04 : la fenêtre fait 72rem, plus de place à côté d'elle). Jamais
+   * sur un bouton ni sur le texte de l'e-mail. Absente au départ tant qu'elle
+   * n'a pas de cause, elle monte à sa place. La carte « Extraction 5/5 » est
+   * retirée (2026-12-04) : elle déséquilibrait le centrage. */
   .eg-ss-hero .eg-float {
     position: absolute;
     z-index: 2;
@@ -114,9 +114,12 @@
       transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
   }
   .eg-ss-hero .eg-float--mail {
-    --float-x: -46%;
-    --float-y: 52%;
-    left: 0;
+    /* La fenêtre prend toute la colonne (72rem au plus) : la carte reste dans
+     * l'écran, posée sur le pied de la fenêtre, à droite. */
+    --float-x: 0;
+    --float-y: 46%;
+    left: auto;
+    right: 1.5rem;
     bottom: 0;
     width: 17rem;
     pointer-events: none;
@@ -128,12 +131,15 @@
 }
 @media (min-width: 84rem) {
   .eg-ss-hero .eg-float--mail {
-    --float-x: calc(100% - 1.25rem);
-    --float-y: 0;
+    /* La fenêtre fait 72rem : posée dehors, la carte sortirait de l'écran ;
+     * à mi-hauteur, elle couvrirait le texte du panneau « E-mail candidat ».
+     * Elle chevauche donc le coin bas-droit, sur le pied de la fenêtre. */
+    --float-x: 28%;
+    --float-y: 46%;
     left: auto;
     right: 0;
-    bottom: auto;
-    top: 62%;
+    bottom: 0;
+    top: auto;
   }
 }
 @media (min-width: 64rem) {
