@@ -2,7 +2,13 @@
 
 import Image from 'next/image';
 import type { ReactNode } from 'react';
-import { Database, FileText, Lock, MessageCircleQuestion, ShieldCheck, Target, Trash2, UserRound, Workflow } from 'lucide-react';
+import { Crown, Database, MessageCircleQuestion, ShieldCheck, Trash2, Users, Workflow } from 'lucide-react';
+import { InitialsAvatar } from '@/components/app/initials-avatar';
+import { Panel, PanelBody, PanelHeader } from '@/components/app/panel';
+import { AlertDialogFooter, AlertDialogHeader } from '@/components/ui/alert-dialog';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Select, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { fr } from '@/components/site/fr';
 import { PHOTOS } from '@/components/site/images';
 import { BackgroundGradient } from '@/components/ui/background-gradient';
@@ -182,54 +188,103 @@ function ModelTerm(): React.JSX.Element {
   );
 }
 
-/** En-tête de « Des droits par rôle » : l'équipe telle que la montrent les réglages. */
+/** Les rôles tels que les nomme l'app (`app/settings/team/page.tsx`). */
+const ROLE_ITEMS = [
+  { value: 'org:member', label: 'Membre' },
+  { value: 'org:admin', label: 'Admin' },
+];
+
+/**
+ * En-tête de « Des droits par rôle » : le panneau « Membres » de la page Équipe,
+ * vu par un administrateur (seuls les administrateurs y accèdent). Sa propre
+ * rangée porte le badge « Admin » et « Vous » ; les autres, le sélecteur de rôle
+ * et la corbeille. Décoratif : rien n'est focusable ni cliquable.
+ */
 function RolesPeek(): React.JSX.Element {
-  const members = [
-    { initials: 'CR', name: 'Claire Roy', role: 'Administrateur', admin: true },
-    { initials: 'TN', name: 'Thomas Nguyen', role: 'Membre', admin: false },
-    { initials: 'SB', name: 'Sarah Benali', role: 'Membre', admin: false },
+  const others = [
+    { name: 'Tom Duval', email: 'tom@esn.fr', role: 'org:member' },
+    { name: 'Inès Bah', email: 'ines@esn.fr', role: 'org:admin' },
   ];
   return (
-    <div className="eg-peek" aria-hidden>
-      <ul className="eg-peek__list">
-        {members.map((m) => (
-          <li key={m.name} className="eg-peek__row">
-            <span className="eg-peek__av">{m.initials}</span>
-            <span className="eg-peek__name">{m.name}</span>
-            <span className={m.admin ? 'eg-peek__role is-admin' : 'eg-peek__role'}>{m.role}</span>
-          </li>
-        ))}
-      </ul>
-      <p className="eg-peek__foot">
-        <Lock />
-        {fr('Réglages de l’organisation : administrateurs')}
-      </p>
+    <div className="eg-peek" aria-hidden inert>
+      <Panel className="eg-peek__panel">
+        <PanelHeader icon={Users} title="Membres" count={3} />
+        <PanelBody padded={false}>
+          <ul className="divide-y divide-(--glass-line)">
+            <li className="flex items-center gap-3 px-4 py-3">
+              <InitialsAvatar name="Léa Roy" />
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-medium text-foreground">Léa Roy</p>
+                <p className="truncate text-xs text-muted-foreground">lea@esn.fr</p>
+              </div>
+              <div className="flex items-center gap-2">
+                <Badge variant="outline" className="gap-1 border-border bg-panel-soft text-foreground">
+                  <Crown aria-hidden />
+                  Admin
+                </Badge>
+                <Badge variant="outline" className="text-muted-foreground">
+                  Vous
+                </Badge>
+              </div>
+            </li>
+            {others.map((m) => (
+              <li key={m.email} className="flex items-center gap-3 px-4 py-3">
+                <InitialsAvatar name={m.name} />
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-medium text-foreground">{m.name}</p>
+                  <p className="truncate text-xs text-muted-foreground">{m.email}</p>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Select value={m.role} items={ROLE_ITEMS}>
+                    <SelectTrigger className="eg-peek__select h-7 w-28 text-xs" tabIndex={-1}>
+                      <SelectValue />
+                    </SelectTrigger>
+                  </Select>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="eg-peek__trash h-7 w-7 text-muted-foreground"
+                    tabIndex={-1}
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </Button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </PanelBody>
+      </Panel>
     </div>
   );
 }
 
-/** En-tête de « Supprimer, vraiment » : la fiche et tout ce qui part avec elle,
- * rayés l'un après l'autre au survol de la carte. */
+/**
+ * En-tête de « Supprimer, vraiment » : le dialogue de confirmation de la fiche CV
+ * (`DeleteCandidateDialog`, `app/review/[id]/page.tsx`), posé tel quel, statique.
+ * Au survol de la carte, le bouton « Supprimer » prend son état de survol.
+ */
 function DeletePeek(): React.JSX.Element {
-  const parts = [
-    { icon: <UserRound />, label: 'Fiche de Julien Moreau' },
-    { icon: <FileText />, label: 'CV d’origine.pdf' },
-    { icon: <Target />, label: '3 positionnements' },
-  ];
   return (
-    <div className="eg-peek eg-peek--delete" aria-hidden>
-      <ul className="eg-peek__list">
-        {parts.map((p, i) => (
-          <li key={p.label} className="eg-peek__row eg-peek__gone" style={{ '--i': i } as React.CSSProperties}>
-            <span className="eg-peek__ico">{p.icon}</span>
-            <span className="eg-peek__name">{fr(p.label)}</span>
-          </li>
-        ))}
-      </ul>
-      <p className="eg-peek__foot eg-peek__del">
-        <Trash2 />
-        {fr('Supprimer la fiche')}
-      </p>
+    <div className="eg-peek eg-peek--delete" aria-hidden inert>
+      <div
+        className="eg-peek__dialog group/alert-dialog-content grid w-full gap-4 rounded-2xl bg-popover p-4 shadow-(--panel-shadow)"
+        data-size="default"
+      >
+        <AlertDialogHeader className="place-items-start text-left">
+          <p className="text-base font-medium text-foreground">{fr('Supprimer ce CV ?')}</p>
+          <p className="text-sm text-pretty text-muted-foreground">
+            {fr('Cette action est irréversible. Le CV et toutes ses données seront définitivement supprimés.')}
+          </p>
+        </AlertDialogHeader>
+        <AlertDialogFooter className="flex-row justify-end">
+          <Button variant="outline" tabIndex={-1}>
+            Annuler
+          </Button>
+          <Button variant="danger" className="eg-peek__danger" tabIndex={-1}>
+            Supprimer
+          </Button>
+        </AlertDialogFooter>
+      </div>
     </div>
   );
 }
