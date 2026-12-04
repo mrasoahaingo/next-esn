@@ -119,7 +119,7 @@ const CLAIMS = [
     description: 'Tant qu’un traitement tourne, son bouton reste bloqué ; après un rechargement, c’est le même qui continue.',
   },
   { title: 'Des erreurs avec leur cause', description: 'Un échec s’affiche avec sa raison et un bouton pour réessayer. Le CV d’origine reste intact.' },
-  { title: 'Rien ne part sans relecture', description: 'CV adapté et e-mails restent des brouillons jusqu’à votre validation.' },
+  { title: 'Rien ne part sans relecture', description: 'CV retravaillé et e-mails restent des brouillons jusqu’à votre validation.' },
 ];
 
 /** Les quatre engagements : la carte survolée s'éclaire, le halo glisse de l'une à l'autre (card-hover-effect). */

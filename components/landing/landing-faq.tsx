@@ -21,7 +21,7 @@ const FAQ: ReadonlyArray<{ q: string; a: string }> = [
   },
   {
     q: 'Comment le score est-il calculé ?',
-    a: 'À partir des points clés de la fiche de poste ou de mission, classés et pondérés, et des 5 dernières années du parcours. Chaque point cite le CV, et la confiance est affichée.',
+    a: 'À partir des points clés de la fiche de poste ou de mission, classés et pondérés, et des 5 dernières années du parcours. Chaque point cite le CV, et la fiabilité du score est affichée.',
   },
   {
     q: 'Où vont les CV de nos candidats et consultants ?',

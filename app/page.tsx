@@ -2,7 +2,7 @@ import { Landing } from '@/components/landing/landing';
 
 const TITLE = 'Esneo — Vous choisissez le profil. Esneo fait le dossier.';
 const DESCRIPTION =
-  'Pour les chasseurs de têtes, ingénieurs d’affaires et chargés de recrutement : Esneo lit le CV et la fiche de poste ou de mission, prépare le positionnement, le CV adapté et les e-mails. Vous relisez, vous validez.';
+  'Pour les chasseurs de têtes, ingénieurs d’affaires et chargés de recrutement : Esneo lit le CV et la fiche de poste ou de mission, prépare le positionnement, le CV retravaillé et les e-mails. Vous relisez, vous validez.';
 
 export const metadata = {
   title: TITLE,
