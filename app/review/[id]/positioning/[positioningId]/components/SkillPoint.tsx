@@ -22,8 +22,27 @@ const LINE_BUTTON =
  * CV ») et la note reste accessible. Le contenu ouvert apparaît en fondu
  * (220 ms, rien en mouvement réduit) ; la hauteur n'est pas animée.
  */
-export function SkillPoint({ skill, cvFileName }: { skill: Partial<SkillMatch>; cvFileName?: string | null }): React.JSX.Element {
-  const [open, setOpen] = useState(false);
+export function SkillPoint({
+  skill,
+  cvFileName,
+  open: openProp,
+  onOpenChange,
+  lineData,
+}: {
+  skill: Partial<SkillMatch>;
+  cvFileName?: string | null;
+  /** Ouverture contrôlée de la citation (aperçu de la landing piloté par script) ; sans elle, état interne. */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  /** Attributs `data-*` posés sur la ligne « Citation du CV » (cible du curseur de la landing). */
+  lineData?: Record<`data-${string}`, string>;
+}): React.JSX.Element {
+  const [openState, setOpenState] = useState(false);
+  const open = openProp ?? openState;
+  const setOpen = (next: boolean): void => {
+    if (openProp === undefined) setOpenState(next);
+    onOpenChange?.(next);
+  };
   const id = useId();
   const badge = skillRelevanceBadge(skill.relevance);
   const comment = skill.comment?.trim() ?? '';
@@ -48,7 +67,8 @@ export function SkillPoint({ skill, cvFileName }: { skill: Partial<SkillMatch>; 
           className={cn(LINE_BUTTON, 'mt-1.5')}
           aria-expanded={open}
           aria-controls={detailId}
-          onClick={() => setOpen((v) => !v)}
+          onClick={() => setOpen(!open)}
+          {...lineData}
         >
           <span className="shrink-0 font-semibold text-primary">{evidence ? 'Citation du CV' : 'Aucune citation dans le CV'}</span>
           {evidence ? (

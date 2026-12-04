@@ -1,4 +1,27 @@
-# Rehearsal : héros, fenêtre de positionnement (r16)
+# Rehearsal : héros, fenêtre de positionnement
+
+## État actuel (2026-12-04, quick-261204-pej : aperçus fidèles à l'app)
+
+**La fenêtre** (`hero-review.tsx`) est la page réelle d'un positionnement (`app/review/[id]/positioning/[positioningId]/page.tsx`), recomposée avec les composants de l'app : fil d'Ariane de la coque (« Accueil › CVs › CV › Positionnement », `buildBreadcrumbs`), `PageHeader` (« Camille Durand × Tech lead Java — Assureur IARD », description d'étape, méta mono « 84 / 100 · fiabilité élevée · 2 compétences fortes sur 4 · Ouvrir le CV · Fiche mission · Enregistrement automatique », une seule primaire), `PositioningStepper`, panneaux « Score » (`ScoreGauge`, `StatusBadge` « Fiabilité élevée », « Relancer l'analyse ») et « Compétences » (`SkillPoint` : Fort / Partiel / Manquant, « Citation du CV »), puis à l'étape 2 `WorkflowStatusPanel` (Génération, 4 étapes), « E-mail client » (onglets Complet / Premier contact / Points clés) et « E-mail candidat » avec `EmailDraftStream`. Plus de « Valider / Écarter », de compteur « relus », de « Vos décisions, appliquées » ni de « Score pondéré ». `.eg-appui` (app/landing.css) rend leurs éléments aux couches Tailwind (sinon la garde `all: revert` du kit et les règles d'éléments de la landing les déshabillent).
+
+**Temps** (lecture unique, environ 11 s après l'apparition de la fenêtre) :
+1. `citation` : le curseur ouvre la citation du CV de Kafka (Partiel) ; la carte `CV_Camille_Durand.pdf` s'ouvre sous le point (`SkillPoint` contrôlé par `open` / `onOpenChange`, cible `data-target` posée par `lineData`).
+2. `referme` : un second clic sur la même ligne la referme.
+3. `emails` : il clique la primaire « Rédiger les e-mails » ; l'étape « 2 E-mails » du stepper s'allume, la primaire devient « Générer les e-mails ».
+4. `generer` : il la clique ; la génération démarre (panneau « Génération » en tête, « En cours » sur les deux e-mails, primaire « Générer » désactivée, « Annuler »), le brouillon s'écrit mot à mot ; la fenêtre défile jusqu'à « E-mail candidat », et la carte « E-mail candidat · En cours » (objet du brouillon) monte au bord de la fenêtre : sa cause est à l'écran.
+5. `sortie`, puis `fin` : tenue.
+
+**Fin et poster** : étape 2, génération en cours, brouillons écrits, carte de l'e-mail en place (`POSTER` dans `hero-review.tsx`). Même état au rendu serveur, sans JS, en mouvement réduit et sous 60rem.
+
+**La main au visiteur** : inchangé (un appui ou une touche arrête tout net, `freeze` arrête aussi le flux du brouillon ; jamais de relecture). Ensuite la fenêtre se pilote comme l'app : citations, stepper (étapes 1 et 2 ; l'étape 3 n'est pas montrée et son clic ne mène nulle part), « Annuler » puis « Générer les e-mails » à nouveau.
+
+**Hauteur** : à partir de 64rem, la fenêtre est plafonnée à 44rem et défile dedans (la page réelle est plus haute qu'un héros) ; le script la fait défiler vers ses cibles (`reveal`).
+
+**Contrôlé** (navigateur Orca, iframe à 1440 et 375, 2026-12-04) : séquence complète, état final, poster à 375. **Pas vérifié** : film stageshow (`film.mjs`), CLS, Safari et Firefox, lecteur d'écran.
+
+**Écarts restants avec l'app** : pas de barre latérale ni de sélecteur d'organisation dans la coque (largeur) ; pas de panneau « Fiche de poste » (`JobInput`) ni de `MatchingReadout` à l'étape 1 ; pas d'info-bulles de modèles IA ni de bouton de suppression ; à l'étape 2 avant génération, un éditeur vide à la géométrie d'`EmailEditor` (TipTap n'est pas chargé sur la landing).
+
+## Historique (r16 à r20)
 
 **Gold** : `hero-demo`, un still pour la comparaison (`.media/esneo/apercu/r16/gold-hero-demo.png`). Gardé : temps nommés (`a.mark`), cibles `data-target`, un satellite qui vient devant à la fin. Changé : la scène pilote la vraie fenêtre (`HeroReview`, avec son API `restart` / `decide` / `quote`) au lieu d'une maquette. Pas de bulles d'annotation.
 
