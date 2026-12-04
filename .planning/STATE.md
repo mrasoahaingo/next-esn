@@ -28,7 +28,7 @@ See: `.planning/PROJECT.md` (aucun jalon actif — v1.3 parké)
 Milestone: v1.3 Prospection — PARKED (2026-11-24)
 Phase: aucune phase active (Phase 09 arrêtée avant 09-04, 3/4 plans)
 Status: Parked
-Last activity: 2026-12-04 -- Completed quick task 261204-qjc: tuile « Pondération du matching » dans le bento
+Last activity: 2026-12-04 -- Completed quick task 261204-qr0: thème clair forcé, héros élargi, palette tonale
 
 ## Performance Metrics
 
@@ -93,6 +93,7 @@ _To be updated after first plans complete._
 | 261204-p92 | Landing : retirer le bandeau « Bientôt » du héros | 2026-12-04 | 6a4ae67 | [261204-p92-heros-sans-bandeau-bientot](./quick/261204-p92-heros-sans-bandeau-bientot/) |
 | 261204-pej | Landing : aperçus fidèles à l'app (héros, suivi, bento, visite, Bientôt, Vos données) avec les vrais composants | 2026-12-04 | 347ce4f | [261204-pej-apercus-fideles](./quick/261204-pej-apercus-fideles/) |
 | 261204-qjc | Landing : tuile « Pondération du matching » à la place de la charte (bento) | 2026-12-04 | 40bfd84 | [261204-qjc-tuile-ponderation](./quick/261204-qjc-tuile-ponderation/) |
+| 261204-qr0 | Landing : composants clairs forcés, héros élargi ; palette tonale des statuts (app et landing) | 2026-12-04 | c0e8e54 | [261204-qr0-clair-hero-palette](./quick/261204-qr0-clair-hero-palette/) |
 
 ## Session continuity
 
