@@ -151,13 +151,24 @@
 }
 /* Les composants de l'app (Panel, StatusBadge, ScoreGauge, StepDot) prennent
  * les jetons de app/globals.css ; la landing redéfinit --color-muted (une
- * encre) sous .eg, que Tailwind lit pour bg-muted : on rend le sien à l'app
- * dans les scènes. Posé sous .ss-stage, pour que les --ss-* du kit, résolus
+ * encre) et --text-xs sous .eg, que Tailwind lit pour bg-muted et text-xs :
+ * on rend les siens à l'app dans les scènes. Posé sous .ss-stage, pour que les --ss-* du kit, résolus
  * sur .ss-stage, gardent l'encre de la landing. */
 .bt-score,
 .bt-mails,
 .bt-track {
   --color-muted: var(--muted);
+  /* La landing pose --text-xs à 13 px ; l'app est à 12 px (pastilles,
+   * compteur, « / 100 », descriptions). */
+  --text-xs: 0.75rem;
+}
+/* Le kit (stageshow/kit/stage.css) remet p, h3, ul, button… à l'agent
+ * utilisateur dans toute scène (`all: revert`, hors couche) : les classes
+ * Tailwind des composants de l'app y seraient ignorées (titre de panneau en
+ * h3 d'agent, description en p à marges). On rend ces éléments à leurs
+ * couches (base, puis les utilitaires de l'app) dans les scènes du bento. */
+.bt :is(p, h3, button) {
+  all: revert-layer;
 }
 /* Un panneau de l'app dans une scène : il file par le pied et par la droite,
  * comme une capture ; pas de rayon en bas. */
