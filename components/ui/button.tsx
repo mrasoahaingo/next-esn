@@ -25,6 +25,9 @@ const buttonVariants = cva(
           "pill-dark hover:bg-(image:--pill-dark-hover) hover:-translate-y-px aria-expanded:bg-(image:--pill-dark-hover) disabled:shadow-none",
         ghost:
           "hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:hover:bg-muted/50",
+        /** Confirmation d'une suppression (dans un AlertDialog) : pilule rouge pleine. */
+        danger:
+          "bg-destructive text-destructive-foreground shadow-(--danger-shadow) hover:-translate-y-px hover:bg-destructive/90 disabled:shadow-none",
         destructive:
           "bg-destructive/10 text-destructive hover:bg-destructive/20 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:hover:bg-destructive/30 dark:focus-visible:ring-destructive/40",
         link: "text-primary underline-offset-4 hover:underline",

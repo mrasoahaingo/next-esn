@@ -223,7 +223,7 @@ export default function MissionDetailPage(): React.JSX.Element {
           <AlertDialogFooter>
             <AlertDialogCancel>Annuler</AlertDialogCancel>
             <AlertDialogAction
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              variant="danger"
               onClick={() =>
                 deleteMission.mutate(missionId, {
                   onSuccess: () => {

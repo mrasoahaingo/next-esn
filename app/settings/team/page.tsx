@@ -1,5 +1,7 @@
 'use client'
 
+/* Hallmark · genre: modern-minimal · macrostructure: Workbench · design-system: DESIGN.md · designed-as-app · r39 */
+
 import { useState } from 'react'
 import { useAuth } from '@clerk/nextjs'
 import { useOrgRole } from '@/lib/hooks/useOrgRole'
@@ -49,6 +51,9 @@ import {
   Check,
 } from 'lucide-react'
 import { toast } from 'sonner'
+import { PageHeader } from '@/components/app/page-header'
+import { Panel, PanelBody, PanelHeader } from '@/components/app/panel'
+import { InitialsAvatar } from '@/components/app/initials-avatar'
 import { redirect } from 'next/navigation'
 
 function RoleBadge({
@@ -60,23 +65,23 @@ function RoleBadge({
 }) {
   if (isSuperAdmin) {
     return (
-      <Badge className="gap-1 bg-neon/10 text-neon border-neon/25 hover:bg-neon/10">
-        <ShieldCheck className="h-2.5 w-2.5" />
+      <Badge variant="outline" className="gap-1 border-primary/30 bg-primary/10 text-primary">
+        <ShieldCheck aria-hidden />
         Support
       </Badge>
     )
   }
   if (role === 'org:admin') {
     return (
-      <Badge className="gap-1 bg-violet/15 text-violet border-violet/20 hover:bg-violet/15">
-        <Crown className="h-2.5 w-2.5" />
+      <Badge variant="outline" className="gap-1 border-border bg-panel-soft text-foreground">
+        <Crown aria-hidden />
         Admin
       </Badge>
     )
   }
   return (
     <Badge variant="outline" className="gap-1 text-muted-foreground">
-      <User className="h-2.5 w-2.5" />
+      <User aria-hidden />
       Membre
     </Badge>
   )
@@ -101,11 +106,8 @@ function MemberAvatar({
       />
     )
   }
-  return (
-    <div className="flex h-8 w-8 items-center justify-center rounded-full bg-violet/15 text-xs font-semibold text-violet">
-      {initials}
-    </div>
-  )
+  const name = [member.firstName, member.lastName].filter(Boolean).join(' ') || member.identifier
+  return <InitialsAvatar name={name} />
 }
 
 export default function TeamSettingsPage() {
@@ -200,39 +202,24 @@ export default function TeamSettingsPage() {
   const isLoading = membersLoading || invitationsLoading
 
   return (
-    <div className="h-full overflow-y-auto">
-      <div className="mx-auto flex max-w-3xl flex-col gap-8 px-6 py-8">
-        {/* Header */}
-        <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet/15 text-violet">
-            <Users className="h-5 w-5" />
-          </div>
-          <div>
-            <h1 className="text-2xl font-bold title-gradient inline-block">
-              Équipe
-            </h1>
-            <p className="text-sm text-muted-foreground">
-              Gérez les membres et invitations de votre organisation
-            </p>
-          </div>
-        </div>
+    <div className="mx-auto flex w-full max-w-4xl flex-col gap-6 px-6 py-6">
+        <PageHeader
+          title="Équipe"
+          description="Les membres de l’organisation, leurs rôles et les invitations en cours."
+        />
 
         {/* Invite form */}
-        <div className="rounded-xl glass-panel p-5">
-          <div className="mb-4 flex items-center gap-2">
-            <UserPlus className="h-4 w-4 text-neon" />
-            <h2 className="text-sm font-semibold text-foreground">
-              Inviter un membre
-            </h2>
-          </div>
+        <Panel aria-labelledby="team-invite">
+          <PanelHeader id="team-invite" icon={UserPlus} title="Inviter un membre" />
+          <PanelBody>
           {lastInviteUrl && (
-            <div className="mb-4 flex items-center gap-2 rounded-lg border border-neon/20 bg-neon/5 px-3 py-2.5">
-              <Link2 className="h-3.5 w-3.5 shrink-0 text-neon" />
+            <div className="mb-4 flex items-center gap-2 rounded-lg border border-primary/20 bg-primary/5 px-3 py-2.5">
+              <Link2 className="size-3.5 shrink-0 text-primary" aria-hidden />
               <div className="min-w-0 flex-1">
-                <p className="text-[11px] text-muted-foreground">
+                <p className="text-xs text-muted-foreground">
                   Lien pour <span className="text-foreground font-medium">{lastInviteEmail}</span>
                 </p>
-                <p className="mt-0.5 truncate font-mono text-[10px] text-muted-foreground">
+                <p className="mt-0.5 truncate font-mono text-xs text-muted-foreground">
                   {lastInviteUrl}
                 </p>
               </div>
@@ -245,7 +232,7 @@ export default function TeamSettingsPage() {
               >
                 {copiedId === 'last' ? (
                   <>
-                    <Check className="h-3 w-3 text-neon" />
+                    <Check className="size-3 text-success" aria-hidden />
                     Copié
                   </>
                 ) : (
@@ -301,52 +288,40 @@ export default function TeamSettingsPage() {
             </Field>
             <Button
               type="submit"
+              size="lg"
               disabled={inviteMember.isPending || !email.trim()}
-              className="h-9 bg-neon text-neutral-950 hover:bg-neon/90"
             >
               {inviteMember.isPending ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
+                <Loader2 className="animate-spin motion-reduce:animate-none" aria-hidden />
               ) : (
-                <>
-                  <Mail className="mr-1.5 h-3.5 w-3.5" />
-                  Inviter
-                </>
+                <Mail aria-hidden />
               )}
+              {inviteMember.isPending ? 'Envoi…' : 'Inviter'}
             </Button>
           </form>
-        </div>
+          </PanelBody>
+        </Panel>
 
         {isLoading ? (
-          <div className="flex items-center justify-center py-16">
-            <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+          <div className="flex items-center justify-center py-16" aria-busy="true">
+            <Loader2 className="size-5 animate-spin text-muted-foreground motion-reduce:animate-none" aria-label="Chargement" />
           </div>
         ) : (
           <>
             {/* Members list */}
-            <div className="rounded-xl glass-panel overflow-hidden">
-              <div className="flex items-center gap-2 border-b border-white/5 px-5 py-3.5">
-                <Users className="h-4 w-4 text-muted-foreground" />
-                <h2 className="text-sm font-semibold text-foreground">
-                  Membres
-                </h2>
-                <span className="ml-auto text-xs text-muted-foreground">
-                  {members.length} membre{members.length !== 1 ? 's' : ''}
-                </span>
-              </div>
-
+            <Panel aria-labelledby="team-members">
+              <PanelHeader id="team-members" icon={Users} title="Membres" count={members.length} />
+              <PanelBody padded={false}>
               {members.length === 0 ? (
-                <div className="flex flex-col items-center justify-center py-10 text-muted-foreground">
-                  <Users className="mb-2 h-6 w-6" />
-                  <p className="text-xs">Aucun membre</p>
-                </div>
+                <p className="px-4 py-6 text-sm text-muted-foreground">Aucun membre pour l’instant : invitez-en un ci-dessus.</p>
               ) : (
-                <ul className="divide-y divide-white/5">
+                <ul className="divide-y divide-(--glass-line)">
                   {members.map((member) => {
                     const isCurrentUser = member.userId === userId
                     return (
                       <li
                         key={member.id}
-                        className="flex items-center gap-3 px-5 py-3.5"
+                        className="flex items-center gap-3 px-4 py-3"
                       >
                         <MemberAvatar member={member} />
                         <div className="min-w-0 flex-1">
@@ -367,7 +342,7 @@ export default function TeamSettingsPage() {
                               role={member.role}
                               isSuperAdmin={member.isSuperAdmin}
                             />
-                            <Badge variant="outline" className="text-[10px] text-muted-foreground">
+                            <Badge variant="outline" className="text-muted-foreground">
                               Vous
                             </Badge>
                           </div>
@@ -403,12 +378,13 @@ export default function TeamSettingsPage() {
                                     variant="ghost"
                                     size="icon"
                                     className="h-7 w-7 text-muted-foreground hover:text-destructive"
+                                    aria-label={`Retirer ${member.identifier}`}
                                   >
                                     <Trash2 className="h-3.5 w-3.5" />
                                   </Button>
                                 }
                               />
-                              <AlertDialogContent className="bg-panel border-overlay/10">
+                              <AlertDialogContent>
                                 <AlertDialogHeader>
                                   <AlertDialogTitle>
                                     Retirer ce membre ?
@@ -423,7 +399,7 @@ export default function TeamSettingsPage() {
                                   <AlertDialogCancel>Annuler</AlertDialogCancel>
                                   <AlertDialogAction
                                     onClick={() => handleRemove(member)}
-                                    className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                                    variant="danger"
                                   >
                                     Retirer
                                   </AlertDialogAction>
@@ -437,28 +413,22 @@ export default function TeamSettingsPage() {
                   })}
                 </ul>
               )}
-            </div>
+              </PanelBody>
+            </Panel>
 
             {/* Pending invitations */}
             {invitations.length > 0 && (
-              <div className="rounded-xl glass-panel overflow-hidden">
-                <div className="flex items-center gap-2 border-b border-white/5 px-5 py-3.5">
-                  <Clock className="h-4 w-4 text-amber-400" />
-                  <h2 className="text-sm font-semibold text-foreground">
-                    Invitations en attente
-                  </h2>
-                  <span className="ml-auto text-xs text-muted-foreground">
-                    {invitations.length}
-                  </span>
-                </div>
-                <ul className="divide-y divide-white/5">
+              <Panel aria-labelledby="team-invitations">
+                <PanelHeader id="team-invitations" icon={Clock} title="Invitations en attente" count={invitations.length} />
+                <PanelBody padded={false}>
+                <ul className="divide-y divide-(--glass-line)">
                   {invitations.map((inv) => (
                     <li
                       key={inv.id}
-                      className="flex items-center gap-3 px-5 py-3.5"
+                      className="flex items-center gap-3 px-4 py-3"
                     >
-                      <div className="flex h-8 w-8 items-center justify-center rounded-full bg-amber-400/10">
-                        <Mail className="h-3.5 w-3.5 text-amber-400" />
+                      <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-warning/10" aria-hidden>
+                        <Mail className="size-3.5 text-warning" />
                       </div>
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-sm font-medium text-foreground">
@@ -482,9 +452,10 @@ export default function TeamSettingsPage() {
                             className="h-7 w-7 text-muted-foreground hover:text-foreground"
                             onClick={() => copyInviteLink(inv)}
                             title="Copier le lien d'invitation"
+                            aria-label={`Copier le lien d'invitation de ${inv.emailAddress}`}
                           >
                             {copiedId === inv.id ? (
-                              <Check className="h-3.5 w-3.5 text-neon" />
+                              <Check className="h-3.5 w-3.5 text-success" />
                             ) : (
                               <Link2 className="h-3.5 w-3.5" />
                             )}
@@ -498,12 +469,13 @@ export default function TeamSettingsPage() {
                                 size="icon"
                                 className="h-7 w-7 text-muted-foreground hover:text-destructive"
                                 disabled={revokeInvitation.isPending}
+                                aria-label={`Révoquer l'invitation de ${inv.emailAddress}`}
                               >
                                 <Trash2 className="h-3.5 w-3.5" />
                               </Button>
                             }
                           />
-                          <AlertDialogContent className="bg-panel border-overlay/10">
+                          <AlertDialogContent>
                             <AlertDialogHeader>
                               <AlertDialogTitle>
                                 Révoquer cette invitation ?
@@ -519,7 +491,7 @@ export default function TeamSettingsPage() {
                               <AlertDialogCancel>Annuler</AlertDialogCancel>
                               <AlertDialogAction
                                 onClick={() => handleRevoke(inv)}
-                                className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                                variant="danger"
                               >
                                 Révoquer
                               </AlertDialogAction>
@@ -530,12 +502,13 @@ export default function TeamSettingsPage() {
                     </li>
                   ))}
                 </ul>
-              </div>
+                </PanelBody>
+              </Panel>
             )}
 
             {/* Info banner */}
-            <div className="flex items-start gap-3 rounded-xl border border-white/5 bg-card/30 px-4 py-3.5">
-              <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-neon" />
+            <div className="flex items-start gap-3 rounded-xl bg-panel-soft px-4 py-3.5">
+              <ShieldCheck className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
               <p className="text-xs text-muted-foreground leading-relaxed">
                 Les membres invités recevront un email avec un lien pour
                 rejoindre l&apos;organisation. Ils devront créer un compte s&apos;ils
@@ -544,7 +517,6 @@ export default function TeamSettingsPage() {
             </div>
           </>
         )}
-      </div>
     </div>
   )
 }

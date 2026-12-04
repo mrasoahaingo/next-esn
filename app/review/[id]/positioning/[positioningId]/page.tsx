@@ -1212,7 +1212,7 @@ export default function PositioningWizardPage() {
                   <AlertDialogFooter>
                     <AlertDialogCancel>Annuler</AlertDialogCancel>
                     <AlertDialogAction
-                      className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                      variant="danger"
                       onClick={handleDeletePositioning}
                     >
                       Supprimer

@@ -87,7 +87,7 @@ function ModelsPanel() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="rounded-xl glass-panel p-4">
+      <div className="glass-card rounded-xl p-4">
         <h3 className="mb-3 text-sm font-medium text-foreground">Ajouter un modèle</h3>
         <div className="grid gap-3 sm:grid-cols-2">
           <Field>
@@ -160,7 +160,7 @@ function ModelsPanel() {
         </Button>
       </div>
 
-      <div className="rounded-xl glass-panel overflow-hidden">
+      <div className="glass-card rounded-xl overflow-hidden">
         <Table>
           <TableHeader>
             <TableRow>
@@ -173,7 +173,7 @@ function ModelsPanel() {
           <TableBody>
             {(models ?? []).map((m) => (
               <TableRow key={m.id}>
-                <TableCell className="max-w-[200px] truncate font-mono text-[11px]">
+                <TableCell className="max-w-[200px] truncate font-mono text-xs">
                   {m.gateway_model_id}
                 </TableCell>
                 <TableCell className="text-sm">{m.display_name}</TableCell>
@@ -243,7 +243,7 @@ function EditModelDialog({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-scrim p-4">
-      <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-xl border border-border bg-panel p-4 shadow-xl">
+      <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl bg-popover p-4 shadow-(--panel-shadow)">
         <h3 className="mb-3 text-sm font-medium">Modifier le modèle</h3>
         <FieldGroup className="gap-2">
           <Field>
@@ -330,7 +330,7 @@ function TasksPanel() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="rounded-xl glass-panel p-4">
+      <div className="glass-card rounded-xl p-4">
         <h3 className="mb-3 text-sm font-medium">Nouvelle tâche (clé unique)</h3>
         <FieldGroup className="gap-2">
           <Field>
@@ -441,7 +441,7 @@ function TasksPanel() {
         </Button>
       </div>
 
-      <div className="rounded-xl glass-panel overflow-hidden">
+      <div className="glass-card rounded-xl overflow-hidden">
         <Table>
           <TableHeader>
             <TableRow>
@@ -454,7 +454,7 @@ function TasksPanel() {
           <TableBody>
             {(tasks ?? []).map((t) => (
               <TableRow key={t.id}>
-                <TableCell className="max-w-[180px] truncate font-mono text-[10px]">{t.task_key}</TableCell>
+                <TableCell className="max-w-[180px] truncate font-mono text-xs">{t.task_key}</TableCell>
                 <TableCell className="text-sm">{t.label}</TableCell>
                 <TableCell className="text-xs text-muted-foreground">
                   {t.llm_models?.gateway_model_id ?? '—'}
@@ -519,7 +519,7 @@ function EditTaskDialog({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-scrim p-4">
-      <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-xl border border-border bg-panel p-4 shadow-xl">
+      <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-popover p-4 shadow-(--panel-shadow)">
         <h3 className="mb-3 font-mono text-xs text-muted-foreground">{task.task_key}</h3>
         <FieldGroup className="gap-2">
           <Field>
@@ -625,7 +625,7 @@ function OverridesPanel() {
       ) : null}
 
       {orgId.trim() ? (
-        <div className="rounded-xl glass-panel p-4">
+        <div className="glass-card rounded-xl p-4">
           <h4 className="mb-2 text-xs font-medium text-muted-foreground">Ajouter / remplacer une surcharge</h4>
           <FieldGroup className="gap-2">
             <Field>
@@ -720,7 +720,7 @@ function OverridesPanel() {
         </div>
       ) : null}
 
-      <div className="rounded-xl glass-panel overflow-hidden">
+      <div className="glass-card rounded-xl overflow-hidden">
         <Table>
           <TableHeader>
             <TableRow>
@@ -732,7 +732,7 @@ function OverridesPanel() {
             {(overrides as { task_key: string; llm_models?: { gateway_model_id: string } | null }[])?.map(
               (o) => (
                 <TableRow key={o.task_key}>
-                  <TableCell className="font-mono text-[10px]">{o.task_key}</TableCell>
+                  <TableCell className="font-mono text-xs">{o.task_key}</TableCell>
                   <TableCell className="text-xs">{o.llm_models?.gateway_model_id ?? '—'}</TableCell>
                 </TableRow>
               ),

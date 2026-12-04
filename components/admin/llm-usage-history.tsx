@@ -112,17 +112,17 @@ export function LlmUsageHistoryTab({
   }, [])
 
   return (
-    <Card className="glass-panel border-0">
+    <Card className="glass-card rounded-xl border-0 ring-0">
       <CardHeader className="pb-2">
         <CardTitle className="flex items-center gap-2 text-base">
-          <History className="h-4 w-4 text-neon" />
+          <History className="size-4 text-muted-foreground" aria-hidden />
           Historique des appels LLM
         </CardTitle>
         <CardDescription className="space-y-1">
           <span>
             Une ligne par appel modèle — entrées / sorties tronquées au-delà du plafond technique.
           </span>
-          <span className="block text-[10px] text-muted-foreground leading-snug">
+          <span className="block text-xs text-muted-foreground leading-snug">
             Le statut <span className="font-mono">completed</span> correspond à une seule branche
             LLM terminée (ex. fiche mission : <span className="font-mono">executive</span> et{' '}
             <span className="font-mono">keyPoints</span> en parallèle). L’interface peut encore indiquer un
@@ -134,7 +134,7 @@ export function LlmUsageHistoryTab({
       <CardContent className="space-y-4">
         <div className="flex flex-wrap items-end gap-3">
           <div className="space-y-1.5">
-            <Label className="text-[11px] text-muted-foreground">Opération</Label>
+            <Label className="text-xs text-muted-foreground">Opération</Label>
             <Select
               value={operation}
               onValueChange={(v) => {
@@ -154,7 +154,7 @@ export function LlmUsageHistoryTab({
             </Select>
           </div>
           <div className="space-y-1.5">
-            <Label className="text-[11px] text-muted-foreground">Tâche (task_key)</Label>
+            <Label className="text-xs text-muted-foreground">Tâche (task_key)</Label>
             <Select
               value={taskKey}
               onValueChange={(v) => {
@@ -168,7 +168,7 @@ export function LlmUsageHistoryTab({
               <SelectContent className="max-h-72">
                 <SelectItem value="all">Toutes</SelectItem>
                 {TASK_KEY_OPTIONS.map((o) => (
-                  <SelectItem key={o.value} value={o.value} className="font-mono text-[11px]">
+                  <SelectItem key={o.value} value={o.value} className="font-mono text-xs">
                     {o.value}
                   </SelectItem>
                 ))}
@@ -176,7 +176,7 @@ export function LlmUsageHistoryTab({
             </Select>
           </div>
           <div className="space-y-1.5">
-            <Label className="text-[11px] text-muted-foreground">Organisation</Label>
+            <Label className="text-xs text-muted-foreground">Organisation</Label>
             <Select
               value={orgFilter}
               onValueChange={(v) => {
@@ -198,7 +198,7 @@ export function LlmUsageHistoryTab({
             </Select>
           </div>
           <div className="space-y-1.5">
-            <Label className="text-[11px] text-muted-foreground">Du (ISO local)</Label>
+            <Label className="text-xs text-muted-foreground">Du (ISO local)</Label>
             <Input
               type="datetime-local"
               className="h-8 w-[180px] text-xs"
@@ -207,7 +207,7 @@ export function LlmUsageHistoryTab({
             />
           </div>
           <div className="space-y-1.5">
-            <Label className="text-[11px] text-muted-foreground">Au</Label>
+            <Label className="text-xs text-muted-foreground">Au</Label>
             <Input
               type="datetime-local"
               className="h-8 w-[180px] text-xs"
@@ -220,14 +220,14 @@ export function LlmUsageHistoryTab({
           </Button>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 text-[11px] text-muted-foreground">
+        <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-muted-foreground">
           <div className="flex flex-wrap items-center gap-3">
             <span>
               {isLoading ? '…' : `${total} ligne(s)`}
               {isFetching && !isLoading ? ' (actualisation…)' : null}
             </span>
             <div className="flex items-center gap-2 rounded-lg border border-border/50 bg-muted/20 px-2 py-1">
-              <Label htmlFor="llm-usage-auto-refresh" className="cursor-pointer text-[11px] text-foreground">
+              <Label htmlFor="llm-usage-auto-refresh" className="cursor-pointer text-xs text-foreground">
                 Actualisation auto (5&nbsp;s)
               </Label>
               <Switch
@@ -301,29 +301,29 @@ export function LlmUsageHistoryTab({
               <TableBody>
                 {(data?.rows ?? []).map((row) => (
                   <TableRow key={row.id}>
-                    <TableCell className="whitespace-nowrap text-[11px] text-muted-foreground">
+                    <TableCell className="whitespace-nowrap text-xs text-muted-foreground">
                       {new Date(row.created_at).toLocaleString('fr-FR')}
                     </TableCell>
-                    <TableCell className="max-w-[100px] truncate font-mono text-[10px]" title={row.org_id ?? ''}>
+                    <TableCell className="max-w-[100px] truncate font-mono text-xs" title={row.org_id ?? ''}>
                       {row.org_id ? `${row.org_id.slice(0, 10)}…` : '—'}
                     </TableCell>
                     <TableCell className="text-xs">{row.operation}</TableCell>
-                    <TableCell className="font-mono text-[10px] leading-tight" title={row.task_key ?? ''}>
+                    <TableCell className="font-mono text-xs leading-tight" title={row.task_key ?? ''}>
                       {row.task_key ?? '—'}
                     </TableCell>
                     <TableCell className="text-xs capitalize" title={row.call_status ?? ''}>
                       {row.call_status ?? '—'}
                     </TableCell>
-                    <TableCell className="font-mono text-[10px]" title={row.branch ?? ''}>
+                    <TableCell className="font-mono text-xs" title={row.branch ?? ''}>
                       {row.branch ?? '—'}
                     </TableCell>
                     <TableCell
-                      className="max-w-[100px] truncate font-mono text-[10px] text-muted-foreground"
+                      className="max-w-[100px] truncate font-mono text-xs text-muted-foreground"
                       title={row.workflow_run_id ?? ''}
                     >
                       {row.workflow_run_id ? `${row.workflow_run_id.slice(0, 10)}…` : '—'}
                     </TableCell>
-                    <TableCell className="max-w-[120px] truncate font-mono text-[10px]" title={row.ai_model}>
+                    <TableCell className="max-w-[120px] truncate font-mono text-xs" title={row.ai_model}>
                       {row.ai_model}
                     </TableCell>
                     <TableCell className="text-right tabular-nums text-xs">{row.duration_ms}</TableCell>

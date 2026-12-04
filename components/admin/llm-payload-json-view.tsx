@@ -36,7 +36,7 @@ export function LlmPayloadJsonView({
 
   return (
     <div>
-      <p className="mb-1 text-[11px] font-medium text-muted-foreground">{label}</p>
+      <p className="mb-1 text-xs font-medium text-muted-foreground">{label}</p>
       {normalized === null ? (
         <p className="rounded-lg border border-border/60 bg-muted/20 px-3 py-2 text-xs text-muted-foreground">
           Aucune donnée

@@ -1,5 +1,7 @@
 'use client';
 
+/* Hallmark · genre: modern-minimal · macrostructure: Workbench · design-system: DESIGN.md · designed-as-app · r39 */
+
 import { useLayoutEffect, useRef, useState } from 'react';
 import { useAuth } from '@clerk/nextjs';
 import { redirect } from 'next/navigation';
@@ -17,7 +19,9 @@ import {
   FieldLabel,
 } from '@/components/ui/field';
 import { Label } from '@/components/ui/label';
-import { Building2, Loader2, Upload } from 'lucide-react';
+import { Building2, ImageIcon, Loader2, SlidersHorizontal, Sparkles, Upload } from 'lucide-react';
+import { PageHeader } from '@/components/app/page-header';
+import { Panel, PanelBody, PanelHeader } from '@/components/app/panel';
 import { toast } from 'sonner';
 import {
   DEFAULT_MATCHING_WEIGHTS,
@@ -172,31 +176,23 @@ export default function OrganizationSettingsPage() {
   }
 
   return (
-    <div className="h-full overflow-y-auto">
-      <div className="mx-auto flex max-w-3xl flex-col gap-8 px-6 py-8">
-        <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet/15 text-violet">
-            <Building2 className="h-5 w-5" />
-          </div>
-          <div>
-            <h1 className="title-gradient inline-block text-2xl font-bold">Organisation</h1>
-            <p className="text-sm text-muted-foreground">
-              Identité dans l&apos;app et contexte IA — le rendu PDF du CV se configure dans les{' '}
-              <span className="text-foreground">Templates</span>.
-            </p>
-          </div>
-        </div>
+    <div className="mx-auto flex w-full max-w-4xl flex-col gap-6 px-6 py-6">
+        <PageHeader
+          title="Organisation"
+          description="L’identité de l’organisation dans l’app et le contexte donné à l’IA. Le rendu PDF des CV se règle dans les modèles."
+        />
 
         {loading ? (
-          <div className="flex justify-center py-16">
-            <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+          <div className="flex justify-center py-16" aria-busy="true">
+            <Loader2 className="size-5 animate-spin text-muted-foreground motion-reduce:animate-none" aria-label="Chargement" />
           </div>
         ) : isError ? (
-          <p className="text-sm text-destructive">Impossible de charger les paramètres</p>
+          <p className="text-sm text-destructive">Les paramètres n’ont pas pu être chargés. Rechargez la page.</p>
         ) : (
-          <form onSubmit={handleSave} className="flex flex-col gap-8">
-            <div className="rounded-xl glass-panel flex flex-col gap-4 p-5">
-              <h2 className="text-sm font-semibold text-foreground">Identité</h2>
+          <form onSubmit={handleSave} className="flex flex-col gap-4">
+            <Panel aria-labelledby="org-identity">
+              <PanelHeader id="org-identity" icon={Building2} title="Identité" />
+              <PanelBody className="flex flex-col gap-4">
               <FieldGroup className="gap-4">
                 <Field>
                   <FieldLabel htmlFor="display_name" className="text-xs text-muted-foreground">
@@ -243,27 +239,31 @@ export default function OrganizationSettingsPage() {
                   </Field>
                 </div>
               </FieldGroup>
-            </div>
+              </PanelBody>
+            </Panel>
 
-            <div className="rounded-xl glass-panel flex flex-col gap-4 p-5">
-              <h2 className="text-sm font-semibold text-foreground">Logo application</h2>
-              <p className="text-xs text-muted-foreground">
-                Barre latérale uniquement. PNG, JPEG, WebP ou SVG — max 2 Mo.
-              </p>
+            <Panel aria-labelledby="org-logo">
+              <PanelHeader
+                id="org-logo"
+                icon={ImageIcon}
+                title="Logo de l’application"
+                description="Affiché dans la barre latérale seulement. PNG, JPEG, WebP ou SVG, 2 Mo au plus."
+              />
+              <PanelBody className="flex flex-col gap-4">
               <div className="flex flex-col gap-2">
                 <div className="flex flex-wrap items-center gap-2">
                   <Button
                     type="button"
                     variant="outline"
                     size="sm"
-                    className="h-8 gap-1.5"
+                    
                     disabled={uploadingLogo}
                     onClick={() => document.getElementById('logo-app-file')?.click()}
                   >
                     {uploadingLogo ? (
-                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                      <Loader2 className="animate-spin motion-reduce:animate-none" aria-hidden />
                     ) : (
-                      <Upload className="h-3.5 w-3.5" />
+                      <Upload aria-hidden />
                     )}
                     Envoyer un fichier
                   </Button>
@@ -285,14 +285,17 @@ export default function OrganizationSettingsPage() {
                   className="h-9 font-mono text-xs"
                 />
               </div>
-            </div>
+              </PanelBody>
+            </Panel>
 
-            <div className="rounded-xl glass-panel flex flex-col gap-4 p-5">
-              <h2 className="text-sm font-semibold text-foreground">IA — positionnement</h2>
-              <p className="text-xs text-muted-foreground">
-                Texte injecté en tête des prompts d&apos;analyse et de génération (métier, ton, signature
-                d&apos;équipe…).
-              </p>
+            <Panel aria-labelledby="org-ai">
+              <PanelHeader
+                id="org-ai"
+                icon={Sparkles}
+                title="Contexte pour l’IA"
+                description="Placé en tête des consignes d’analyse et de rédaction : votre métier, votre ton, la signature de l’équipe."
+              />
+              <PanelBody className="flex flex-col gap-4">
               <Field>
                 <FieldLabel htmlFor="positioning_brand_context" className="sr-only">
                   Contexte marque pour l&apos;IA
@@ -306,40 +309,40 @@ export default function OrganizationSettingsPage() {
                   className="min-h-[120px] resize-y text-sm"
                 />
               </Field>
-            </div>
+              </PanelBody>
+            </Panel>
 
-            <div className="rounded-xl glass-panel flex flex-col gap-4 p-5">
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div>
-                  <h2 className="text-sm font-semibold text-foreground">Pondération du matching</h2>
-                  <p className="text-xs text-muted-foreground mt-1 max-w-xl">
-                    Paramètres par organisation pour l&apos;analyse CV ↔ fiche : les missions récentes peuvent
-                    compter plus que les anciennes (sortie de poste similaire, mission précédente).
-                  </p>
-                </div>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  className="h-8 shrink-0 text-xs"
-                  onClick={() =>
-                    setForm((p) => ({
-                      ...p,
-                      matching: { ...DEFAULT_MATCHING_WEIGHTS },
-                      explicitWeightsText: '',
-                    }))
-                  }
-                >
-                  Défauts
-                </Button>
-              </div>
+            <Panel aria-labelledby="org-matching">
+              <PanelHeader
+                id="org-matching"
+                icon={SlidersHorizontal}
+                title="Pondération du matching"
+                description="Dans l’analyse d’un CV face à une fiche, les expériences récentes peuvent compter plus que les anciennes."
+                actions={
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() =>
+                      setForm((p) => ({
+                        ...p,
+                        matching: { ...DEFAULT_MATCHING_WEIGHTS },
+                        explicitWeightsText: '',
+                      }))
+                    }
+                  >
+                    Valeurs par défaut
+                  </Button>
+                }
+              />
+              <PanelBody className="flex flex-col gap-4">
 
-              <div className="flex items-center justify-between gap-4 rounded-lg border border-overlay/10 bg-overlay/[0.04] px-3 py-2">
+              <div className="flex items-center justify-between gap-4 rounded-lg bg-panel-soft px-3 py-2.5">
                 <div className="space-y-0.5">
                   <Label htmlFor="recency-enabled" className="text-sm font-medium text-foreground">
                     Pondération par récence des expériences
                   </Label>
-                  <p className="text-[11px] text-muted-foreground">
+                  <p className="text-xs text-muted-foreground">
                     Si désactivé, aucun poids automatique par ancienneté de poste n&apos;est injecté dans les
                     prompts.
                   </p>
@@ -408,7 +411,7 @@ export default function OrganizationSettingsPage() {
                           }}
                           className="h-9 text-sm"
                         />
-                        <p className="text-[10px] text-muted-foreground mt-1">
+                        <p className="mt-1 text-xs text-muted-foreground">
                           Poids relatif du rang suivant (ex. 0,74 : chaque poste plus ancien vaut ~74 % du
                           précédent).
                         </p>
@@ -438,7 +441,7 @@ export default function OrganizationSettingsPage() {
                           }}
                           className="h-9 text-sm"
                         />
-                        <p className="text-[10px] text-muted-foreground mt-1">
+                        <p className="mt-1 text-xs text-muted-foreground">
                           Minimum pour les postes très anciens.
                         </p>
                       </Field>
@@ -456,25 +459,24 @@ export default function OrganizationSettingsPage() {
                         rows={3}
                         className="font-mono text-xs resize-y min-h-[72px]"
                       />
-                      <p className="text-[10px] text-muted-foreground mt-1">
+                      <p className="mt-1 text-xs text-muted-foreground">
                         Rang 1 = expérience la plus récente, puis poste précédent, etc. Valeurs entre 0 et 1.
                       </p>
                     </Field>
                   )}
                 </div>
               )}
-            </div>
+              </PanelBody>
+            </Panel>
 
-            <Button
-              type="submit"
-              disabled={saving || contactEmailInvalid}
-              className="bg-neon text-neutral-950 hover:bg-neon/90"
-            >
-              {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Enregistrer'}
-            </Button>
+            <div className="flex justify-end">
+              <Button type="submit" size="lg" disabled={saving || contactEmailInvalid}>
+                {saving ? <Loader2 className="animate-spin motion-reduce:animate-none" aria-hidden /> : null}
+                {saving ? 'Enregistrement…' : 'Enregistrer'}
+              </Button>
+            </div>
           </form>
         )}
-      </div>
     </div>
   );
 }

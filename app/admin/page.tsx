@@ -1,5 +1,7 @@
 'use client'
 
+/* Hallmark · genre: modern-minimal · macrostructure: Workbench · design-system: DESIGN.md · designed-as-app · r39 */
+
 import { useState } from 'react'
 import { useAdminStats, useSetOrgDefaultTemplate } from '@/lib/queries'
 import { useSuperAdmin } from '@/lib/hooks/useSuperAdmin'
@@ -12,12 +14,13 @@ import {
   DollarSign,
   Loader2,
   TrendingUp,
-  ShieldCheck,
   History,
   LayoutTemplate,
 } from 'lucide-react'
 import { toast } from 'sonner'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { PageHeader } from '@/components/app/page-header'
+import { Panel, PanelBody, PanelHeader } from '@/components/app/panel'
+import { KpiCard } from '@/components/app/kpi-card'
 import {
   Table,
   TableBody,
@@ -64,8 +67,8 @@ export default function AdminPage() {
 
   if (!isLoaded || isLoading) {
     return (
-      <div className="flex h-full items-center justify-center">
-        <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+      <div className="flex min-h-[60vh] items-center justify-center">
+        <Loader2 className="size-5 animate-spin text-muted-foreground motion-reduce:animate-none" aria-label="Chargement" />
       </div>
     )
   }
@@ -78,123 +81,49 @@ export default function AdminPage() {
   )
 
   return (
-    <div className="h-full overflow-y-auto">
-      <div className="mx-auto max-w-6xl px-6 py-8">
-        <div className="mb-6 flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-500/15 text-amber-400">
-            <ShieldCheck className="h-5 w-5" />
-          </div>
-          <div>
-            <h1 className="text-2xl font-bold title-gradient inline-block">
-              Administration
-            </h1>
-            <p className="text-sm text-muted-foreground">
-              Vue plateforme — toutes les organisations
-            </p>
-          </div>
-        </div>
+    <div className="mx-auto flex w-full max-w-7xl flex-col gap-6 px-6 py-6">
+        <PageHeader title="Administration" description="Vue de la plateforme : toutes les organisations." />
 
-        <Tabs value={adminTab} onValueChange={setAdminTab} className="w-full">
-          <TabsList variant="segmented" className="mb-6 grid w-full max-w-2xl grid-cols-3">
+        <Tabs value={adminTab} onValueChange={setAdminTab} className="w-full gap-6">
+          <TabsList variant="segmented" className="grid w-full max-w-2xl grid-cols-3">
             <TabsTrigger value="overview">Vue d&apos;ensemble</TabsTrigger>
             <TabsTrigger value="llm">Modèles &amp; tâches LLM</TabsTrigger>
             <TabsTrigger value="llm-history" className="gap-1.5">
-              <History className="h-3.5 w-3.5 opacity-80" />
+              <History className="size-3.5" aria-hidden />
               Historique LLM
             </TabsTrigger>
           </TabsList>
 
-          <TabsContent value="overview" className="flex flex-col gap-6">
-        {/* Global stats */}
-        <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-          {[
-            {
-              icon: Building2,
-              label: 'Organisations',
-              value: totals.organizations,
-              accent: 'text-violet bg-violet/15',
-            },
-            {
-              icon: FileText,
-              label: 'CVs totaux',
-              value: totals.candidates,
-              accent: 'text-accent bg-accent/15',
-            },
-            {
-              icon: Target,
-              label: 'Positionnements',
-              value: totals.positionings,
-              accent: 'text-neon bg-neon/15',
-            },
-            {
-              icon: TrendingUp,
-              label: 'Tokens entrée',
-              value: formatTokens(totals.inputTokens),
-              accent: 'text-amber-400 bg-amber-400/15',
-            },
-            {
-              icon: Cpu,
-              label: 'Tokens sortie',
-              value: formatTokens(totals.outputTokens),
-              accent: 'text-primary bg-primary/15',
-            },
-            {
-              icon: DollarSign,
-              label: 'Coût estimé (USD)',
-              value: formatUsd(totals.estimatedCostUsd),
-              accent: 'text-emerald-400 bg-emerald-400/15',
-            },
-          ].map((card) => {
-            const Icon = card.icon
-            return (
-              <div key={card.label} className="rounded-xl glass-panel px-4 py-4">
-                <div className="flex items-center gap-3">
-                  <div
-                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${card.accent}`}
-                  >
-                    <Icon className="h-4 w-4" />
-                  </div>
-                  <div>
-                    <p className="text-xl font-bold text-foreground">
-                      {card.value}
-                    </p>
-                    <p className="text-[11px] text-muted-foreground">
-                      {card.label}
-                    </p>
-                  </div>
-                </div>
-              </div>
-            )
-          })}
+          <TabsContent value="overview" className="flex flex-col gap-4">
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+          <KpiCard icon={Building2} label="Organisations" value={totals.organizations} />
+          <KpiCard icon={FileText} label="CV" value={totals.candidates} />
+          <KpiCard icon={Target} label="Positionnements" value={totals.positionings} />
+          <KpiCard icon={TrendingUp} label="Tokens en entrée" value={formatTokens(totals.inputTokens)} />
+          <KpiCard icon={Cpu} label="Tokens en sortie" value={formatTokens(totals.outputTokens)} />
+          <KpiCard icon={DollarSign} label="Coût estimé" value={formatUsd(totals.estimatedCostUsd)} />
         </div>
         {totals.pricingUnknownModels.length > 0 ? (
-          <p className="mb-6 text-xs text-amber-400/90">
-            Modèles sans tarif en base <span className="font-mono">llm_models</span> ni dans{' '}
-            <span className="font-mono">lib/pricing.ts</span> (coût non compté) :{' '}
-            {totals.pricingUnknownModels.join(', ')}
+          <p className="text-xs text-warning">
+            Modèles sans tarif dans <span className="font-mono">llm_models</span> ni dans{' '}
+            <span className="font-mono">lib/pricing.ts</span>, leur coût n&apos;est pas compté :{' '}
+            <span className="font-mono">{totals.pricingUnknownModels.join(', ')}</span>
           </p>
         ) : (
-          <p className="mb-6 text-[11px] text-muted-foreground">
-            Coût estimé : table <span className="font-mono">llm_models</span> puis repli sur{' '}
-            <span className="font-mono">lib/pricing.ts</span>.
+          <p className="text-xs text-muted-foreground">
+            Coût estimé à partir de <span className="font-mono">llm_models</span>, puis de{' '}
+            <span className="font-mono">lib/pricing.ts</span> en repli.
           </p>
         )}
 
-        {/* Organizations table */}
-        <Card className="glass-panel border-0">
-          <CardHeader className="pb-3">
-            <CardTitle className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
-              <Building2 className="h-4 w-4 text-violet" />
-              Organisations
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
+        <Panel aria-labelledby="admin-orgs">
+          <PanelHeader id="admin-orgs" icon={Building2} title="Organisations" count={sortedOrgs.length || undefined} />
+          <PanelBody padded={false}>
             {sortedOrgs.length > 0 ? (
-              <div className="overflow-x-auto -mx-2">
               <Table>
                 <TableHeader>
-                  <TableRow>
-                    <TableHead>Organisation</TableHead>
+                  <TableRow className="hover:bg-transparent">
+                    <TableHead className="pl-4">Organisation</TableHead>
                     <TableHead className="text-right">CVs</TableHead>
                     <TableHead className="text-right">
                       Positionnements
@@ -212,29 +141,29 @@ export default function AdminPage() {
                 <TableBody>
                   {sortedOrgs.map((org) => (
                     <TableRow key={org.orgId}>
-                      <TableCell>
+                      <TableCell className="pl-4">
                         <div>
                           <p className="text-sm font-medium text-foreground">
                             {org.name ?? '—'}
                           </p>
-                          <p className="font-mono text-[10px] text-muted-foreground">
+                          <p className="font-mono text-xs text-muted-foreground">
                             {org.orgId?.slice(0, 20) ?? '—'}…
                           </p>
                         </div>
                       </TableCell>
-                      <TableCell className="text-right tabular-nums">
+                      <TableCell className="text-right font-mono tabular-nums">
                         {org.candidates}
                       </TableCell>
-                      <TableCell className="text-right tabular-nums">
+                      <TableCell className="text-right font-mono tabular-nums">
                         {org.positionings}
                       </TableCell>
-                      <TableCell className="text-right tabular-nums text-muted-foreground">
+                      <TableCell className="text-right font-mono tabular-nums text-muted-foreground">
                         {formatTokens(org.inputTokens)}
                       </TableCell>
-                      <TableCell className="text-right tabular-nums text-muted-foreground">
+                      <TableCell className="text-right font-mono tabular-nums text-muted-foreground">
                         {formatTokens(org.outputTokens)}
                       </TableCell>
-                      <TableCell className="text-right tabular-nums text-emerald-400/90">
+                      <TableCell className="text-right font-mono tabular-nums text-foreground">
                         {formatUsd(org.estimatedCostUsd)}
                       </TableCell>
                       <TableCell>
@@ -286,15 +215,11 @@ export default function AdminPage() {
                   ))}
                 </TableBody>
               </Table>
-              </div>
             ) : (
-              <div className="flex flex-col items-center justify-center py-12 text-muted-foreground">
-                <Building2 className="mb-2 h-8 w-8" />
-                <p className="text-xs">Aucune organisation</p>
-              </div>
+              <p className="px-4 py-6 text-sm text-muted-foreground">Aucune organisation pour l&apos;instant.</p>
             )}
-          </CardContent>
-        </Card>
+          </PanelBody>
+        </Panel>
           </TabsContent>
 
           <TabsContent value="llm">
@@ -308,7 +233,6 @@ export default function AdminPage() {
             />
           </TabsContent>
         </Tabs>
-      </div>
     </div>
   )
 }

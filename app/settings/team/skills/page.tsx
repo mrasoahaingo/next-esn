@@ -1,5 +1,7 @@
 'use client';
 
+/* Hallmark · genre: modern-minimal · macrostructure: Workbench · design-system: DESIGN.md · designed-as-app · r39 */
+
 import { useMemo } from 'react';
 import { useAuth } from '@clerk/nextjs';
 import { redirect } from 'next/navigation';
@@ -10,6 +12,11 @@ import { useSuperAdmin } from '@/lib/hooks/useSuperAdmin';
 import { useMembers, useOrgRecruiterSkills } from '@/lib/queries';
 import { formatSkillKeyLabel } from '@/lib/utils/skill-key';
 import { Badge } from '@/components/ui/badge';
+import { buttonVariants } from '@/components/ui/button';
+import { PageHeader } from '@/components/app/page-header';
+import { Panel, PanelBody, PanelHeader } from '@/components/app/panel';
+import { InitialsAvatar } from '@/components/app/initials-avatar';
+import { PanelEmpty } from '@/components/dashboard/panel-empty';
 import {
   Table,
   TableBody,
@@ -45,8 +52,8 @@ export default function TeamRecruiterSkillsPage() {
 
   if (!isLoaded || !roleLoaded) {
     return (
-      <div className="flex h-full items-center justify-center">
-        <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+      <div className="flex min-h-[60vh] items-center justify-center">
+        <Loader2 className="size-5 animate-spin text-muted-foreground motion-reduce:animate-none" aria-label="Chargement" />
       </div>
     );
   }
@@ -59,91 +66,82 @@ export default function TeamRecruiterSkillsPage() {
     redirect('/settings/team');
   }
 
+  const bySkill = aggregates?.bySkill ?? [];
+
   return (
-    <div className="h-full overflow-y-auto">
-      <div className="mx-auto max-w-5xl px-6 py-8">
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-start gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-violet/15 text-violet">
-              <BarChart3 className="h-5 w-5" />
-            </div>
-            <div>
-              <h1 className="text-xl font-semibold title-gradient">Technos assimilées — équipe</h1>
-              <p className="mt-1 text-sm text-muted-foreground max-w-xl">
-                Vue agrégée : combien de membres ont marqué chaque techno comme « comprise », et volume
-                par collaborateur. Données issues des fiches de poste analysées.
-              </p>
-            </div>
-          </div>
-          <Link
-            href="/settings/team"
-            className="inline-flex h-8 items-center gap-1.5 rounded-md border border-border bg-background px-3 text-xs font-medium hover:bg-muted/50"
-          >
-            <Users className="h-3.5 w-3.5" />
+    <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-6 py-6">
+      <PageHeader
+        title="Technos assimilées de l’équipe"
+        description="Combien de membres ont marqué chaque techno comme « comprise », et combien chacun en a marqué. Les données viennent des fiches de poste analysées."
+        actions={
+          <Link href="/settings/team" className={buttonVariants({ variant: 'outline' })}>
+            <Users aria-hidden />
             Membres
           </Link>
-        </div>
+        }
+      />
 
-        {isLoading ? (
-          <div className="flex justify-center py-16">
-            <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
-          </div>
-        ) : (
-          <div className="space-y-8">
-            <section className="glass-panel rounded-2xl p-6">
-              <h2 className="text-sm font-semibold text-foreground mb-4">Par technologie</h2>
-              {!aggregates?.bySkill?.length ? (
-                <p className="text-sm text-muted-foreground">Aucune donnée pour l&apos;instant.</p>
+      {isLoading ? (
+        <div className="flex justify-center py-16" aria-busy="true">
+          <Loader2 className="size-5 animate-spin text-muted-foreground motion-reduce:animate-none" aria-label="Chargement" />
+        </div>
+      ) : (
+        <div className="grid gap-4 lg:grid-cols-12 lg:items-start">
+          <Panel aria-labelledby="team-skills-by-skill" className="lg:col-span-7">
+            <PanelHeader id="team-skills-by-skill" icon={BarChart3} title="Par technologie" count={bySkill.length || undefined} />
+            <PanelBody padded={false}>
+              {bySkill.length === 0 ? (
+                <PanelEmpty
+                  icon={BarChart3}
+                  title="Aucune techno assimilée."
+                  description="Les technos apparaissent ici dès qu’un membre en marque une « comprise » sur une analyse de fiche de poste."
+                  action={{ label: 'Voir les missions', href: '/positions' }}
+                />
               ) : (
                 <Table>
                   <TableHeader>
-                    <TableRow>
-                      <TableHead className="text-xs">Technologie</TableHead>
-                      <TableHead className="text-xs text-right">Membres</TableHead>
+                    <TableRow className="hover:bg-transparent">
+                      <TableHead className="h-9 pl-4 text-xs text-muted-foreground">Technologie</TableHead>
+                      <TableHead className="h-9 pr-4 text-right text-xs text-muted-foreground">Membres</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {aggregates.bySkill.map((row) => (
+                    {bySkill.map((row) => (
                       <TableRow key={row.skill_key}>
-                        <TableCell>
+                        <TableCell className="py-2.5 pl-4">
                           <Badge variant="secondary" className="font-normal">
                             {formatSkillKeyLabel(row.skill_key)}
                           </Badge>
                         </TableCell>
-                        <TableCell className="text-right text-sm tabular-nums">{row.member_count}</TableCell>
+                        <TableCell className="py-2.5 pr-4 text-right font-mono text-sm tabular-nums">{row.member_count}</TableCell>
                       </TableRow>
                     ))}
                   </TableBody>
                 </Table>
               )}
-            </section>
+            </PanelBody>
+          </Panel>
 
-            <section className="glass-panel rounded-2xl p-6">
-              <h2 className="text-sm font-semibold text-foreground mb-4">Par membre</h2>
-              {!byUserWithNames.length ? (
-                <p className="text-sm text-muted-foreground">Aucune donnée pour l&apos;instant.</p>
+          <Panel aria-labelledby="team-skills-by-member" className="lg:col-span-5">
+            <PanelHeader id="team-skills-by-member" icon={Users} title="Par membre" count={byUserWithNames.length || undefined} />
+            <PanelBody padded={false}>
+              {byUserWithNames.length === 0 ? (
+                <p className="px-4 py-6 text-sm text-muted-foreground">Aucun membre n’a encore marqué de techno.</p>
               ) : (
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead className="text-xs">Membre</TableHead>
-                      <TableHead className="text-xs text-right">Technos assimilées</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {byUserWithNames.map((row) => (
-                      <TableRow key={row.user_id}>
-                        <TableCell className="text-sm">{row.name}</TableCell>
-                        <TableCell className="text-right text-sm tabular-nums">{row.skill_count}</TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
+                <ul className="divide-y divide-(--glass-line)">
+                  {byUserWithNames.map((row) => (
+                    <li key={row.user_id} className="flex items-center gap-3 px-4 py-2.5">
+                      <InitialsAvatar name={row.name} size="sm" />
+                      <span className="min-w-0 flex-1 truncate text-sm text-foreground">{row.name}</span>
+                      <span className="font-mono text-sm tabular-nums text-foreground">{row.skill_count}</span>
+                    </li>
+                  ))}
+                </ul>
               )}
-            </section>
-          </div>
-        )}
-      </div>
+            </PanelBody>
+          </Panel>
+        </div>
+      )}
     </div>
   );
 }

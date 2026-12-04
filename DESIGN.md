@@ -230,6 +230,19 @@ défilement doux sur la landing). Seul **le logo** est commun aux deux mondes (v
    aucun texte sous 0,75 rem dans ces pièces. Primitives : onglets en pilules (actif = puce givrée), interrupteur à
    pouce clair, info-bulle des graphiques, `Sheet` et volet mobile sur `popover`. Contrôlé sur une page d'aperçu
    temporaire (liste des CV, barres d'outils, points d'analyse, import de fiche), clair et sombre, à 1440 px.
+   **r39** (même jour, quick `261204-mmk`, « applique la même recette aux pages réglages et administration ») :
+   `/settings/profile`, `/settings/organization`, `/settings/team`, `/settings/team/skills` et `/admin` quittent
+   l'ancien en-tête (carré d'icône lumineux, titre en dégradé) pour `PageHeader`, et leurs blocs faits main pour
+   `Panel` (en-tête à icône, compteur, action à droite) : les sections du formulaire d'organisation, l'invitation,
+   les membres et les invitations en attente, les deux tableaux des technos de l'équipe (membres en liste à
+   initiales), l'organisation par organisation de l'admin. Les six tuiles colorées de l'admin deviennent des
+   `KpiCard` en mono. Plus de neon, violet, ambre ni émeraude ; plus de texte sous 0,75 rem ; rôles en pastilles
+   (support en azur, admin en surface teintée, membre neutre) ; modales des tâches LLM sur `popover` avec
+   `--panel-shadow`. Nouveau : `Button` `danger`, pilule rouge pleine des confirmations de suppression (les six
+   `AlertDialogAction` recolorées par `bg-destructive` gardaient le dégradé azur dessous), ombre en variable
+   `--danger-shadow` : dans ce projet, `@variant dark (&.dark)` ne vise que l'élément porteur de `.dark`, donc
+   **aucune classe `dark:` ne s'applique dans l'app** ; un réglage par thème passe par une variable de
+   `globals.css`. Restent hors de cette passe : `/templates/[id]`, `/org-selection` et la modale d'accueil.
 
 Entre 4 et 5, deux tours de maquettes GPT Image 2.6 (`docs/media/esneo/propositions/`, images dans
 `.media/esneo/propositions/`), sans code :
