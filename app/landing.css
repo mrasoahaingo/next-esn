@@ -86,8 +86,12 @@
 
 /* Tout est scopé sous `.eg` (landing `/`, connexion, inscription, 404) : rien ne
  * fuit vers l'app (UI produit « Graphite Pro », app/globals.css). Les seules règles hors `.eg` ne s'appliquent que lorsque la
- * page est présente (`:has(.eg)`). Pas de couche @layer : ces règles passent
- * au-dessus du preflight Tailwind. */
+ * page est présente (`:has(.eg)`). Les règles `.eg-*` sont hors couche : elles
+ * passent au-dessus de Tailwind. Seules les remises à zéro d'éléments (a, p,
+ * listes, button, img, svg) vivent dans `@layer base` (2026-12-04,
+ * quick-261204-pej) : elles battent le preflight (même couche, chargées après,
+ * scopées `.eg`) mais cèdent aux utilitaires, pour que les composants de l'app
+ * posés dans la landing (Button, Select, marges mt-*) gardent leurs classes. */
 
 html:has(.eg),
 body:has(.eg) {
@@ -375,31 +379,63 @@ html:has(.eg-landing) {
   outline: 2px solid var(--color-focus);
   outline-offset: 3px;
 }
-:where(.eg) a {
-  color: inherit;
-  text-decoration: none;
+@layer base {
+  :where(.eg) a {
+    color: inherit;
+    text-decoration: none;
+  }
+  .eg :where(p, h1, h2, h3, ul, ol, dl, dd, figure, blockquote) {
+    margin: 0;
+  }
+  .eg :where(ul, ol) {
+    list-style: none;
+    padding: 0;
+  }
+  :where(.eg) button {
+    font: inherit;
+    color: inherit;
+    background: none;
+    border: 0;
+    padding: 0;
+  }
+  :where(.eg) img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+  }
+  :where(.eg) svg {
+    flex: none;
+  }
 }
-.eg :where(p, h1, h2, h3, ul, ol, dl, dd, figure, blockquote) {
+/* Compensations (2026-12-04) : avant le passage des remises à zéro en couche,
+ * elles écrasaient aussi ces marges (règles de même poids) et l'utilitaire
+ * `py-4` / `h-full` de composants Aceternity. On fige le rendu validé :
+ * rien ne bouge sur la page. */
+/* Dans une scène stageshow, la garde du kit (`all: revert`, hors couche,
+ * poids 0,0,3) rendait aux p et listes les marges du navigateur ; l'ancienne
+ * remise à zéro (0,1,0) la battait. Même effet ici, sauf dans les aperçus faits
+ * des composants de l'app (`.eg-appui`), qui gardent leurs utilitaires. */
+.eg .ss-stage :where(p, h1, h2, h3, ul, ol, dl, dd, figure, blockquote):not(:where(.eg-appui *)) {
   margin: 0;
 }
-.eg :where(ul, ol) {
+.eg .ss-stage :where(ul, ol):not(:where(.eg-appui *)) {
   list-style: none;
   padding: 0;
 }
-:where(.eg) button {
-  font: inherit;
-  color: inherit;
-  background: none;
-  border: 0;
-  padding: 0;
+.eg .eg-marquee__lead {
+  margin-bottom: 0;
 }
-:where(.eg) img {
-  display: block;
-  max-width: 100%;
+.eg .scroller > ul {
+  padding-block: 0;
+}
+.eg .bt-score__title {
+  margin-bottom: 0;
+}
+.eg .eg-peek__del {
+  margin-top: 0;
+}
+.eg .eg-map img {
   height: auto;
-}
-:where(.eg) svg {
-  flex: none;
 }
 .eg-sr {
   position: absolute;
