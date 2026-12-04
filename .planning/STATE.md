@@ -4,8 +4,8 @@ milestone: v1.3
 milestone_name: Prospection
 status: parked
 stopped_at: Phase 9 arrêtée avant 09-04 — v1.3 parké (quick 261124-lfg)
-last_updated: "2026-12-03T00:00:00Z"
-last_activity: 2026-12-03 -- quick 261203-vjj : landing « Verre doux » (clair, azur, foncé, glassy)
+last_updated: "2026-12-04T00:00:00Z"
+last_activity: 2026-12-04 -- quick 261204-93q : landing r28, quatre éléments Aceternity sur les jetons « Verre doux »
 progress:
   total_phases: 7
   completed_phases: 0
@@ -76,6 +76,7 @@ _To be updated after first plans complete._
 | 261203-t14 | Landing : trois thèmes clairs commutables par ?theme= (lin, azur-nuit, azur-plein façon fivemetrics), animations gardées — à juger | 2026-12-03 | 5d8d064 | [261203-t14-landing-themes-clairs](./quick/261203-t14-landing-themes-clairs/) |
 | 261203-uj1 | Landing : « azur plein » par défaut (page gris-beige, héros azur, bleu nuit en secondaire), commutateur retiré, Clerk / OG / DESIGN.md accordés | 2026-12-03 | bacfa72 | [261203-uj1-landing-azur-plein-defaut](./quick/261203-uj1-landing-azur-plein-defaut/) |
 | 261203-vjj | Landing « Verre doux » : thème clair lavande, azur primaire, foncé secondaire, panneaux translucides, pilules brillantes, héros centré, bento pastel, mot-symbole au pied (référence Dribbble) | 2026-12-03 | 53de6ae | [261203-vjj-landing-verre-clair](./quick/261203-vjj-landing-verre-clair/) |
+| 261204-93q | Landing r28 : quatre composants Aceternity (registre @aceternity via shadcn) réécrits sur les jetons « Verre doux » — lueur du bento, glint du CTA, wobble « Bientôt », cadre pointé du h2 ; clé du registre en variable d'environnement | 2026-12-04 | 30859b1 | [261204-93q-landing-aceternity-verre-doux](./quick/261204-93q-landing-aceternity-verre-doux/) |
 
 ## Session continuity
 
