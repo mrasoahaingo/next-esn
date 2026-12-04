@@ -98,7 +98,7 @@ function ExperienceSkills({
       {expSkills.length > 0 && (
         <div className="flex flex-wrap gap-1.5">
           {expSkills.map((name) => (
-            <Badge key={name} variant="outline" className="gap-1 border-border bg-background pr-1 text-foreground">
+            <Badge key={name} variant="outline" className="gap-1 border-border bg-field pr-1 text-foreground">
               {name}
               <button
                 type="button"
@@ -143,7 +143,7 @@ function ExperienceSkills({
           </Button>
         </Field>
         {showSuggestions && suggestions.length > 0 && (
-          <ul className="absolute z-10 mt-1 max-h-48 w-full overflow-y-auto rounded-md border border-border bg-popover py-1 shadow-md">
+          <ul className="absolute z-10 mt-1 max-h-48 w-full overflow-y-auto rounded-lg border-0 bg-popover py-1 shadow-(--panel-shadow-sm)">
             {suggestions.map((name) => (
               <li key={name}>
                 <button

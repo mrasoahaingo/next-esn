@@ -560,7 +560,7 @@ export default function ReviewPage() {
   };
 
   return (
-    <div className="min-h-full bg-shell px-4 py-6 text-foreground md:px-6">
+    <div className="min-h-full px-4 py-6 text-foreground md:px-6">
       <PageHeader title={title} description={description} meta={meta} actions={actions} status={statusZone} />
 
       {/* Diptyque asymétrique : le dossier à gauche, ce qu'il devient à droite */}

@@ -4,10 +4,10 @@ import { cn } from '@/lib/utils';
 export type StepDotState = 'todo' | 'now' | 'done' | 'failed';
 
 const DOT: Record<StepDotState, string> = {
-  todo: 'border-border bg-background',
-  now: 'border-primary bg-background',
-  done: 'border-success bg-success text-background',
-  failed: 'border-destructive bg-destructive text-background',
+  todo: 'border-border bg-popover',
+  now: 'border-primary bg-popover',
+  done: 'border-success bg-success text-success-foreground',
+  failed: 'border-destructive bg-destructive text-destructive-foreground',
 };
 
 export const STEP_DOT_WORD: Record<StepDotState, string> = {

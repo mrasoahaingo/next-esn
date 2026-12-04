@@ -148,7 +148,7 @@ export default function PositioningNewPage() {
   };
 
   return (
-    <div className="min-h-full bg-shell text-foreground">
+    <div className="min-h-full text-foreground">
       <div className="mx-auto max-w-4xl space-y-4 px-6 py-6">
         <PageHeader
           title="Nouveau positionnement"
@@ -248,7 +248,7 @@ export default function PositioningNewPage() {
                       </button>
 
                       {isSelected ? (
-                        <div id={panelId} className="border-t border-border bg-panel-soft px-4 py-4">
+                        <div id={panelId} className="rounded-b-xl border-t border-(--glass-line) bg-panel-soft px-4 py-4">
                           <div className="flex flex-wrap items-baseline justify-between gap-2">
                             <h3 className="text-sm font-semibold text-foreground">Fiche de poste</h3>
                             <span className="flex items-center gap-3 font-mono text-xs tabular-nums text-muted-foreground">

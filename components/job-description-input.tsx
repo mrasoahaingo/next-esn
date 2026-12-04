@@ -163,11 +163,11 @@ export function JobDescriptionInput({
 
         <TabsContent value="upload" className="mt-0 flex flex-col gap-2 data-[state=inactive]:hidden">
           {value.trim() ? (
-            <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-[11px] leading-relaxed text-amber-200/90">
+            <div className="rounded-lg border border-warning/30 bg-warning/10 px-3 py-2 text-xs leading-relaxed text-warning">
               Un texte est déjà présent. Utilisez « Saisie manuelle » pour le consulter ou l’éditer ; un nouvel import le remplacera.
             </div>
           ) : null}
-          <p className="text-[11px] leading-relaxed text-muted-foreground">
+          <p className="text-xs leading-relaxed text-muted-foreground">
             PDF, Word (.doc, .docx) ou fichier texte (.txt). Après import, le texte s’affiche dans l’onglet « Saisie manuelle ».
           </p>
           <div
@@ -181,12 +181,12 @@ export function JobDescriptionInput({
               setIsDragging(false);
             }}
             className={cn(
-              'relative min-h-[120px] rounded-lg border border-dashed transition-colors sm:min-h-[140px]',
+              'relative min-h-[120px] rounded-xl border border-dashed bg-field transition-colors sm:min-h-[140px]',
               disabled || isExtracting
                 ? 'border-border/40 opacity-60 pointer-events-none'
                 : isDragging
-                  ? 'border-violet/50 bg-violet/5'
-                  : 'border-overlay/20 hover:border-violet/30',
+                  ? 'border-primary bg-primary/5'
+                  : 'border-input hover:border-primary/40',
             )}
           >
             <label className="flex h-full min-h-[inherit] cursor-pointer flex-col items-center justify-center gap-2 px-4 py-6">
@@ -199,7 +199,7 @@ export function JobDescriptionInput({
                 aria-label="Importer une fiche de poste (PDF, Word ou fichier texte)"
               />
               {isExtracting ? (
-                <Loader2 className="h-8 w-8 shrink-0 animate-spin text-violet" />
+                <Loader2 className="h-8 w-8 shrink-0 animate-spin text-primary" />
               ) : (
                 <Upload className="h-8 w-8 shrink-0 text-muted-foreground" />
               )}
@@ -220,7 +220,7 @@ export function JobDescriptionInput({
               onChange={handleMarkdownChange}
               disabled={disabled || isExtracting}
               placeholder={placeholder}
-              className="border-overlay/15 bg-panel/30"
+              className="border-input bg-field"
               editorClassName={cn(
                 'overflow-y-auto text-sm',
                 textareaClassName,

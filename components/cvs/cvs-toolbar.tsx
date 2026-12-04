@@ -32,7 +32,7 @@ export function CvsToolbar({
           onChange={(e) => onQueryChange(e.target.value)}
           placeholder="Nom, titre…"
           aria-label="Rechercher un candidat"
-          className="bg-panel pl-8"
+          className="pl-8"
         />
       </div>
       <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filtrer par statut">
@@ -48,7 +48,7 @@ export function CvsToolbar({
                 'inline-flex h-7 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 text-xs font-medium active:translate-y-px transition-colors duration-[120ms] ease-[cubic-bezier(0.16,1,0.3,1)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none',
                 active
                   ? 'border-primary/30 bg-primary/10 text-primary'
-                  : 'border-border bg-panel text-muted-foreground hover:bg-muted hover:text-foreground',
+                  : 'pill-quiet border-transparent text-muted-foreground hover:bg-(image:--pill-quiet-hover) hover:text-foreground',
               )}
             >
               {cvFilterLabel(f)}

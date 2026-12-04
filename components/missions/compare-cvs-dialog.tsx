@@ -81,8 +81,8 @@ function CandidateColumn({ p, isBest }: { p: MissionPositioning; isBest: boolean
   const facts = [pi?.yearsOfExperience, pi?.availability, pi?.location].filter((f): f is string => !!f?.trim());
 
   return (
-    <div className="flex min-w-0 flex-col rounded-xl border border-border bg-panel">
-      <div className="sticky top-0 z-10 flex flex-col gap-3 rounded-t-xl border-b border-border bg-panel p-4">
+    <div className="glass-card flex min-w-0 flex-col rounded-xl">
+      <div className="sticky top-0 z-10 flex flex-col gap-3 rounded-t-xl border-b border-(--glass-line) bg-popover p-4">
         <div className="flex items-start gap-3">
           <InitialsAvatar name={name} size="lg" />
           <div className="min-w-0 flex-1">
@@ -216,8 +216,8 @@ export function CompareCvsDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="flex h-[calc(100dvh-3rem)] max-h-[1000px] flex-col gap-0 overflow-hidden bg-shell p-0 sm:max-w-[min(1600px,calc(100vw-3rem))]">
-        <DialogHeader className="shrink-0 border-b border-border bg-panel px-6 py-4 text-left">
+      <DialogContent className="flex h-[calc(100dvh-3rem)] max-h-[1000px] flex-col gap-0 app-canvas overflow-hidden p-0 sm:max-w-[min(1600px,calc(100vw-3rem))]">
+        <DialogHeader className="shrink-0 border-b border-(--glass-line) bg-bar px-6 py-4 text-left">
           <DialogTitle>Comparaison de {count} candidat{count > 1 ? 's' : ''}</DialogTitle>
           <DialogDescription>
             {count > 1 ? 'Mêmes critères, côte à côte. Le meilleur score est signalé.' : 'Aucun candidat sélectionné.'}

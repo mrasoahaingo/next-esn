@@ -136,7 +136,7 @@ export default function MissionDetailPage(): React.JSX.Element {
 
   if (isLoading) {
     return (
-      <div className="flex min-h-full flex-col bg-shell px-6 py-6 text-foreground">
+      <div className="flex min-h-full flex-col px-6 py-6 text-foreground">
         <MissionDetailSkeleton />
       </div>
     );
@@ -144,7 +144,7 @@ export default function MissionDetailPage(): React.JSX.Element {
 
   if (!mission) {
     return (
-      <div className="flex min-h-full flex-col bg-shell px-6 py-6 text-foreground">
+      <div className="flex min-h-full flex-col px-6 py-6 text-foreground">
         <Panel>
           <PanelEmpty
             icon={Briefcase}
@@ -265,7 +265,7 @@ export default function MissionDetailPage(): React.JSX.Element {
   );
 
   return (
-    <div className="flex min-h-full flex-col bg-shell text-foreground">
+    <div className="flex min-h-full flex-col text-foreground">
       <div className="flex flex-col gap-4 px-6 py-6">
         <PageHeader
           title={missionPageTitle(mission)}

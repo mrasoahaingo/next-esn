@@ -88,7 +88,7 @@ function HistoryDetailDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="flex max-h-[min(90vh,900px)] max-w-3xl flex-col overflow-hidden bg-shell p-0">
+      <DialogContent className="flex max-h-[min(90vh,900px)] max-w-3xl flex-col overflow-hidden app-canvas p-0">
         <DialogHeader className="shrink-0 border-b border-border px-6 pb-3 pt-6">
           <DialogTitle className="pr-8 text-base">
             Analyse archivée

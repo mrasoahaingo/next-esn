@@ -167,7 +167,7 @@ export function AddCvsDialog({
                 setIsDragging(false);
               }}
               className={cn(
-                'rounded-xl border border-dashed transition-colors duration-[120ms] ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none',
+                'rounded-xl border border-dashed bg-field transition-colors duration-[120ms] ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none',
                 isDragging ? 'border-primary bg-primary/5' : 'border-border hover:border-muted-foreground/40 hover:bg-muted/40',
               )}
             >
@@ -213,7 +213,7 @@ export function AddCvsDialog({
               />
             </div>
 
-            <ul className="max-h-64 divide-y divide-border overflow-y-auto rounded-lg border border-border">
+            <ul className="max-h-64 divide-y divide-(--glass-line) overflow-y-auto rounded-xl bg-field shadow-(--pill-quiet-shadow)">
               {filteredCandidates.length === 0 ? (
                 <li className="flex flex-col items-center gap-2 px-4 py-8 text-center">
                   <span className="flex size-10 items-center justify-center rounded-full bg-muted text-muted-foreground">

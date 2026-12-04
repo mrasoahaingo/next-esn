@@ -46,7 +46,7 @@ export function EmailDraftStream({
           ) : (
             <span
               id={subjectId}
-              className="flex h-8 items-center rounded-lg border border-input px-2.5 dark:bg-input/30"
+              className="flex h-8 items-center rounded-lg border border-input bg-field px-2.5"
               aria-hidden
             >
               <Skeleton className="h-3 w-56 max-w-full motion-reduce:animate-none" />
@@ -57,7 +57,7 @@ export function EmailDraftStream({
           <FieldLabel htmlFor={bodyId} className="text-xs text-muted-foreground">
             Corps
           </FieldLabel>
-          <div id={bodyId} className="relative overflow-hidden rounded-md border border-input bg-background">
+          <div id={bodyId} className="relative overflow-hidden rounded-lg border border-input bg-field">
             {/* Le texte occupe sa place dès le premier mot ; le squelette est posé dessus et sort avant lui. */}
             <div className="prose prose-sm min-h-[300px] max-w-none px-3 py-2 text-foreground dark:prose-invert [&_p]:my-1 [&_ul]:my-1 [&_ul]:list-disc [&_ul]:pl-5 [&_li]:my-0.5">
               {paragraphs.map((p, pi) =>

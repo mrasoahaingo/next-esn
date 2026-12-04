@@ -132,12 +132,12 @@ export function PdfPreview({
           }
         />
 
-        <PanelBody padded={false} className="min-h-0 overflow-auto bg-background">
+        <PanelBody padded={false} className="min-h-0 overflow-auto rounded-b-xl bg-panel-soft">
           {pdfBlobUrl ? (
             <iframe
               src={pdfEmbedSrc(pdfBlobUrl)}
               style={{ height: iframeHeight || undefined }}
-              className="block w-full bg-background"
+              className="block w-full bg-panel-soft"
               title="Aperçu du CV"
             />
           ) : (
@@ -164,11 +164,11 @@ export function PdfPreview({
             </div>
           </div>
 
-          <div className="min-h-0 flex-1 bg-background">
+          <div className="min-h-0 flex-1 bg-panel-soft">
             {pdfBlobUrl ? (
               <iframe
                 src={pdfEmbedSrc(pdfBlobUrl)}
-                className="block h-full w-full bg-background"
+                className="block h-full w-full bg-panel-soft"
                 title="Aperçu du CV en plein écran"
               />
             ) : (

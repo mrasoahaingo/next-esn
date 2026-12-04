@@ -138,12 +138,12 @@ export function MarkdownEditor({
   return (
     <div
       id={id}
-      className={cn('overflow-hidden rounded-md border border-input bg-background', className)}
+      className={cn('overflow-hidden rounded-lg border border-input bg-field', className)}
       data-slot="markdown-editor"
     >
       {!disabled && editor ? (
         <div
-          className="flex flex-wrap items-center gap-0.5 border-b border-overlay/10 bg-overlay/4 px-2 py-1.5"
+          className="flex flex-wrap items-center gap-0.5 border-b border-(--glass-line) bg-panel-soft px-2 py-1.5"
           role="toolbar"
           aria-label="Mise en forme"
         >

@@ -118,7 +118,7 @@ export default function CvsPage(): React.JSX.Element {
       {isLoading ? (
         <CvsSkeleton />
       ) : isCandidatesError ? (
-        <Alert variant="destructive" className="border-destructive/40 bg-panel p-4">
+        <Alert variant="destructive" className="glass-card rounded-xl p-4">
           <AlertTriangle />
           <AlertTitle>La liste des candidats n&rsquo;a pas pu être chargée.</AlertTitle>
           <AlertDescription className="flex flex-col gap-3">

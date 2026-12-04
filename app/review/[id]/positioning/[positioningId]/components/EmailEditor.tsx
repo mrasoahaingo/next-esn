@@ -124,7 +124,7 @@ export function EmailEditor({
           <FieldLabel htmlFor={bodyId} className="text-xs text-muted-foreground">
             Corps
           </FieldLabel>
-          <div id={bodyId} className="overflow-hidden rounded-md border border-input bg-background">
+          <div id={bodyId} className="overflow-hidden rounded-lg border border-input bg-field">
             {!readOnly && editor && (
               <div
                 role="toolbar"

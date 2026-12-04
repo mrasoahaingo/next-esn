@@ -64,7 +64,7 @@ export function SkillPoint({ skill, cvFileName }: { skill: Partial<SkillMatch>; 
       {open && hasDetail ? (
         <div
           id={detailId}
-          className="mt-2 rounded-md border border-border bg-muted/40 px-3 py-2.5 animate-in fade-in slide-in-from-top-1 duration-200 ease-out motion-reduce:animate-none"
+          className="mt-2 rounded-lg border border-transparent bg-field px-3 py-2.5 shadow-(--pill-quiet-shadow) animate-in fade-in slide-in-from-top-1 duration-200 ease-out motion-reduce:animate-none"
         >
           {evidence ? (
             <>

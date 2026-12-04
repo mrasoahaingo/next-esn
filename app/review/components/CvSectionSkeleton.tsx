@@ -60,7 +60,7 @@ export function CvSectionSkeleton({ section, label }: { section: CvSectionKey; l
             {IDENTITY_FIELDS.map((f) => (
               <div key={f.label} className={cn('flex flex-col gap-2', f.full && 'sm:col-span-2')}>
                 <span className={FIELD_LABEL_CLASS}>{f.label}</span>
-                <span className="flex h-8 items-center rounded-lg border border-input px-2.5 dark:bg-input/30">
+                <span className="flex h-8 items-center rounded-lg border border-input bg-field px-2.5">
                   <Bar w={f.w} h="h-3" />
                 </span>
               </div>

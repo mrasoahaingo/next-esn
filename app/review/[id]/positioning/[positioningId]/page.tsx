@@ -1017,7 +1017,7 @@ export default function PositioningWizardPage() {
 
   if (!isLoaded) {
     return (
-      <div className="flex min-h-full flex-col gap-4 bg-shell px-6 py-6 text-foreground" aria-busy="true">
+      <div className="flex min-h-full flex-col gap-4 px-6 py-6 text-foreground" aria-busy="true">
         <div className="flex flex-col gap-3">
           <Skeleton className="h-6 w-1/3 animate-none" />
           <Skeleton className="h-4 w-1/4 animate-none" />
@@ -1104,7 +1104,7 @@ export default function PositioningWizardPage() {
   ) : null;
 
   return (
-    <div className="flex min-h-full flex-col bg-shell text-foreground">
+    <div className="flex min-h-full flex-col text-foreground">
       <div className="flex flex-col gap-4 px-6 py-6">
         <PageHeader
           title={pageTitle}
@@ -1338,7 +1338,7 @@ export default function PositioningWizardPage() {
       {/* Comparaison CV extrait / CV retravaillé */}
       <Dialog open={fullscreen} onOpenChange={setFullscreen}>
         <DialogContent
-          className="flex h-[92vh] flex-col gap-0 border border-border bg-background p-0 sm:max-w-[95vw]"
+          className="flex h-[92vh] flex-col gap-0 overflow-hidden p-0 sm:max-w-[95vw]"
           showCloseButton={false}
         >
           <div className="flex items-center justify-between border-b border-border px-5 py-3">
@@ -1360,9 +1360,9 @@ export default function PositioningWizardPage() {
             </div>
           </div>
 
-          <div className="flex min-h-0 flex-1 gap-px bg-border">
+          <div className="flex min-h-0 flex-1 gap-px bg-(--glass-line)">
             {/* Original CV */}
-            <div className="flex min-w-0 flex-1 flex-col bg-background">
+            <div className="flex min-w-0 flex-1 flex-col bg-panel-soft">
               <p className="border-b border-border px-4 py-2 text-xs font-medium text-muted-foreground">
                 CV extrait
               </p>
@@ -1370,7 +1370,7 @@ export default function PositioningWizardPage() {
                 {originalPdfBlobUrl ? (
                   <iframe
                     src={pdfEmbedSrc(originalPdfBlobUrl)}
-                    className="h-full w-full bg-background"
+                    className="h-full w-full bg-panel-soft"
                     title="CV extrait"
                   />
                 ) : (
@@ -1383,20 +1383,20 @@ export default function PositioningWizardPage() {
             </div>
 
             {/* Tailored CV */}
-            <div className="flex min-w-0 flex-1 flex-col bg-background">
+            <div className="flex min-w-0 flex-1 flex-col bg-panel-soft">
               <p className="border-b border-border px-4 py-2 text-xs font-medium text-foreground">
                 CV retravaillé
               </p>
               <div className="relative flex-1">
                 {isPdfLoading && (
-                  <div className="absolute inset-0 z-10 flex items-center justify-center bg-background/70" aria-busy="true">
+                  <div className="absolute inset-0 z-10 flex items-center justify-center bg-popover/70" aria-busy="true">
                     <Spinner className="size-6 text-primary" />
                   </div>
                 )}
                 {pdfBlobUrl ? (
                   <iframe
                     src={pdfEmbedSrc(pdfBlobUrl)}
-                    className="h-full w-full bg-background"
+                    className="h-full w-full bg-panel-soft"
                     title="CV retravaillé"
                   />
                 ) : (

@@ -44,7 +44,7 @@ function SkillBadge({ skill }: { skill: Skill }) {
       variant="outline"
       className={
         isAdded
-          ? 'gap-1 border-border bg-background text-foreground'
+          ? 'gap-1 border-border bg-field text-foreground'
           : 'gap-1 border-dashed border-border bg-transparent text-muted-foreground'
       }
     >

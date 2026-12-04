@@ -219,6 +219,17 @@ défilement doux sur la landing). Seul **le logo** est commun aux deux mondes (v
    landing). Champs blancs translucides (`bg-field`), dialogues sur `popover` avec `--panel-shadow`, h1 de page en
    Albert Sans (`font-display`). Les compositions (établi, diptyques, tableaux, scènes r31–r36) ne changent pas.
    Contrôlé sur une page d'aperçu temporaire à 1440 et 390 px, clair et sombre.
+   **r38** (même jour, quick `261204-mfq`, « applique la même recette aux pages CVs, missions et positionnement ») :
+   les fonds de page opaques (`bg-shell`) des écrans CV, positionnement et mission sont retirés, la toile se voit ;
+   alertes d'erreur sur `glass-card` ; recherche des barres d'outils en champ standard et puces de filtre givrées
+   (`pill-quiet`, l'active en lavis azur) ; champs simulés, corps des éditeurs (e-mail, Markdown) et pastilles de
+   compétences en `bg-field` (un `bg-background` y est désormais lavande : ne plus l'utiliser pour « blanc ») ;
+   citation dépliée d'un point en puce givrée ; aperçu PDF dans un creux teinté (`bg-panel-soft`, coins du panneau
+   respectés) ; dialogue de comparaison et historique des analyses sur la toile, colonnes en panneaux givrés ;
+   restes violets et ambre (import de fiche de poste, info-bulle des modèles) passés à l'azur et à `warning`, plus
+   aucun texte sous 0,75 rem dans ces pièces. Primitives : onglets en pilules (actif = puce givrée), interrupteur à
+   pouce clair, info-bulle des graphiques, `Sheet` et volet mobile sur `popover`. Contrôlé sur une page d'aperçu
+   temporaire (liste des CV, barres d'outils, points d'analyse, import de fiche), clair et sombre, à 1440 px.
 
 Entre 4 et 5, deux tours de maquettes GPT Image 2.6 (`docs/media/esneo/propositions/`, images dans
 `.media/esneo/propositions/`), sans code :

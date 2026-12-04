@@ -75,7 +75,7 @@ export default function MissionsIndexPage(): React.JSX.Element {
       {isLoading ? (
         <MissionsSkeleton />
       ) : isMissionsError ? (
-        <Alert variant="destructive" className="border-destructive/40 bg-panel p-4">
+        <Alert variant="destructive" className="glass-card rounded-xl p-4">
           <AlertTriangle />
           <AlertTitle>La liste des missions n&rsquo;a pas pu être chargée.</AlertTitle>
           <AlertDescription className="flex flex-col gap-3">
