@@ -28,7 +28,7 @@ See: `.planning/PROJECT.md` (aucun jalon actif — v1.3 parké)
 Milestone: v1.3 Prospection — PARKED (2026-11-24)
 Phase: aucune phase active (Phase 09 arrêtée avant 09-04, 3/4 plans)
 Status: Parked
-Last activity: 2026-12-04 -- Completed quick task 261204-pej: aperçus de la landing fidèles à l'app
+Last activity: 2026-12-04 -- Completed quick task 261204-qjc: tuile « Pondération du matching » dans le bento
 
 ## Performance Metrics
 
@@ -92,6 +92,7 @@ _To be updated after first plans complete._
 | 261204-p7d | Landing : retirer la carte flottante « Extraction 5/5 » du héros | 2026-12-04 | 8645286 | [261204-p7d-heros-sans-carte-extraction](./quick/261204-p7d-heros-sans-carte-extraction/) |
 | 261204-p92 | Landing : retirer le bandeau « Bientôt » du héros | 2026-12-04 | 6a4ae67 | [261204-p92-heros-sans-bandeau-bientot](./quick/261204-p92-heros-sans-bandeau-bientot/) |
 | 261204-pej | Landing : aperçus fidèles à l'app (héros, suivi, bento, visite, Bientôt, Vos données) avec les vrais composants | 2026-12-04 | 347ce4f | [261204-pej-apercus-fideles](./quick/261204-pej-apercus-fideles/) |
+| 261204-qjc | Landing : tuile « Pondération du matching » à la place de la charte (bento) | 2026-12-04 | 40bfd84 | [261204-qjc-tuile-ponderation](./quick/261204-qjc-tuile-ponderation/) |
 
 ## Session continuity
 
