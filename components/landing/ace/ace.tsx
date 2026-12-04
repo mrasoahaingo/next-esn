@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import type { ReactNode } from 'react';
-import { Database, MessageCircleQuestion, ShieldCheck, Workflow } from 'lucide-react';
+import { Database, FileText, Lock, MessageCircleQuestion, ShieldCheck, Target, Trash2, UserRound, Workflow } from 'lucide-react';
 import { fr } from '@/components/site/fr';
 import { PHOTOS } from '@/components/site/images';
 import { BackgroundGradient } from '@/components/ui/background-gradient';
@@ -194,6 +194,58 @@ function ModelTerm(): React.JSX.Element {
   );
 }
 
+/** En-tête de « Des droits par rôle » : l'équipe telle que la montrent les réglages. */
+function RolesPeek(): React.JSX.Element {
+  const members = [
+    { initials: 'CR', name: 'Claire Roy', role: 'Administrateur', admin: true },
+    { initials: 'TN', name: 'Thomas Nguyen', role: 'Membre', admin: false },
+    { initials: 'SB', name: 'Sarah Benali', role: 'Membre', admin: false },
+  ];
+  return (
+    <div className="eg-peek" aria-hidden>
+      <ul className="eg-peek__list">
+        {members.map((m) => (
+          <li key={m.name} className="eg-peek__row">
+            <span className="eg-peek__av">{m.initials}</span>
+            <span className="eg-peek__name">{m.name}</span>
+            <span className={m.admin ? 'eg-peek__role is-admin' : 'eg-peek__role'}>{m.role}</span>
+          </li>
+        ))}
+      </ul>
+      <p className="eg-peek__foot">
+        <Lock />
+        {fr('Réglages de l’organisation : administrateurs')}
+      </p>
+    </div>
+  );
+}
+
+/** En-tête de « Supprimer, vraiment » : la fiche et tout ce qui part avec elle,
+ * rayés l'un après l'autre au survol de la carte. */
+function DeletePeek(): React.JSX.Element {
+  const parts = [
+    { icon: <UserRound />, label: 'Fiche de Julien Moreau' },
+    { icon: <FileText />, label: 'CV d’origine.pdf' },
+    { icon: <Target />, label: '3 positionnements' },
+  ];
+  return (
+    <div className="eg-peek eg-peek--delete" aria-hidden>
+      <ul className="eg-peek__list">
+        {parts.map((p, i) => (
+          <li key={p.label} className="eg-peek__row eg-peek__gone" style={{ '--i': i } as React.CSSProperties}>
+            <span className="eg-peek__ico">{p.icon}</span>
+            <span className="eg-peek__name">{fr(p.label)}</span>
+          </li>
+        ))}
+      </ul>
+      <p className="eg-peek__foot eg-peek__del">
+        <Trash2 />
+        {fr('Supprimer la fiche')}
+      </p>
+    </div>
+  );
+}
+
 const FACTS: ReadonlyArray<Fact> = [
   {
     lead: 'Un espace par organisation.',
@@ -205,6 +257,7 @@ const FACTS: ReadonlyArray<Fact> = [
   {
     lead: 'Des droits par rôle.',
     body: fr('Administrateur ou membre. Gérer l’équipe et les réglages de l’organisation reste réservé aux administrateurs.'),
+    header: <RolesPeek />,
   },
   {
     lead: 'Le chemin vers l’IA.',
@@ -224,6 +277,7 @@ const FACTS: ReadonlyArray<Fact> = [
   {
     lead: 'Supprimer, vraiment.',
     body: fr('Vous supprimez une fiche quand vous voulez, y compris le PDF d’origine et tous ses positionnements.'),
+    header: <DeletePeek />,
   },
 ];
 

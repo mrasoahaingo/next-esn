@@ -322,8 +322,10 @@
 }
 /* evervault-card : la pastille « Privé », chiffres au survol. */
 .eg-vault {
+  flex: 1 1 auto;
   aspect-ratio: auto;
-  height: 9rem;
+  height: auto;
+  min-height: 9rem;
   border-radius: var(--radius-panel);
   background: var(--color-paper-3);
   overflow: hidden;
@@ -344,6 +346,129 @@
   border-radius: var(--radius-panel);
   background: var(--color-paper-3);
   overflow: hidden;
+}
+/* Les en-têtes « faux produit » des cartes rôles et suppression : ils prennent
+ * la hauteur que la rangée leur laisse (la voisine porte la carte « Privé » ou
+ * la carte du monde), le texte reste en bas comme sur les autres cartes. */
+.eg-peek {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-xs);
+  min-height: 9rem;
+  padding: var(--space-sm);
+  border-radius: var(--radius-panel);
+  background: var(--color-paper-3);
+}
+.eg-peek__list {
+  display: grid;
+  gap: 0.375rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.eg-peek__row {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-width: 0;
+  padding: 0.5rem 0.625rem;
+  border-radius: var(--radius-control);
+  background: linear-gradient(180deg, var(--panel-top), var(--glass-fill));
+  box-shadow: var(--panel-shadow-sm);
+  font-family: var(--font-ui);
+  font-size: var(--text-xs);
+  color: var(--color-ink);
+}
+.eg-peek__av,
+.eg-peek__ico {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 1.625rem;
+  height: 1.625rem;
+  border-radius: 50%;
+  background: var(--color-accent-wash);
+  color: var(--color-accent-text);
+  font-size: var(--text-2xs);
+  font-weight: 600;
+}
+.eg-peek__ico svg,
+.eg-peek__foot svg {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+.eg-peek__name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.eg-peek__role {
+  flex: none;
+  padding: 0.125rem 0.5rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-paper-4);
+  color: var(--color-ink-2);
+  font-size: var(--text-2xs);
+  font-weight: 500;
+}
+.eg-peek__role.is-admin {
+  background: var(--color-accent-wash);
+  color: var(--color-accent-text);
+}
+.eg-peek__foot {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin: 0;
+  padding-inline: 0.25rem;
+  font-family: var(--font-ui);
+  font-size: var(--text-2xs);
+  color: var(--color-muted);
+}
+/* Suppression : le bouton rouge, et au survol de la carte chaque élément se
+ * raye puis s'efface, l'un après l'autre. */
+.eg-peek__del {
+  align-self: flex-start;
+  margin-top: 0.125rem;
+  padding: 0.3125rem 0.75rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-err-wash);
+  color: var(--color-err);
+  font-weight: 500;
+}
+.eg-peek--delete .eg-peek__ico {
+  background: var(--color-paper-4);
+  color: var(--color-ink-2);
+}
+.eg-peek__gone {
+  transition:
+    opacity var(--dur-short) var(--ease-out),
+    color var(--dur-short) var(--ease-out);
+  transition-delay: calc(var(--i, 0) * 90ms);
+}
+.eg-peek__gone .eg-peek__name {
+  text-decoration: line-through;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 1.5px;
+  transition: text-decoration-color var(--dur-short) var(--ease-out);
+  transition-delay: inherit;
+}
+.group\/bento:hover .eg-peek__gone {
+  opacity: 0.45;
+  color: var(--color-ink-2);
+}
+.group\/bento:hover .eg-peek__gone .eg-peek__name {
+  text-decoration-color: var(--color-err);
+}
+@media (prefers-reduced-motion: reduce) {
+  .eg-peek__gone,
+  .eg-peek__gone .eg-peek__name {
+    transition: none;
+  }
 }
 
 /* ─── Pied de page ────────────────────────────────────────────────────── */
