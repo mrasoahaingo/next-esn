@@ -107,6 +107,8 @@ export default function Dashboard(): React.JSX.Element {
             variant="panel"
             onFile={handleFile}
             isUploading={isUploading}
+            progress={uploadCv.progress}
+            file={uploadCv.variables ?? null}
             note={isDemoMode ? 'Mode démo : les données de l’organisation sont masquées.' : undefined}
           />
         </div>

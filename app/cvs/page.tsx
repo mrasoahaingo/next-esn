@@ -9,7 +9,7 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { PageHeader } from '@/components/app/page-header';
 import { useDemoModeStore } from '@/lib/stores/demo-mode.store';
-import { useCandidates, useCancelWorkflow, usePositionings, useUploadCv } from '@/lib/queries';
+import { useCandidates, useCancelWorkflow, usePositionings, useRetryExtraction, useUploadCv } from '@/lib/queries';
 import { CvDropzone } from '@/components/dashboard/cv-dropzone';
 import { plural } from '@/components/dashboard/dashboard-format';
 import { CvsSkeleton } from '@/components/cvs/cvs-skeleton';
@@ -43,6 +43,7 @@ export default function CvsPage(): React.JSX.Element {
   const { data: positioningsData, isLoading: isLoadingPositionings, refetch: refetchPositionings } = usePositionings();
   const uploadCv = useUploadCv();
   const cancelWorkflow = useCancelWorkflow();
+  const retryExtraction = useRetryExtraction();
 
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<CvFilter>('all');
@@ -99,7 +100,9 @@ export default function CvsPage(): React.JSX.Element {
     });
   };
 
-  const dropzone = <CvDropzone onFile={handleFile} isUploading={isUploading} />;
+  const dropzone = (
+    <CvDropzone onFile={handleFile} isUploading={isUploading} progress={uploadCv.progress} file={uploadCv.variables ?? null} />
+  );
   const total = candidates.length;
 
   return (
@@ -144,6 +147,8 @@ export default function CvsPage(): React.JSX.Element {
           variant="panel"
           onFile={handleFile}
           isUploading={isUploading}
+          progress={uploadCv.progress}
+          file={uploadCv.variables ?? null}
           note={isDemoMode ? 'Mode démo : les données de l’organisation sont masquées.' : undefined}
         />
       ) : (
@@ -158,6 +163,8 @@ export default function CvsPage(): React.JSX.Element {
             onCancelCv={cancelCv}
             onCancelPositioning={cancelPositioning}
             isCancelling={cancelWorkflow.isPending}
+            onRetryCv={(c) => retryExtraction.mutate(c.id)}
+            retryingId={retryExtraction.isPending ? (retryExtraction.variables ?? null) : null}
             onClearFilters={() => {
               setQuery('');
               setFilter('all');

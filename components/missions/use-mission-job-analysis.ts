@@ -105,6 +105,9 @@ export function useMissionJobAnalysis({
       (raw.openQuestions?.length ?? 0) > 0 ||
       (raw.redFlags?.length ?? 0) > 0;
     if (!hasAnyContent) return raw;
+    // Pendant le flux, les listes restent telles qu'elles arrivent (r35) : une section
+    // absente est un squelette, pas un repli ; le repli ne vient qu'avec l'analyse finie.
+    if (stream.isLoading) return raw;
     return withMandatoryJobPostingLists(raw);
   }, [stream.isLoading, stream.object, jobAnalysis]);
 

@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@clerk/nextjs';
 import type { WorkflowLastError } from '@/lib/types/workflow-last-error';
@@ -93,20 +94,84 @@ export function useDeleteCandidate() {
   });
 }
 
+/**
+ * Envoi d'un fichier avec sa progression (r34, la jauge de la zone de dépôt) :
+ * `XMLHttpRequest`, le seul à exposer `upload.onprogress` ; `fetch` ne le fait
+ * pas. Le rapport va de 0 à 1 ; à 1 le corps est parti et le serveur crée la
+ * fiche (stockage, insertion, démarrage du workflow).
+ */
+/** Réponse de `/api/upload` : la fiche créée. */
+type UploadCvResponse = { id: string; [key: string]: unknown };
+
+function uploadWithProgress(url: string, file: File, onProgress: (ratio: number) => void): Promise<UploadCvResponse> {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', url);
+    xhr.responseType = 'json';
+    xhr.upload.onprogress = (e) => {
+      if (e.lengthComputable && e.total > 0) onProgress(Math.min(1, e.loaded / e.total));
+    };
+    xhr.upload.onload = () => onProgress(1);
+    xhr.onload = () => {
+      if (xhr.status >= 200 && xhr.status < 300) resolve(xhr.response as UploadCvResponse);
+      else reject(new Error('Upload failed'));
+    };
+    xhr.onerror = () => reject(new Error('Upload failed'));
+    xhr.onabort = () => reject(new Error('Upload aborted'));
+    const formData = new FormData();
+    formData.append('file', file);
+    xhr.send(formData);
+  });
+}
+
+/**
+ * Import d'un CV. En plus de la mutation, `progress` : la progression réelle
+ * de l'envoi (0–1), `null` au repos ou après un échec ; elle reste à 1 après
+ * le succès, le temps que la page de la fiche s'ouvre.
+ */
 export function useUploadCv() {
+  const queryClient = useQueryClient();
+  const { orgId } = useAuth();
+  const [progress, setProgress] = useState<number | null>(null);
+
+  const mutation = useMutation({
+    mutationFn: (file: File) => uploadWithProgress('/api/upload', file, setProgress),
+    onMutate: () => setProgress(0),
+    onError: () => setProgress(null),
+    onSuccess: () => {
+      const oid = orgId ?? '';
+      queryClient.invalidateQueries({ queryKey: queryKeys.candidates.list(oid) });
+      queryClient.invalidateQueries({ queryKey: queryKeys.dashboard.all(oid) });
+    },
+  });
+
+  return { ...mutation, progress };
+}
+
+/**
+ * Relance l'extraction d'un CV depuis une liste (r31, colonne d'état) : le
+ * même `/api/extract` que la fiche, sans lire le flux (la liste se rafraîchit
+ * tant qu'un CV est en extraction) ; le corps de la réponse est vidé en arrière-plan
+ * pour ne pas couper le flux côté serveur.
+ */
+export function useRetryExtraction() {
   const queryClient = useQueryClient();
   const { orgId } = useAuth();
 
   return useMutation({
-    mutationFn: async (file: File) => {
-      const formData = new FormData();
-      formData.append('file', file);
-      const res = await fetch('/api/upload', { method: 'POST', body: formData });
-      if (!res.ok) throw new Error('Upload failed');
-      return res.json();
+    mutationFn: async (candidateId: string) => {
+      const res = await fetch('/api/extract', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ candidateId }),
+      });
+      if (!res.ok) throw new Error('Impossible de relancer l’extraction');
+      void res.text().catch(() => undefined);
+      return res.headers.get('x-workflow-run-id');
     },
-    onSuccess: () => {
+    onSettled: (_data, _error, candidateId) => {
       const oid = orgId ?? '';
+      queryClient.invalidateQueries({ queryKey: queryKeys.candidates.detail(oid, candidateId) });
       queryClient.invalidateQueries({ queryKey: queryKeys.candidates.list(oid) });
       queryClient.invalidateQueries({ queryKey: queryKeys.dashboard.all(oid) });
     },

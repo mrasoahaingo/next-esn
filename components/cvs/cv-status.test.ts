@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   cvStatus,
+  cvTrack,
   isCvWorkflowRunning,
   isPositioningWorkflowRunning,
   positioningResetStatus,
@@ -44,5 +45,30 @@ describe('workflows annulables', () => {
   it('ramène un positionnement au statut d’avant le travail annulé', () => {
     expect(positioningResetStatus('analyzing')).toBe('draft');
     expect(positioningResetStatus('generating')).toBe('analyzed');
+  });
+});
+
+describe('cvTrack', () => {
+  it('nomme les trois étapes et marque celle en cours', () => {
+    expect(cvTrack('extracting').steps.map((s) => s.state)).toEqual(['now', 'todo', 'todo']);
+    expect(cvTrack('reviewing').steps.map((s) => s.state)).toEqual(['done', 'now', 'todo']);
+    expect(cvTrack('ready').steps.map((s) => s.state)).toEqual(['done', 'done', 'done']);
+    expect(cvTrack('reviewing').steps.map((s) => s.label)).toEqual(['Extraction', 'Relecture', 'Prêt']);
+  });
+
+  it('met l’extraction en échec et garde le ton du statut', () => {
+    expect(cvTrack('error').steps[0].state).toBe('failed');
+    expect(cvTrack('error').tone).toBe(cvStatus('error').tone);
+    expect(cvTrack('extracting').tone).toBe(cvStatus('extracting').tone);
+  });
+
+  it('dit ce qu’il reste à faire quand quelqu’un doit agir', () => {
+    expect(cvTrack('uploaded').hint).toBe('Extraction à lancer');
+    expect(cvTrack('reviewing').hint).toBe('Fiche à relire');
+    expect(cvTrack('ready').hint).toBeUndefined();
+  });
+
+  it('traite un statut inconnu comme « Importé »', () => {
+    expect(cvTrack('mystère')).toEqual(cvTrack('uploaded'));
   });
 });

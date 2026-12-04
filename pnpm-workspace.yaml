@@ -1,0 +1,12 @@
+allowBuilds:
+  '@clerk/shared': true
+  '@nestjs/core': true
+  '@swc/core': true
+  '@tsparticles/engine': false
+  bufferutil: true
+  cbor-extract: true
+  esbuild: true
+  msw: true
+  protobufjs: true
+  sharp: true
+  unrs-resolver: true

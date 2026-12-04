@@ -1,6 +1,6 @@
 'use client';
 
-import { Fragment, useEffect, useMemo, type MouseEvent } from 'react';
+import { Fragment, useEffect, useMemo, useRef, type MouseEvent } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useQueryClient } from '@tanstack/react-query';
@@ -49,7 +49,8 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
-import { scoreToneText } from '@/lib/utils/score-tone';
+import { ScoreValue } from '@/components/app/score-value';
+import { useFlipRows } from '@/lib/hooks/useFlipRows';
 import { cn } from '@/lib/utils';
 import { formatSelectedCount, missionPositioningStatus } from './mission-format';
 import { getCandidateName, READY_STATUSES, type MissionDetail, type MissionPositioning } from './mission-types';
@@ -106,6 +107,13 @@ export function MissionPositioningsTable({
 }: MissionPositioningsTableProps): React.JSX.Element {
   const readyCount = positionings.filter((p) => READY_STATUSES.has(p.status)).length;
   const selectable = readyCount >= 2;
+  // r33 : quand un score arrive ou change, les lignes glissent vers leur nouveau rang
+  // (la scène 03 de la landing) ; les lignes portent data-flip-key.
+  const bodyRef = useRef<HTMLTableSectionElement>(null);
+  useFlipRows(
+    bodyRef,
+    positionings.map((p) => p.id),
+  );
 
   return (
     <Panel aria-labelledby="mission-positionings-title">
@@ -145,7 +153,7 @@ export function MissionPositioningsTable({
                 <TableHead className={`${HEAD} pr-3 text-right`}>Actions</TableHead>
               </TableRow>
             </TableHeader>
-            <TableBody>
+            <TableBody ref={bodyRef}>
               {positionings.map((p) => (
                 <PositioningRow
                   key={p.id}
@@ -423,6 +431,7 @@ function PositioningRow({
       <TableRow
         className={cn(ROW, !canNavigate && 'cursor-default', isSelected && 'bg-primary/5 hover:bg-primary/10')}
         data-state={isSelected ? 'selected' : undefined}
+        data-flip-key={p.id}
         onClick={() => {
           if (href) router.push(href);
         }}
@@ -482,16 +491,9 @@ function PositioningRow({
             </span>
           </span>
         </TableCell>
-        <TableCell className="py-2 font-mono text-sm tabular-nums">
-          {score != null ? (
-            <span className={cn('font-semibold', scoreToneText(score))}>
-              <span className="sr-only">Score </span>
-              {score}
-              <span className="sr-only"> sur 100</span>
-            </span>
-          ) : (
-            <span className="text-muted-foreground">—</span>
-          )}
+        <TableCell className="py-2">
+          {/* r33 : le chiffre roule quand le score arrive, la fiabilité en un mot dessous. */}
+          <ScoreValue score={score} confidence={analysisComplete ? p.analysis?.matchScoreConfidence : null} />
         </TableCell>
         <TableCell className="hidden py-2 md:table-cell">
           <StatusBadge tone={status.tone} pulse={status.pulse}>

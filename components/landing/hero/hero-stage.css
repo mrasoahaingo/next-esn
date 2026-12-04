@@ -24,29 +24,157 @@
   user-select: auto;
 }
 @media (min-width: 64rem) {
-  /* La fenêtre à sa hauteur (elle défile au-delà du cadre), la carte juste
-   * dessous, pour pouvoir chevaucher son bord. */
+  /* r19 : la fenêtre seule dans la grille de la scène ; la pile et les deux
+   * satellites sont posés en absolu sur la scène (qui ne rogne rien : les
+   * cartes dépassent ses bords, le cadre du héros est déjà `overflow: visible`). */
   .eg-ss-hero .ss-stage {
-    grid-template-rows: minmax(0, auto) auto;
+    grid-template-rows: minmax(0, auto);
     align-content: start;
-  }
-  /* Le satellite, au bord de la fenêtre et devant elle : il chevauche la
-   * marge basse de sa barre d'action (pas de contenu dessous). Absent au
-   * départ de la démo, il monte à sa place à la fin. */
-  .eg-ss-hero .eg-float {
+    overflow: visible;
+    /* r21 : la scène n'est plus posée en absolu dans une boîte de hauteur
+     * imposée (le héros faisait 100svh) : elle donne sa hauteur, celle de la
+     * fenêtre, au cadre et au héros. */
     position: relative;
+    inset: auto;
+    width: 100%;
+    height: auto;
+  }
+  .eg-hero__live,
+  .eg-hero__live > .ss-fit {
+    height: auto;
+  }
+  /* La feuille porte la fenêtre et ses satellites : aussi haute que la
+   * fenêtre, au plus que la scène ; les cartes s'accrochent à ses coins. */
+  .eg-hero__sheet {
+    position: relative;
+    display: grid;
+    grid-template-rows: minmax(0, 1fr);
+    align-self: start;
+    height: auto;
+    min-height: 0;
+    max-height: none;
+  }
+  .eg-ss-hero .eg-hero__window {
+    position: relative;
+    z-index: 1;
+  }
+  /* La pile (ADN fivemetrics) : derrière la fenêtre, deux barres de titre qui
+   * dépassent par le haut, chacune plus petite et plus sombre que la
+   * précédente (rang --i). Pas de bouton : des vues, pas des commandes. */
+  .eg-ss-hero .eg-stack {
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    box-sizing: border-box;
+    height: 3.25rem;
+    padding: 0 1.25rem 0.75rem;
+    border-radius: var(--radius-window);
+    background: var(--glass-fill-solid);
+    outline: 1px solid var(--glass-line-strong);
+    outline-offset: -1px;
+    /* r21 : des strips muets ; leur titre dépassait, rogné, derrière la carte du CV. */
+    color: transparent;
+    font-family: var(--font-ui);
+    font-size: var(--text-sm);
+    line-height: 1.25rem;
+    white-space: nowrap;
+    overflow: hidden;
+    transform-origin: 50% 100%;
+    transform: translateY(calc(-1.05rem * var(--i))) scale(calc(1 - 0.05 * var(--i)));
+    opacity: calc(0.7 - 0.3 * (var(--i) - 1));
+    pointer-events: none;
+  }
+  .eg-stack__dot {
+    width: 0.4375rem;
+    height: 0.4375rem;
+    border-radius: 50%;
+    background: var(--color-muted);
+  }
+  /* Les satellites (r27). À partir de 84rem, un de chaque côté, à mi-hauteur,
+   * posés sur le bord de la fenêtre dans sa seule marge (1,25 rem dedans) : la
+   * carte du CV à gauche, à la hauteur du nom ; la carte de l'e-mail à droite,
+   * à la hauteur du point « À clarifier » qui la cause ; jamais sur un bouton.
+   * En dessous (la page n'a pas la place à côté de la fenêtre), à cheval sur
+   * les coins gauches comme avant. Absente au départ tant qu'elle n'a pas de
+   * cause, la carte de l'e-mail monte à sa place. */
+  .eg-ss-hero .eg-float {
+    position: absolute;
     z-index: 2;
+    margin: 0;
     will-change: transform;
-    margin-top: -0.5rem;
-    box-shadow: 0 18px 36px -18px var(--glass-shade);
+    box-shadow: var(--panel-shadow-sm);
+    transform: translate(var(--float-x), var(--float-y));
     transition:
       opacity 0.4s ease,
       transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
   }
+  .eg-ss-hero .eg-float--cv {
+    --float-x: -46%;
+    --float-y: -46%;
+    left: 0;
+    top: 0;
+    width: 15.5rem;
+  }
+  .eg-ss-hero .eg-float--mail {
+    --float-x: -46%;
+    --float-y: 52%;
+    left: 0;
+    bottom: 0;
+    width: 17rem;
+    pointer-events: none;
+  }
   .eg-ss-hero .eg-float:not([data-in]) {
     opacity: 0;
-    transform: translateY(18px);
+    transform: translate(var(--float-x), var(--float-y)) translateY(14px);
   }
+}
+@media (min-width: 84rem) {
+  .eg-ss-hero .eg-float--cv {
+    --float-x: calc(-100% + 1.25rem);
+    --float-y: 0;
+    top: 6.5rem;
+  }
+  .eg-ss-hero .eg-float--mail {
+    --float-x: calc(100% - 1.25rem);
+    --float-y: 0;
+    left: auto;
+    right: 0;
+    bottom: auto;
+    top: 62%;
+  }
+}
+@media (min-width: 64rem) {
+  .eg-float__kind {
+    color: var(--color-ink);
+  }
+  .eg-float__draft {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    color: var(--color-ink-2);
+  }
+  .eg-float__draft::before {
+    content: '';
+    width: 0.4375rem;
+    height: 0.4375rem;
+    border-radius: 50%;
+    background: var(--color-warn);
+  }
+}
+
+/* La pile et les satellites n'existent qu'au bureau (64rem) : ailleurs, le
+ * poster d'avant, sans texte qui fuit. */
+.eg-stack {
+  display: none;
+}
+.eg-hero__sheet {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  min-height: 0;
+  height: 100%;
 }
 
 /* Avec script et mouvement, à partir de 60rem : la fenêtre est cachée dès la
@@ -71,22 +199,8 @@
   }
 }
 
-/* ─── Plan incliné (r18) ───────────────────────────────────────────────
- * Au bureau, la fenêtre est posée comme sur une table : perspective et
- * inclinaison tiennent dans le transform de .eg-hero__live, qui porte ensemble
- * la fenêtre, la carte de citation, le satellite et le curseur de la démo (ils
- * suivent le plan). Couché en arrière et tourné : le bas est le plus large, le
- * bord gauche penche vers la gauche en descendant, la fenêtre descend sous le
- * pli.
- * La scène mesure ses cibles dans la mise en page (data-ss-tilt,
- * kit/measure.ts) : le curseur vise juste malgré la 3D.
- * Flou progressif : hors du plan, une bande à plat au bas du héros, sur toute
- * sa largeur (.eg-hero__haze, enfant de la section) : deux couches de verre
- * masquées en dégradé vertical, plus fortes vers le bas. Avec la vitre, trois couches floutées
- * au plus (DESIGN.md). Rayon jamais animé. Sous 60rem : à plat, sans flou. */
-.eg-hero__haze {
-  display: none;
-}
+/* ─── Fenêtre à plat (r20 ; r21 : plus de bande floue en dessous, la fenêtre
+ * finit net sur l'azur, et la section ne paie plus deux flous pleine largeur). */
 @media (min-width: 60rem) {
   .eg-hero {
     overflow: clip;
@@ -94,23 +208,19 @@
   .eg-hero .eg-hero__frame {
     overflow: visible;
   }
-  /* Le plan ne bouge jamais : ni survol, ni focus (un clic dans la fenêtre
-   * donnerait le focus et ferait bouger le plan sous le pointeur). */
   .eg-hero__live {
-    /* Vers la gauche : le bord droit projeté reste dans le conteneur. */
-    --tilt-move: -10%, 25%;
-    --tilt-scale: 1.18;
-    --tilt-x: 20deg;
-    --tilt-y: -12deg;
-    --tilt-z: 5deg;
-    --tilt-skew: 0deg;
+    /* r19 : le masque ne peint que dans la boîte de l'élément ; la boîte
+     * déborde donc du cadre (marges négatives rendues en padding) pour que la
+     * pile au-dessus, la carte du CV à gauche et la carte de l'e-mail sous le
+     * pied restent dans le masque. La grille intérieure garde sa taille. */
+    --live-out-x: 9rem;
+    --live-out-top: 3rem;
+    --live-out-bottom: 7rem;
+    margin: calc(-1 * var(--live-out-top)) calc(-1 * var(--live-out-x)) calc(-1 * var(--live-out-bottom));
+    padding: var(--live-out-top) var(--live-out-x) var(--live-out-bottom);
+    box-sizing: border-box;
+    height: auto;
     position: relative;
-    transform: perspective(1600px) translate(var(--tilt-move)) scale(var(--tilt-scale))
-      rotateX(var(--tilt-x)) rotateY(var(--tilt-y)) rotateZ(var(--tilt-z)) skewX(var(--tilt-skew));
-    /* Le bas du plan s'efface : masque posé avant la projection, il suit
-     * l'inclinaison ; le flou de .eg-hero__haze prend le relais à plat. */
-    -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 52%, transparent 92%);
-    mask-image: linear-gradient(180deg, #000 0%, #000 52%, transparent 92%);
   }
   /* La fenêtre défile dans son propre contour (le cadre ne rogne plus), et
    * elle est positionnée : la scène mesure ses cibles par les décalages. */
@@ -118,52 +228,8 @@
     position: relative;
     border-radius: var(--radius-window);
   }
-  /* De 60 à 64rem, le cadre est sous le texte, large et bas : le plan
-   * s'incline moins et reste dans la page. */
-  @media (max-width: 63.99rem) {
-    .eg-hero__live {
-      --tilt-move: 0px, 4%;
-      --tilt-scale: 1;
-      --tilt-x: 18deg;
-      --tilt-y: -8deg;
-      --tilt-z: 4deg;
-      --tilt-skew: 0deg;
-    }
-  }
-  .eg-hero__haze {
-    display: block;
-    position: absolute;
-    inset: auto 0 0;
-    height: 46%;
-    z-index: 2;
-    pointer-events: none;
-  }
-  .eg-hero__haze > span {
-    position: absolute;
-    inset: 0;
-    -webkit-backdrop-filter: blur(var(--haze-blur));
-    backdrop-filter: blur(var(--haze-blur));
-    -webkit-mask-image: var(--haze-mask);
-    mask-image: var(--haze-mask);
-  }
   /* Voile léger : toute la bande, de plus en plus net vers le haut. */
-  .eg-hero__haze > span:first-child {
-    --haze-blur: 4px;
-    --haze-mask: linear-gradient(0deg, #000 0, transparent 100%);
-  }
   /* Voile fort : la moitié basse de la bande. */
-  .eg-hero__haze > span:last-child {
-    --haze-blur: 18px;
-    --haze-mask: linear-gradient(0deg, #000 0, transparent 60%);
-  }
-}
-@media (prefers-reduced-transparency: reduce) {
-  .eg-hero__haze {
-    display: none !important;
-  }
 }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .eg-hero__haze {
-    display: none !important;
-  }
 }

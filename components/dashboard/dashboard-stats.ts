@@ -251,6 +251,8 @@ export interface ToReviewItem {
   created_at: string;
   /** Nom du candidat quand il est connu. */
   candidateName?: string;
+  /** Statut brut du CV (r31) : la piste d'état le lit. */
+  status?: string;
 }
 
 const CV_REASONS: Record<string, { reason: string; tone: ToReviewItem['tone'] }> = {
@@ -270,6 +272,7 @@ export function buildToReview(data: DashboardData, limit = 5): ToReviewItem[] {
       kind: 'cv',
       created_at: c.created_at,
       candidateName: knownCandidateName(c.extracted_data),
+      status: c.status,
       ...entry,
     });
   }

@@ -99,3 +99,40 @@ Build de production ; Safari, Firefox, tactile ; largeurs intermédiaires (768, 
 « fresh eye » sur r17. Finitions restantes : le relais du fichier qui vole en 01 (a-M1), la
 pastille d'ouverture mi-roulée (a-M3), le bouton « ⋯ » qui dépasse de quelques pixels à droite
 des puces compactes (01, 02), le saut de ~4 px des lignes qui se croisent en 03.
+
+## r30 (2026-12-04) : les deux cartes « Bientôt » deviennent des scènes
+
+Composants : `prospect-stage.tsx` (prospection) et `assistant-stage.tsx` (assistant Claude), styles
+`soon.css`, montés dans `.eg-frost__ui--scene` des cartes de `landing.tsx`. Ils remplacent les pièces
+Aceternity de r29 (card-stack, typewriter, meteors) : la mini-interface d'une carte est une scène, pas un
+effet. Les deux sont `fluid` (largeur de la carte, hauteur fixe en CSS : 248 et 300), jouent une fois à
+l'apparition, poster = l'état final.
+
+- **Prospection** (gold `payout-flow` pour le rythme ; `Row` du kit pour chaque ligne, dans une carte de
+  la page) : trois lignes arrivent en pli « drop » à 260 ms, la troisième en barres et initiales (du
+  remplissage : elle file sous le pied de la scène, seul le remplissage se coupe). Le pli du brouillon
+  s'ouvre un temps avant que les mots arrivent (ouvert et rempli dans la même frame, il se mesurait faux
+  puis sautait ; de même, un pli dans un pli se mesurait sur une ligne). Le brouillon s'écrit mot à mot
+  déjà en place (`Stream`), puis le statut roule « À rédiger » → « Message prêt » et la coche se remplit.
+  Mots réels : les trois fonctions et leurs entreprises (exemples déjà sur la page), le brouillon.
+- **Assistant** (gold `ai-chat`, copié tel quel : une colonne simple, pas de `Thread`, dont le glissé se
+  mesurait mal dans une scène fluide, et ses bulles « me » se perdaient sur le papier) : un tour passé
+  en barres, la question tapée dans le composeur (`Field`) puis posée en bulle azur-lavande (pli « drop »
+  par le bas), « Réflexion », la réponse mot à mot déjà en place, la source Esneo en dernier. Mots réels :
+  la question, la réponse (le positionnement de Camille, déjà sur la page), la source.
+
+**Filmé** (`film.mjs --gate`, page réelle `#bientot`, 1440 et 390) : à 1440, il ne reste que les six
+`kit override` (`.ss-avatar`, `.ss-check__fill`, `.ss-row*` : fausses alertes, Next regroupe le CSS du
+kit et de l'app, comme en r16 et r19) et deux `uneven gutters` sur l'article de la carte (la mise en
+page de la page, pas la scène). Les `jump` de typage sont marqués `[type]`.
+
+**Corrigé au passage** sur les scènes existantes (mêmes films) : le héros ne « marche plus dans sa
+boîte » (puces, commandes et bouton gardent une couche ; le bouton inactif a un filet plein, le pointillé
+rampait au changement du compteur ; le compteur a la hauteur de ses lettres) ; les tuiles du bento gardent
+une couche (bt-step, bandeau, e-mails, confiance). EncryptedText et Meteors (r29) rendaient un texte ou
+des délais tirés au sort côté serveur : erreurs d'hydratation, corrigées (texte en clair avant hydratation ;
+météores retirés).
+
+**Non vérifié** : un vrai pointeur (voir mémoire), Safari et Firefox, le fondu du pied de la scène sur un
+écran à faible contraste ; la ligne `near-empty frames` du bento (le retour au départ, `data-rewind`) et
+celle de la prospection pendant le brouillon n'ont pas été vues à l'image.

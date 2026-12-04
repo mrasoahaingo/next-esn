@@ -1,6 +1,5 @@
 'use client';
 
-import { useState } from 'react';
 import { AlertTriangle, Briefcase, ChevronDown, Gauge, Wrench } from 'lucide-react';
 import type { PositioningAnalysis } from '@/lib/schema';
 import type { PositioningAnalysisStreamMeta } from '@/lib/types/positioning-analysis-stream';
@@ -8,31 +7,23 @@ import { SectionShell } from '@/app/review/components/SectionShell';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table';
-import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
 } from '@/components/ui/tooltip';
 import { Panel, PanelBody, PanelHeader } from '@/components/app/panel';
 import { StatusBadge } from '@/components/app/status-badge';
-import { scoreToneText } from '@/lib/utils/score-tone';
 import type { PositioningRecruiterAnswerEntry } from '@/lib/services/positioning.service';
 import { AiGenerationInfoIcon } from '@/components/ai/ai-generation-info';
 import { cn } from '@/lib/utils';
 import { countStrongSkills } from './matching-readout';
+import { ScoreGauge } from './ScoreGauge';
+import { SkillPoint } from './SkillPoint';
 import {
   confidenceBadge,
   experienceRelevanceBadge,
   formatCount,
   formatStrongSkillsCount,
-  skillRelevanceBadge,
 } from './relevance-badge';
 
 interface AnalysisViewProps {
@@ -58,6 +49,8 @@ interface AnalysisViewProps {
   /** Lien vers le positionnement (historique dans l’onglet dédié). */
   aiInfoHistoryHref?: string | null;
   aiInfoHistoryLinkLabel?: string | null;
+  /** Nom du fichier du CV d'origine, affiché avec chaque citation (r32). */
+  cvFileName?: string | null;
 }
 
 type SectionStatus = 'pending' | 'streaming' | 'done';
@@ -222,64 +215,6 @@ function RecruiterContextFooter({
   );
 }
 
-type SkillMatch = NonNullable<PositioningAnalysis['skillMatches']>[number];
-
-/** Une ligne du tableau des compétences : commentaire sur une ligne, dépliable (note détaillée). */
-function SkillRow({ skill }: { skill: Partial<SkillMatch> }) {
-  const [open, setOpen] = useState(false);
-  const badge = skillRelevanceBadge(skill.relevance);
-  const comment = skill.comment?.trim() ?? '';
-  const note = skill.note?.trim() ?? '';
-  const expandable = !!note || comment.length > 80;
-
-  return (
-    <TableRow
-      className={cn(expandable && 'cursor-pointer', open && 'bg-muted/30 hover:bg-muted/30')}
-      onClick={expandable ? () => setOpen((v) => !v) : undefined}
-      aria-expanded={expandable ? open : undefined}
-    >
-      <TableCell className="w-[34%] min-w-48 whitespace-normal pl-4 align-top text-sm font-medium text-foreground">
-        {skill.skill}
-      </TableCell>
-      <TableCell className="align-top">
-        {badge ? <StatusBadge tone={badge.tone}>{badge.label}</StatusBadge> : null}
-      </TableCell>
-      <TableCell className="w-full max-w-0 align-top">
-        {comment ? (
-          <p className={cn('text-sm text-muted-foreground', open ? 'whitespace-normal' : 'truncate')}>
-            {comment}
-          </p>
-        ) : null}
-        {open && note ? (
-          <p className="mt-1.5 whitespace-normal text-xs leading-relaxed text-muted-foreground">{note}</p>
-        ) : null}
-      </TableCell>
-      <TableCell className="pr-3 align-top">
-        {expandable ? (
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon-xs"
-            aria-expanded={open}
-            aria-label={open ? 'Masquer le détail' : 'Afficher le détail'}
-            className="text-muted-foreground"
-            onClick={(e) => {
-              e.stopPropagation();
-              setOpen((v) => !v);
-            }}
-          >
-            <ChevronDown
-              className={cn(
-                'transition-transform duration-[220ms] ease-out motion-reduce:transition-none',
-                open && 'rotate-180',
-              )}
-            />
-          </Button>
-        ) : null}
-      </TableCell>
-    </TableRow>
-  );
-}
 
 /**
  * Résultats de l'analyse en quatre panneaux (DESIGN.md § Révision v2) : Score en deux
@@ -301,11 +236,11 @@ export function AnalysisView({
   modelsByTask,
   aiInfoHistoryHref,
   aiInfoHistoryLinkLabel,
+  cvFileName,
 }: AnalysisViewProps) {
   if (!analysis && !isAnalyzing) return null;
 
   const score = analysis?.matchScore;
-  const scoreClass = score != null ? scoreToneText(score) : 'text-muted-foreground';
   const confidence = confidenceBadge(analysis?.matchScoreConfidence);
   const confidenceNote = analysis?.matchScoreConfidenceNote?.trim();
 
@@ -366,17 +301,7 @@ export function AnalysisView({
           <SectionShell status={scoreStatus} label="Calcul du score…">
             <div className="grid gap-4 sm:grid-cols-[auto_minmax(0,1fr)] sm:gap-6">
               <div className="flex flex-col items-start gap-2.5">
-                <div className="flex items-baseline gap-1.5">
-                  <span
-                    className={cn(
-                      'font-mono text-4xl font-semibold leading-none tabular-nums tracking-[-0.01em]',
-                      scoreClass,
-                    )}
-                  >
-                    {score != null ? score : '—'}
-                  </span>
-                  <span className="font-mono text-xs tabular-nums text-muted-foreground">/ 100</span>
-                </div>
+                <ScoreGauge score={score} confidence={analysis?.matchScoreConfidence} />
                 <Tooltip>
                   <TooltipTrigger
                     render={<StatusBadge tone={confidence.tone} className="cursor-help" tabIndex={0} />}
@@ -430,23 +355,13 @@ export function AnalysisView({
             {skills.length === 0 ? (
               <p className="px-4 py-3 text-sm text-muted-foreground">Aucune compétence évaluée.</p>
             ) : (
-              <Table>
-                <TableHeader>
-                  <TableRow className="hover:bg-transparent">
-                    <TableHead className="w-[34%] min-w-48 pl-4 text-xs text-muted-foreground">Compétence</TableHead>
-                    <TableHead className="text-xs text-muted-foreground">Niveau</TableHead>
-                    <TableHead className="w-full text-xs text-muted-foreground">Commentaire</TableHead>
-                    <TableHead className="pr-3">
-                      <span className="sr-only">Détail</span>
-                    </TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {skills.map((sm, i) => (
-                    <SkillRow key={`${sm.skill ?? ''}-${i}`} skill={sm} />
-                  ))}
-                </TableBody>
-              </Table>
+              /* r32 : chaque compétence est un point relu comme dans la fenêtre du héros de la
+                 landing : pastille, compétence, commentaire, la citation du CV sur une ligne. */
+              <ul className="divide-y divide-border">
+                {skills.map((sm, i) => (
+                  <SkillPoint key={`${sm.skill ?? ''}-${i}`} skill={sm} cvFileName={cvFileName} />
+                ))}
+              </ul>
             )}
           </SectionShell>
         </PanelBody>

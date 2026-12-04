@@ -1,5 +1,41 @@
 [
   {
+    "date": "2026-12-04",
+    "scope": "landing",
+    "genre": "modern-minimal (soft glass, light)",
+    "macrostructure": "Workbench + Bento strip (unchanged)",
+    "theme": "custom « Verre doux » (unchanged) — r29: 25 more @aceternity components rewritten on the tokens (29 total), user asked for the maximum",
+    "theme_axes": "light / grotesk-sans (Albert Sans + Geist) / cool (azur)",
+    "enrichment": "Tier A stageshow + @aceternity: sticky-banner, liquid-glass, flip-words, hero-highlight, text-generate, spotlight, magnetic, infinite-moving-cards, card-hover-effect, 3d-card, background-gradient, tracing-beam, bento-grid, encrypted-text, evervault, world-map, tooltip-card, card-stack, typewriter, meteors, aurora, cover, moving-border, floating-dock, sparkles",
+    "nav": "N10 floating-on-scroll-morph (unchanged)",
+    "footer": "sober + floating-dock + sparkles",
+    "brief": "Esneo · landing r29 : le maximum de composants Aceternity sur les jetons « Verre doux »"
+  },
+  {
+    "date": "2026-12-04",
+    "scope": "landing",
+    "genre": "modern-minimal (soft glass, light)",
+    "macrostructure": "Workbench + Bento strip (unchanged, r19)",
+    "theme": "custom « Verre doux » (unchanged, r23–r27) — r28 adds four Aceternity components rewritten on the tokens",
+    "theme_axes": "light / grotesk-sans (Albert Sans + Geist) / cool (azur)",
+    "enrichment": "Tier A — existing stageshow; plus @aceternity glowing-effect (bento rims), hover-border-gradient (hero pill glint), wobble-card (« Bientôt »), pointer-highlight (trust h2)",
+    "nav": "N10 floating-on-scroll-morph (unchanged)",
+    "footer": "sober (unchanged)",
+    "brief": "Esneo · landing r28 : éléments Aceternity (registre @aceternity via shadcn) intégrés sur les jetons « Verre doux »"
+  },
+  {
+    "date": "2026-11-27",
+    "scope": "landing",
+    "genre": "atmospheric",
+    "macrostructure": "Workbench + Bento strip (hero and strip 2/3 + 1/3, then 3)",
+    "theme": "studied-DNA (source: https://fivemetrics.io/ primary; stripe.com bento) on the existing « Verre de nuit » tokens",
+    "theme_axes": "dark / grotesk-sans (Albert Sans + Geist) / cool (azur)",
+    "enrichment": "Tier A — stageshow: hero window with a stack behind and two straddling satellites; five animated DOM tiles",
+    "nav": "N10 floating-on-scroll-morph (unchanged)",
+    "footer": "sober (unchanged)",
+    "brief": "Esneo · landing r19 : héros à satellites et pile façon fivemetrics + bento animé « Produit » sous le héros"
+  },
+  {
     "date": "2026-11-24",
     "scope": "app",
     "genre": "modern-minimal",

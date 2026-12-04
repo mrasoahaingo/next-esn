@@ -11,6 +11,8 @@ export interface CvListCandidate {
   status: string;
   /** Présent seulement si l'API le renvoie : conditionne le bouton d'annulation. */
   workflow_run_id?: string | null;
+  /** Cause du dernier échec (étape et message), pour la colonne d'état. */
+  workflow_last_error?: { stepKey?: string; message?: string } | null;
   extracted_data: {
     personalInfo?: { firstName?: string; lastName?: string; title?: string };
   } | null;

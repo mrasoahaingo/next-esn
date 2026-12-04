@@ -11,6 +11,28 @@ import { TourProgress } from '@/components/landing/tour-progress';
 import { LandingFaq } from '@/components/landing/landing-faq';
 import { EsneoFullLogo } from '@/components/esneo-full-logo';
 import { TourStage } from '@/components/landing/stage/tour-stage';
+import { LandingBento } from '@/components/landing/bento/landing-bento';
+import { HoverBorderGradient } from '@/components/ui/hover-border-gradient';
+import { PointerHighlight } from '@/components/ui/pointer-highlight';
+import { WobbleCard } from '@/components/ui/wobble-card';
+import { HeroHighlight } from '@/components/ui/hero-highlight';
+import { ProspectStage } from '@/components/landing/stage/prospect-stage';
+import { AssistantStage } from '@/components/landing/stage/assistant-stage';
+import {
+  FactsBoard,
+  FooterDock,
+  FooterSparkles,
+  HeroBanner,
+  HeroKicker,
+  HeroLead,
+  HeroQuiet,
+  HeroSpot,
+  HeroTitle,
+  RubricMarquee,
+  StatusHalo,
+  TrustClaims,
+  TrustPhoto,
+} from '@/components/landing/ace/ace';
 
 /* Photo existante (brut .media/esneo/fin-1.png, converti sans retouche en
  * public/media/esneo/face-a-face.webp) : le face-à-face que l'outil libère. */
@@ -34,25 +56,6 @@ import '@/app/landing.css';
  *   lib/llm/constants.ts:2 (GPT-6 Luna) ;
  * - suppression : app/api/candidates/[id]/route.ts (positionnements, fiche et PDF d'origine — correctif du PDF
  *   apporté en parallèle par l'orchestrateur). */
-const FACTS: ReadonlyArray<{ lead: string; body: string }> = [
-  {
-    lead: 'Un espace par organisation.',
-    body: 'Fiches, missions et positionnements sont rattachés à votre organisation. Les CV d’origine sont rangés dans un stockage privé, lisible par votre seule équipe.',
-  },
-  {
-    lead: 'Des droits par rôle.',
-    body: 'Administrateur ou membre. Gérer l’équipe et les réglages de l’organisation reste réservé aux administrateurs.',
-  },
-  {
-    lead: 'Le chemin vers l’IA.',
-    body: 'Pour l’extraction, l’analyse et la rédaction, le CV est envoyé à GPT-6 Luna (OpenAI), via la passerelle de Vercel, avec inférence en Europe et sans conservation des données par le fournisseur. C’est le modèle par défaut ; Esneo le règle tâche par tâche.',
-  },
-  {
-    lead: 'Supprimer, vraiment.',
-    body: 'Vous supprimez une fiche quand vous voulez, y compris le PDF d’origine et tous ses positionnements.',
-  },
-];
-
 const STEPS = [
   {
     n: '01',
@@ -125,38 +128,41 @@ export function Landing(): React.JSX.Element {
         {/* ─── Héros (tasteskill 2.5.1, tirage hero: split) : le texte sur cinq
             colonnes, la fenêtre du produit sur six, une carte posée dessous ──── */}
         <section className="eg-hero hero hero--split" data-enter aria-labelledby="eg-h1">
-          {/* Fond abstrait, sans photo : aurores azur qui dérivent lentement, trame de
-              points en haut, grille au sol en perspective, grain (voir .eg-hero__bg). Décor. */}
-          <div className="eg-hero__bg" aria-hidden>
-            <span className="eg-hero__aurora" />
-            <span className="eg-hero__floor" />
-          </div>
+          {/* r29 : projecteur (spotlight) sous le contenu, nappe de points suiveuse (hero-highlight) autour. */}
+          <HeroSpot />
+          <HeroHighlight containerClassName="eg-hh block h-full bg-transparent" className="eg-hh__in">
           <div className="eg-wrap wrap">
+            <HeroBanner />
             <div className="eg-hero__grid grid hero__grid hero-text">
               <div className="eg-hero__text hero__text span-5">
-                <p className="eg-hero__kicker hero__kicker">Logiciel de positionnement pour ESN et cabinets de recrutement</p>
-                <h1 id="eg-h1" className="eg-hero__h1">Vous choisissez le profil. Esneo fait le dossier.</h1>
-                <p className="eg-hero__lead hero__lead">
-                  {fr('Déposez un CV en PDF ou Word et la fiche de poste : Esneo rend un score sur 100, chaque point cité dans le CV.')}
-                </p>
+                <HeroKicker />
+                <h1 id="eg-h1" className="eg-hero__h1">
+                  <HeroTitle />
+                </h1>
+                <HeroLead text="Déposez un CV en PDF ou Word et la fiche de poste : Esneo rend un score sur 100, chaque point cité dans le CV." />
                 <div className="eg-hero__actions btn-row">
-                  <AuthSwitch
-                    signedOut={
-                      <Link href="/sign-up" className="eg-btn eg-btn--primary btn btn--primary">
-                        Essayer sur vos CV
-                        <ArrowRight aria-hidden />
-                      </Link>
-                    }
-                    signedIn={
-                      <Link href="/dashboard" className="eg-btn eg-btn--primary btn btn--primary">
-                        Ouvrir l’app
-                        <ArrowRight aria-hidden />
-                      </Link>
-                    }
-                  />
-                  <a href="#fonctionnement" className="eg-btn eg-btn--quiet btn btn--secondary">
-                    Voir comment ça marche
-                  </a>
+                  {/* r28 : un glint lent fait le tour du liseré de la pilule (Aceternity hover-border-gradient). */}
+                  <HoverBorderGradient>
+                    <AuthSwitch
+                      signedOut={
+                        <Link href="/sign-up" className="eg-btn eg-btn--primary btn btn--primary">
+                          Essayer sur vos CV
+                          <ArrowRight aria-hidden />
+                        </Link>
+                      }
+                      signedIn={
+                        <Link href="/dashboard" className="eg-btn eg-btn--primary btn btn--primary">
+                          Ouvrir l’app
+                          <ArrowRight aria-hidden />
+                        </Link>
+                      }
+                    />
+                  </HoverBorderGradient>
+                  <HeroQuiet>
+                    <a href="#fonctionnement" className="eg-btn eg-btn--quiet btn btn--secondary">
+                      Voir comment ça marche
+                    </a>
+                  </HeroQuiet>
                 </div>
                 <AuthSwitch signedOut={<p className="eg-hero__fine">Sans carte bancaire.</p>} signedIn={null} />
               </div>
@@ -170,13 +176,13 @@ export function Landing(): React.JSX.Element {
               </div>
             </div>
           </div>
-          {/* Flou progressif au bas du héros, à plat, hors du plan incliné, sur
-              toute la largeur (hero-stage.css) : deux couches de verre. */}
-          <div className="eg-hero__haze" aria-hidden>
-            <span />
-            <span />
-          </div>
+          </HeroHighlight>
         </section>
+
+        <RubricMarquee />
+
+        {/* ─── Produit : cinq tuiles, une mini-scène par fait (r19) ─────────── */}
+        <LandingBento />
 
         {/* ─── Visite guidée : quatre écrans numérotés, reliés par un fil ───── */}
         <section id="fonctionnement" className="eg-tour" aria-labelledby="eg-tour-h">
@@ -214,42 +220,23 @@ export function Landing(): React.JSX.Element {
           <div className="eg-wrap eg-trust__grid">
             <div className="eg-trust__copy">
               <h2 id="eg-trust-h" className="eg-h2">
-                {fr('L’IA propose, vous validez.')}
+                {/* r28 : un cadre se trace autour du geste du lecteur, un curseur se pose (Aceternity pointer-highlight). */}
+                {fr('L’IA propose,')}{' '}
+                <PointerHighlight as="span">
+                  <span className="eg-ph__text">vous validez</span>
+                </PointerHighlight>
+                .
               </h2>
               <p className="eg-sub">{fr('Vous voyez tout ce qui tourne, et rien n’est définitif sans vous.')}</p>
-              <dl className="eg-claims">
-                <div>
-                  <dt>Des statuts visibles</dt>
-                  <dd>{fr('Extraction, analyse, génération : chaque traitement dit où il en est.')}</dd>
-                </div>
-                <div>
-                  <dt>Aucun doublon lancé en silence</dt>
-                  <dd>
-                    {fr('Tant qu’un traitement tourne, son bouton reste bloqué ; après un rechargement, c’est le même qui continue.')}
-                  </dd>
-                </div>
-                <div>
-                  <dt>Des erreurs avec leur cause</dt>
-                  <dd>{fr('Un échec s’affiche avec sa raison et un bouton pour réessayer. Le CV d’origine reste intact.')}</dd>
-                </div>
-                <div>
-                  <dt>Rien ne part sans relecture</dt>
-                  <dd>{fr('CV adapté et e-mails restent des brouillons jusqu’à votre validation.')}</dd>
-                </div>
-              </dl>
+              {/* r29 : les engagements en cartes à halo glissant (card-hover-effect). */}
+              <TrustClaims />
             </div>
             <div className="eg-trust__shot">
-              <figure className="eg-trust__photo">
-                <Image
-                  src={PHOTOS.staffing.src}
-                  alt={PHOTOS.staffing.alt}
-                  width={PHOTOS.staffing.width}
-                  height={PHOTOS.staffing.height}
-                  sizes="(min-width: 60rem) 700px, 100vw"
-                />
-                <figcaption className="eg-credit">Photographie générée par IA, personnes fictives</figcaption>
-              </figure>
-              <StatusWindow />
+              {/* r29 : photo inclinable (3d-card), fenêtre de suivi dans un halo pastel (background-gradient). */}
+              <TrustPhoto />
+              <StatusHalo>
+                <StatusWindow />
+              </StatusHalo>
               <p className="eg-note">{fr('Essayez « Réessayer » sur la ligne en échec')}</p>
             </div>
           </div>
@@ -262,14 +249,9 @@ export function Landing(): React.JSX.Element {
               <h2 id="eg-data-h" className="eg-h2">
                 Ce que deviennent vos CV.
               </h2>
-              <ul className="eg-facts">
-                {FACTS.map((f) => (
-                  <li key={f.lead} className="eg-fact">
-                    <p className="eg-fact__lead">{fr(f.lead)}</p>
-                    <p className="eg-fact__body">{fr(f.body)}</p>
-                  </li>
-                ))}
-              </ul>
+              {/* r29 : faits en grille (bento-grid), titres déchiffrés (encrypted-text), fil lumineux (tracing-beam),
+                  pastille « Privé » (evervault-card), carte du monde (world-map), terme expliqué (tooltip-card). */}
+              <FactsBoard />
             </div>
           </div>
         </section>
@@ -284,22 +266,11 @@ export function Landing(): React.JSX.Element {
               <p className="eg-sub">Deux chantiers en cours. Ils ne sont pas encore disponibles.</p>
             </div>
             <div className="eg-soon__grid">
-              <article className="eg-frost eg-frost--prospect" aria-labelledby="eg-soon-1">
-                <div className="eg-frost__ui" aria-hidden>
-                  {[
-                    { n: 'Directrice des achats IT', c: 'Assureur, La Défense', s: 'À contacter' },
-                    { n: 'Responsable delivery', c: 'Banque de détail, Lyon', s: 'Message prêt' },
-                    { n: 'CTO', c: 'Éditeur SaaS, Nantes', s: 'À relire' },
-                  ].map((r) => (
-                    <span key={r.n} className="eg-mini-row">
-                      <span className="eg-mini-avatar" />
-                      <span className="eg-mini-text">
-                        <span className="eg-mini-name">{r.n}</span>
-                        <span className="eg-mini-sub">{fr(r.c)}</span>
-                      </span>
-                      <span className="eg-mini-chip">{r.s}</span>
-                    </span>
-                  ))}
+              {/* r28 : les deux cartes suivent le pointeur, leur contenu part en sens inverse (Aceternity wobble-card). */}
+              <WobbleCard as="article" containerClassName="eg-frost eg-frost--prospect" className="eg-frost__inner" aria-labelledby="eg-soon-1">
+                <div className="eg-frost__ui eg-frost__ui--scene" aria-hidden>
+                  {/* r30 : scène stageshow (components/landing/stage/prospect-stage.tsx). */}
+                  <ProspectStage />
                 </div>
                 <div className="eg-frost__pane" aria-hidden />
                 <div className="eg-frost__body">
@@ -313,17 +284,12 @@ export function Landing(): React.JSX.Element {
                     )}
                   </p>
                 </div>
-              </article>
+              </WobbleCard>
 
-              <article className="eg-frost eg-frost--claude" aria-labelledby="eg-soon-2">
-                <div className="eg-frost__ui eg-frost__ui--link" aria-hidden>
-                  <span className="eg-link-node">Claude</span>
-                  <span className="eg-link-line">
-                    <span className="eg-link-label">MCP</span>
-                  </span>
-                  <span className="eg-link-node eg-link-node--esneo">esneo</span>
-                  <span className="eg-chat eg-chat--ask">{fr('Positionnements de Camille ?')}</span>
-                  <span className="eg-chat">{fr('Un en cours : Tech lead Java, 84/100, CV adapté à relire.')}</span>
+              <WobbleCard as="article" containerClassName="eg-frost eg-frost--claude" className="eg-frost__inner" aria-labelledby="eg-soon-2">
+                <div className="eg-frost__ui eg-frost__ui--scene" aria-hidden>
+                  {/* r30 : scène stageshow (components/landing/stage/assistant-stage.tsx). */}
+                  <AssistantStage />
                 </div>
                 <div className="eg-frost__pane" aria-hidden />
                 <div className="eg-frost__body">
@@ -334,7 +300,7 @@ export function Landing(): React.JSX.Element {
                   <p className="eg-frost__via">via un connecteur (MCP)</p>
                   <p>{fr('Retrouver vos fiches, vos missions et vos positionnements depuis votre assistant.')}</p>
                 </div>
-              </article>
+              </WobbleCard>
             </div>
           </div>
         </section>
@@ -351,6 +317,7 @@ export function Landing(): React.JSX.Element {
 
         {/* ─── Action finale : verre teinté azur, la suite en clair ─────────── */}
         <section className="eg-final" aria-labelledby="eg-final-h">
+          {/* r30 : section finale sans effet (décision utilisateur), telle qu'en r28. */}
           <div className="eg-wrap">
             <div className="eg-glass eg-glass--azur eg-final__inner">
               <div className="eg-final__copy">
@@ -401,6 +368,8 @@ export function Landing(): React.JSX.Element {
               {fr('L’outil des ESN et des cabinets : CV, fiches de poste, positionnements.')}
             </p>
           </div>
+          {/* r29 : les quatre sections en dock (floating-dock). */}
+          <FooterDock />
           <nav className="eg-foot__links" aria-label="Pied de page">
             <a href="#fonctionnement">Fonctionnement</a>
             <a href="#fiabilite">Fiabilité</a>
@@ -422,6 +391,12 @@ export function Landing(): React.JSX.Element {
             {fr('Photographies générées par IA, personnes fictives · Candidats, consultants et missions affichés : exemples fictifs.')}
           </p>
           <p>© 2026 Esneo</p>
+        </div>
+        {/* Le mot-symbole géant, fondu, sous le pied (r23). Décor. */}
+        <div className="eg-foot__mark" aria-hidden>
+          {/* r29 : étincelles azur (sparkles) derrière le mot-symbole. */}
+          <FooterSparkles />
+          <EsneoFullLogo title="" aria-hidden />
         </div>
       </footer>
     </div>

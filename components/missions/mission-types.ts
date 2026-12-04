@@ -58,6 +58,8 @@ export interface MissionPositioning {
   ai_analysis_models?: unknown;
   analysis: {
     matchScore?: number;
+    /** Fiabilité du score (absente sur les analyses anciennes). */
+    matchScoreConfidence?: 'low' | 'medium' | 'high';
     matchSummary?: string;
     skillMatches?: SkillMatch[];
     experienceRelevance?: ExperienceRelevance[];

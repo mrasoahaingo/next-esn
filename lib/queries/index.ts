@@ -1,5 +1,5 @@
 export { queryKeys } from './keys';
-export { useCandidates, useCandidate, useUpdateCandidate, useDeleteCandidate, useUploadCv } from './candidates';
+export { useCandidates, useCandidate, useUpdateCandidate, useDeleteCandidate, useUploadCv, useRetryExtraction } from './candidates';
 export {
   useMissions,
   useMission,

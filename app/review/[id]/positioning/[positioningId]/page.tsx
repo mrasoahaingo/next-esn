@@ -78,6 +78,7 @@ import { Spinner } from '@/components/ui/spinner';
 import { Trash2 } from 'lucide-react';
 import { Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip';
 import { PageHeader } from '@/components/app/page-header';
+import { cvFileNameOf } from './components/skill-point';
 import { PdfPreview } from '@/app/review/components/PdfPreview';
 import { JobInput } from './components/JobInput';
 import { AnalysisView } from './components/AnalysisView';
@@ -146,6 +147,7 @@ export default function PositioningWizardPage() {
 
   const { data: positioningData } = usePositioning(positioningIdParam);
   const { data: candidateData } = useCandidate(candidateId);
+  const cvFileName = cvFileNameOf(candidateData?.original_file_url);
 
   const isServerAnalyzing = positioningData?.status === 'analyzing';
   const isServerGenerating = positioningData?.status === 'generating';
@@ -1251,6 +1253,7 @@ export default function PositioningWizardPage() {
                   modelsByTask={analysisModelsSnapshot?.byTask}
                   aiInfoHistoryHref={`/review/${candidateId}/positioning/${positioningIdParam}`}
                   aiInfoHistoryLinkLabel="Positionnement et historique"
+                  cvFileName={cvFileName}
                 />
               )}
 
@@ -1260,6 +1263,7 @@ export default function PositioningWizardPage() {
                   <AnalysisView
                     analysis={analysis}
                     isAnalyzing={false}
+                    cvFileName={cvFileName}
                     onReAnalyze={handleReAnalyze}
                     reAnalyzeDisabled={!canRunPositioningAnalysis || updatePositioning.isPending}
                     analysisSnapshotRecruiterEntries={analysisSnapshotRecruiterEntries}

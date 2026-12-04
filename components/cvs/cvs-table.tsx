@@ -11,8 +11,10 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { PanelEmpty } from '@/components/dashboard/panel-empty';
 import { formatRelativeDate } from '@/components/dashboard/dashboard-format';
 import { scoreToneText } from '@/lib/utils/score-tone';
+import { ScoreValue } from '@/components/app/score-value';
 import { cn } from '@/lib/utils';
-import { cvStatus, isCvWorkflowRunning, isPositioningWorkflowRunning, positioningStatus } from './cv-status';
+import { isCvWorkflowRunning, isPositioningWorkflowRunning, positioningStatus } from './cv-status';
+import { CvStepTrack } from './cv-step-track';
 import {
   candidateDate,
   candidateName,
@@ -42,6 +44,10 @@ export type CvsTableProps = {
   onCancelCv: (c: CvListCandidate) => void;
   onCancelPositioning: (p: CvListPositioning) => void;
   isCancelling: boolean;
+  /** Relance l'extraction d'un CV en échec, depuis sa ligne (r31). */
+  onRetryCv: (c: CvListCandidate) => void;
+  /** Identifiant du CV dont la relance est en cours, s'il y en a un. */
+  retryingId: string | null;
   /** La recherche ou le filtre ne laisse rien passer. */
   onClearFilters: () => void;
 };
@@ -162,6 +168,8 @@ function DesktopTable({
   onCancelCv,
   onCancelPositioning,
   isCancelling,
+  onRetryCv,
+  retryingId,
 }: CvsTableProps): React.JSX.Element {
   const router = useRouter();
 
@@ -171,7 +179,7 @@ function DesktopTable({
         <TableRow className="hover:bg-transparent">
           <TableHead className="h-9 w-10 pl-3" aria-label="Déplier" />
           <TableHead className="h-9 text-xs text-muted-foreground">Candidat</TableHead>
-          <TableHead className="h-9 text-xs text-muted-foreground">Statut</TableHead>
+          <TableHead className="h-9 text-xs text-muted-foreground">État</TableHead>
           <TableHead className="h-9 text-xs text-muted-foreground">Positionnements</TableHead>
           <TableHead className="h-9 text-xs text-muted-foreground">Mis à jour</TableHead>
           <TableHead className="h-9 pr-3 text-right text-xs text-muted-foreground">Actions</TableHead>
@@ -181,7 +189,6 @@ function DesktopTable({
         {candidates.map((c) => {
           const name = candidateName(c);
           const title = candidateTitle(c);
-          const status = cvStatus(c.status);
           const href = `/review/${c.id}`;
           const positionings = positioningsByCandidate.get(c.id) ?? [];
           const isExpanded = expanded.has(c.id);
@@ -206,10 +213,14 @@ function DesktopTable({
                   </span>
                 </span>
               </TableCell>
-              <TableCell className="py-2">
-                <StatusBadge tone={status.tone} pulse={status.pulse}>
-                  {status.label}
-                </StatusBadge>
+              <TableCell className="max-w-64 py-2">
+                {/* r31 : la piste d'état (trois étapes nommées), à la place de la pastille. */}
+                <CvStepTrack
+                  status={c.status}
+                  error={c.workflow_last_error}
+                  onRetry={() => onRetryCv(c)}
+                  retryPending={retryingId === c.id}
+                />
               </TableCell>
               <TableCell className="py-2">
                 <PositioningSummary positionings={positionings} />
@@ -256,16 +267,8 @@ function DesktopTable({
                             {pStatus.label}
                           </StatusBadge>
                         </TableCell>
-                        <TableCell className="py-2 font-mono text-xs tabular-nums">
-                          {score != null ? (
-                            <span className={cn('font-semibold', scoreToneText(score))}>
-                              <span className="sr-only">Score </span>
-                              {score}
-                              <span className="sr-only"> sur 100</span>
-                            </span>
-                          ) : (
-                            <span className="text-muted-foreground">—</span>
-                          )}
+                        <TableCell className="py-2">
+                          <ScoreValue score={score} size="xs" />
                         </TableCell>
                         <TableCell className="py-2 font-mono text-xs tabular-nums text-muted-foreground">
                           <time dateTime={p.created_at}>{formatRelativeDate(p.created_at)}</time>
@@ -308,13 +311,14 @@ function MobileList({
   onCancelCv,
   onCancelPositioning,
   isCancelling,
+  onRetryCv,
+  retryingId,
 }: CvsTableProps): React.JSX.Element {
   return (
     <ul className="divide-y divide-border">
       {candidates.map((c) => {
         const name = candidateName(c);
         const title = candidateTitle(c);
-        const status = cvStatus(c.status);
         const href = `/review/${c.id}`;
         const positionings = positioningsByCandidate.get(c.id) ?? [];
         const isExpanded = expanded.has(c.id);
@@ -331,10 +335,15 @@ function MobileList({
                     {name}
                     {title ? <span className="block truncate text-xs font-normal text-muted-foreground">{title}</span> : null}
                   </Link>
-                  <StatusBadge tone={status.tone} pulse={status.pulse}>
-                    {status.label}
-                  </StatusBadge>
                 </div>
+                {/* r31 : la piste d'état sous le nom, avec sa cause et « Réessayer » en échec. */}
+                <CvStepTrack
+                  status={c.status}
+                  error={c.workflow_last_error}
+                  onRetry={() => onRetryCv(c)}
+                  retryPending={retryingId === c.id}
+                  className="mt-1"
+                />
                 <div className="mt-1 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
                   <span className="flex items-center gap-2 font-mono text-xs tabular-nums text-muted-foreground">
                     <PositioningSummary positionings={positionings} />
@@ -361,13 +370,7 @@ function MobileList({
                   return (
                     <li key={p.id} className="flex items-center gap-2 py-2">
                       <Link href={`/review/${c.id}/positioning/${p.id}`} className={cn(SUB_LINK, 'min-h-9 flex-1')}>
-                        {score != null ? (
-                          <span className={cn('w-7 shrink-0 font-mono text-sm font-semibold tabular-nums', scoreToneText(score))}>
-                            {score}
-                          </span>
-                        ) : (
-                          <span className="w-7 shrink-0 font-mono text-sm text-muted-foreground">—</span>
-                        )}
+                        <ScoreValue score={score} className="w-7 shrink-0" />
                         <span className="truncate text-sm">{positioningLabel(p)}</span>
                       </Link>
                       <StatusBadge tone={pStatus.tone} pulse={pStatus.pulse}>

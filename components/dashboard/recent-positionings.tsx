@@ -9,7 +9,7 @@ import { StatusBadge } from '@/components/app/status-badge';
 import { buttonVariants } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { positioningStatus } from '@/components/cvs/cv-status';
-import { scoreToneText } from '@/lib/utils/score-tone';
+import { ScoreValue } from '@/components/app/score-value';
 import { cn } from '@/lib/utils';
 import {
   candidateDisplayName,
@@ -97,12 +97,8 @@ export function RecentPositionings({
                     <TableCell className="w-full max-w-0 py-2.5 text-muted-foreground">
                       <span className="block truncate">{jobTitleFromDescription(p.job_description, 80)}</span>
                     </TableCell>
-                    <TableCell
-                      className={cn('py-2.5 text-right font-mono text-sm font-semibold tabular-nums', scoreToneText(score))}
-                    >
-                      <span className="sr-only">Score </span>
-                      {score}
-                      <span className="sr-only"> sur 100</span>
+                    <TableCell className="py-2.5 text-right">
+                      <ScoreValue score={score} />
                     </TableCell>
                     <TableCell className="py-2.5">
                       <StatusBadge tone={status.tone} pulse={status.pulse}>

@@ -4,8 +4,8 @@ milestone: v1.3
 milestone_name: Prospection
 status: parked
 stopped_at: Phase 9 arrêtée avant 09-04 — v1.3 parké (quick 261124-lfg)
-last_updated: "2026-11-24T14:34:58Z"
-last_activity: 2026-11-24 -- v1.3 Prospection parké, prospection/radar retirés du produit (quick 261124-lfg)
+last_updated: "2026-12-04T00:00:00Z"
+last_activity: 2026-12-04 -- quick 261204-iy0 : brouillons d'e-mail qui s'écrivent mot à mot à la géométrie de l'éditeur, sixième et dernière scène reportée dans l'établi
 progress:
   total_phases: 7
   completed_phases: 0
@@ -28,7 +28,7 @@ See: `.planning/PROJECT.md` (aucun jalon actif — v1.3 parké)
 Milestone: v1.3 Prospection — PARKED (2026-11-24)
 Phase: aucune phase active (Phase 09 arrêtée avant 09-04, 3/4 plans)
 Status: Parked
-Last activity: 2026-11-24 -- prospection/radar retirés du produit, migration drop_radar prête mais non appliquée (quick 261124-lfg)
+Last activity: 2026-11-27 -- Completed quick task 261127-ksq: Landing : héros à satellites et pile façon fivemetrics + bento animé « Produit » sous le héros
 
 ## Performance Metrics
 
@@ -70,6 +70,21 @@ _To be updated after first plans complete._
 | 261124-mk0 | ZDR + inférence UE forcés sur tous les appels LLM (garde-fou lib/ai.ts + ESLint), passage à openai/gpt-6-luna (code, tarifs, migration llm) | 2026-11-24 | 68a65a9 | [261124-mk0-zdr-ue-luna](./quick/261124-mk0-zdr-ue-luna/) |
 | 261124-nhq | Raisonnement low par défaut sur gpt-6-luna, CV adapté sans « null » ni markdown dans les compétences, années d’expérience au mois près (source unique), logo PDF rastérisé ; + débogage du flux d’analyse figé et des échecs silencieux (.planning/debug/flux-analyse-fige.md) | 2026-11-24 | e1abc6c | [261124-nhq-luna-low-et-defauts-cv-adapte](./quick/261124-nhq-luna-low-et-defauts-cv-adapte/) |
 | 261124-oc9 | Écritures de flux espacées (≤ 1 / 300 ms + flush final) dans les 4 workflows de streaming : gpt-6-luna livre ~1 partiel par token, chaque partiel réécrivait tout l’état dans le flux persistant | 2026-11-24 | 5e137ca | [261124-oc9-flux-ecritures-espacees](./quick/261124-oc9-flux-ecritures-espacees/) |
+| 261125-eye | Graphiques de l'analyse de positionnement réhabilités dans le système DESIGN.md (radar primary, expériences par statut) | 2026-11-25 | ee9a511 | [261125-eye-graphiques-analyse-positionnement](./quick/261125-eye-graphiques-analyse-positionnement/) |
+| 261125-g9f | Lecture du matching v3 : pastilles de statut par catégorie, sommets du radar colorés, frise des expériences, jauge de score avec fiabilité | 2026-11-25 | b75b352 | [261125-g9f-lecture-du-matching-v3](./quick/261125-g9f-lecture-du-matching-v3/) |
+| 261127-ksq | Landing : héros à satellites et pile façon fivemetrics + bento animé « Produit » sous le héros | 2026-11-27 | 34243f3 | [261127-ksq-landing-heros-satellites-bento](./quick/261127-ksq-landing-heros-satellites-bento/) |
+| 261203-t14 | Landing : trois thèmes clairs commutables par ?theme= (lin, azur-nuit, azur-plein façon fivemetrics), animations gardées — à juger | 2026-12-03 | 5d8d064 | [261203-t14-landing-themes-clairs](./quick/261203-t14-landing-themes-clairs/) |
+| 261203-uj1 | Landing : « azur plein » par défaut (page gris-beige, héros azur, bleu nuit en secondaire), commutateur retiré, Clerk / OG / DESIGN.md accordés | 2026-12-03 | bacfa72 | [261203-uj1-landing-azur-plein-defaut](./quick/261203-uj1-landing-azur-plein-defaut/) |
+| 261203-vjj | Landing « Verre doux » : thème clair lavande, azur primaire, foncé secondaire, panneaux translucides, pilules brillantes, héros centré, bento pastel, mot-symbole au pied (référence Dribbble) | 2026-12-03 | 53de6ae | [261203-vjj-landing-verre-clair](./quick/261203-vjj-landing-verre-clair/) |
+| 261204-93q | Landing r28 : quatre composants Aceternity (registre @aceternity via shadcn) réécrits sur les jetons « Verre doux » — lueur du bento, glint du CTA, wobble « Bientôt », cadre pointé du h2 ; clé du registre en variable d'environnement | 2026-12-04 | 30859b1 | [261204-93q-landing-aceternity-verre-doux](./quick/261204-93q-landing-aceternity-verre-doux/) |
+| 261204-b7x | Landing r29 : 25 composants Aceternity de plus (29 au total), assemblés dans components/landing/ace sur les jetons « Verre doux » | 2026-12-04 | 4c383ad | [261204-b7x-landing-aceternity-max](./quick/261204-b7x-landing-aceternity-max/) |
+| 261204-kq2 | Landing r30 : section finale sans effet ; mini-interfaces en stageshow (scènes « Bientôt », scènes existantes refilmées et corrigées) ; plan de report vers le tableau de bord CV et missions (DESIGN.md) | 2026-12-04 | f406695 | [261204-kq2-landing-stageshow-mini-ui](./quick/261204-kq2-landing-stageshow-mini-ui/) |
+| 261204-m8t | Colonne d'état des CV : piste à trois étapes nommées (CvStepTrack), cause et « Réessayer » sur la ligne, dans /cvs et « À reprendre » ; première scène reportée de la landing vers l'établi | 2026-12-04 | 8c4039f | [261204-m8t-colonne-etat-cv](./quick/261204-m8t-colonne-etat-cv/) |
+| 261204-p2v | Relecture point par point du positionnement : les compétences en points relus (pastille, citation du CV sur une ligne, ouverte avec fichier et note) ; deuxième scène reportée de la landing | 2026-12-04 | 9513ac5 | [261204-p2v-relecture-points-positionnement](./quick/261204-p2v-relecture-points-positionnement/) |
+| 261204-r6c | Scores et reclassement : cellule ScoreValue commune (roulement, fiabilité), lignes de la table d'une mission qui glissent vers leur rang (useFlipRows) ; troisième scène reportée de la landing | 2026-12-04 | 305fa26 | [261204-r6c-scores-reclassement-missions](./quick/261204-r6c-scores-reclassement-missions/) |
+| 261204-i5q | Zone de dépôt qui devient la ligne du fichier (jauge d'envoi réelle), squelette de la fiche à la géométrie du contenu, onglets au StepDot, compteurs qui roulent : visite 01 reportée dans l'établi (r34) | 2026-12-04 | f2c89ce | [261204-i5q-zone-depot-squelette-fiche](./quick/261204-i5q-zone-depot-squelette-fiche/) |
+| 261204-inh | Analyse de mission : tableau des points clés à sa géométrie dès le départ, lignes qui montent en fondu par importance, pastille de palier différée, FLIP des groupes ; synthèse en sections squelettes (niveau, résumé, mots-clés, « ? » à clarifier) : visite 02 reportée dans l'établi (r35) | 2026-12-04 | bb925f4 | [261204-inh-analyse-mission-paliers](./quick/261204-inh-analyse-mission-paliers/) |
+| 261204-iy0 | Brouillons d'e-mail qui s'écrivent mot à mot à la géométrie de l'éditeur (EmailDraftStream, draftParagraphs testé), squelette qui sort avant le premier mot, éditeur préchargé : visite 04 reportée dans l'établi (r36), les six scènes sont reportées | 2026-12-04 | 6d98e1b | [261204-iy0-streaming-brouillons](./quick/261204-iy0-streaming-brouillons/) |
 
 ## Session continuity
 

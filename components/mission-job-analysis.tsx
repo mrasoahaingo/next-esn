@@ -1,6 +1,6 @@
 'use client';
 
-import { Fragment, useMemo, useState } from 'react';
+import { Fragment, useMemo, useRef, useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@clerk/nextjs';
 import { BookOpen, CheckCircle2, ListChecks } from 'lucide-react';
@@ -14,6 +14,9 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Panel, PanelBody, PanelHeader } from '@/components/app/panel';
 import { StatusBadge } from '@/components/app/status-badge';
 import { PanelEmpty } from '@/components/dashboard/panel-empty';
+import { RISE, Resolved } from '@/components/app/resolved';
+import { useFlipRows } from '@/lib/hooks/useFlipRows';
+import { cn } from '@/lib/utils';
 import type { JobPostingAnalysis, JobPostingKeyPointExplain, JobPostingKeyPointAspect } from '@/lib/schema';
 import { jobPostingAspectLabel } from '@/lib/services/job-posting-analysis.service';
 import { normalizeSkillKey } from '@/lib/utils/skill-key';
@@ -23,9 +26,9 @@ import {
   REQUIREMENT_TIER_LABEL,
   REQUIREMENT_TIER_TONE,
   formatWeight,
+  groupKeyPointsByCategory,
+  type JobKeyPoint,
 } from '@/components/missions/mission-format';
-
-type JobKeyPoint = NonNullable<JobPostingAnalysis['keyPoints']>[number];
 
 export interface MissionJobAnalysisProps {
   missionId: string;
@@ -41,6 +44,61 @@ export interface MissionJobAnalysisProps {
 
 const SKELETON = 'motion-reduce:animate-none';
 const HEAD = 'h-9 text-xs text-muted-foreground';
+
+/** Largeurs des barres du squelette : libellé, rôle, par rang (la géométrie du tableau, gold « loading »). */
+const SKELETON_ROWS: ReadonlyArray<{ label: number; role: number }> = [
+  { label: 168, role: 288 },
+  { label: 196, role: 240 },
+  { label: 144, role: 304 },
+  { label: 176, role: 224 },
+];
+
+/**
+ * Le tableau des points clés avant le premier point (r35, la scène 02 de la
+ * landing) : son en-tête réel, puis des lignes à la géométrie des vraies, avec
+ * leur rang en mono, des barres à la place du libellé et du rôle, une
+ * pastille vide à la place du palier. Les vraies lignes prennent la place.
+ */
+function KeyPointsSkeleton(): React.JSX.Element {
+  return (
+    <Table aria-hidden>
+      <TableHeader>
+        <TableRow className="hover:bg-transparent">
+          <TableHead className={`${HEAD} w-full pl-4`}>Point clé</TableHead>
+          <TableHead className={HEAD}>Importance</TableHead>
+          <TableHead className={`${HEAD} hidden lg:table-cell`}>Preuve attendue</TableHead>
+          <TableHead className={`${HEAD} text-center`}>Compris</TableHead>
+          <TableHead className={`${HEAD} pr-3 text-right`} />
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {SKELETON_ROWS.map((row, i) => (
+          <TableRow key={i} className="align-top hover:bg-transparent">
+            <TableCell className="max-w-0 py-3 pl-4">
+              <div className="flex flex-col gap-2">
+                <Skeleton className={`h-3.5 ${SKELETON}`} style={{ width: `min(${row.label}px, 100%)` }} />
+                <Skeleton className={`h-3 ${SKELETON}`} style={{ width: `min(${row.role}px, 100%)` }} />
+              </div>
+            </TableCell>
+            <TableCell className="py-3">
+              <span className="flex items-center gap-1.5">
+                <span className="font-mono text-xs tabular-nums text-muted-foreground">#{i + 1}</span>
+                <Skeleton className={`h-5 w-22 rounded-full ${SKELETON}`} />
+              </span>
+            </TableCell>
+            <TableCell className="hidden py-3 lg:table-cell">
+              <Skeleton className={`h-3 w-16 ${SKELETON}`} />
+            </TableCell>
+            <TableCell className="py-3 text-center">
+              <span className="inline-block size-4 rounded-[4px] border border-input" />
+            </TableCell>
+            <TableCell className="py-3 pr-3" />
+          </TableRow>
+        ))}
+      </TableBody>
+    </Table>
+  );
+}
 
 /**
  * Panneau « Points clés et barème » : les critères tirés de la fiche, en tableau
@@ -69,26 +127,15 @@ export function MissionJobAnalysis({
     queryClient.invalidateQueries({ queryKey: queryKeys.orgRecruiterSkills.all(oid) });
   };
 
-  /** Regroupe par `category` ; ordre des blocs = importance la plus forte (min rank) dans la catégorie. */
-  const keyPointsByCategory = useMemo(() => {
-    const points = analysis?.keyPoints;
-    if (!points?.length) return [] as [string, JobKeyPoint[]][];
-    const map = new Map<string, JobKeyPoint[]>();
-    for (const kp of points) {
-      const cat = kp.category?.trim() || 'Autres';
-      const list = map.get(cat);
-      if (list) list.push(kp);
-      else map.set(cat, [kp]);
-    }
-    for (const list of map.values()) {
-      list.sort((a, b) => a.importanceRank - b.importanceRank);
-    }
-    return [...map.entries()].sort((a, b) => {
-      const minA = Math.min(...a[1].map((p) => p.importanceRank));
-      const minB = Math.min(...b[1].map((p) => p.importanceRank));
-      return minA - minB;
-    });
-  }, [analysis?.keyPoints]);
+  const keyPointsByCategory = useMemo(() => groupKeyPointsByCategory(analysis?.keyPoints), [analysis?.keyPoints]);
+
+  // r35 (la scène 02 de la landing) : pendant le flux, les points arrivent par importance et
+  // les groupes se reclassent ; chaque ligne glisse vers son rang (data-flip-key).
+  const bodyRef = useRef<HTMLTableSectionElement>(null);
+  useFlipRows(
+    bodyRef,
+    keyPointsByCategory.flatMap(([category, points]) => [`cat:${category}`, ...points.map((p) => `kp:${p.id}`)]),
+  );
 
   const totalPoints = analysis?.keyPoints?.length ?? 0;
 
@@ -180,10 +227,10 @@ export function MissionJobAnalysis({
                 </TableHead>
               </TableRow>
             </TableHeader>
-            <TableBody>
+            <TableBody ref={bodyRef}>
               {keyPointsByCategory.map(([category, points]) => (
                 <Fragment key={category}>
-                  <TableRow className="bg-muted/40 hover:bg-muted/40">
+                  <TableRow data-flip-key={`cat:${category}`} className={cn('bg-muted/40 hover:bg-muted/40', isStreaming && RISE)}>
                     <TableCell colSpan={5} className="py-1.5 pl-4">
                       <span className="text-xs font-semibold text-foreground">{category}</span>
                       <span className="ml-2 font-mono text-xs tabular-nums text-muted-foreground">{points.length}</span>
@@ -196,7 +243,7 @@ export function MissionJobAnalysis({
                     const weight = kp.requirementTier !== 'hard_constraint' ? formatWeight(kp.importanceWeight) : null;
                     const checkboxId = `understood-${kp.id}`;
                     return (
-                      <TableRow key={kp.id} className="align-top hover:bg-muted/50">
+                      <TableRow key={kp.id} data-flip-key={`kp:${kp.id}`} className={cn('align-top hover:bg-muted/50', isStreaming && RISE)}>
                         <TableCell className="max-w-0 whitespace-normal py-2.5 pl-4">
                           <div className="flex flex-col gap-0.5">
                             <div className="flex flex-wrap items-center gap-1.5">
@@ -224,10 +271,15 @@ export function MissionJobAnalysis({
                           <div className="flex flex-col items-start gap-1">
                             <span className="flex items-center gap-1.5">
                               <span className="font-mono text-xs tabular-nums text-muted-foreground">#{kp.importanceRank}</span>
+                              {/* Le palier se pose un temps après le texte : une pastille vide tant qu'il n'est pas là. */}
                               {kp.requirementTier ? (
-                                <StatusBadge tone={REQUIREMENT_TIER_TONE[kp.requirementTier]}>
-                                  {REQUIREMENT_TIER_LABEL[kp.requirementTier]}
-                                </StatusBadge>
+                                <Resolved live={isStreaming} className="flex">
+                                  <StatusBadge tone={REQUIREMENT_TIER_TONE[kp.requirementTier]}>
+                                    {REQUIREMENT_TIER_LABEL[kp.requirementTier]}
+                                  </StatusBadge>
+                                </Resolved>
+                              ) : isStreaming ? (
+                                <Skeleton className={`h-5 w-22 rounded-full ${SKELETON}`} aria-hidden />
                               ) : null}
                             </span>
                             {weight ? (
@@ -268,17 +320,7 @@ export function MissionJobAnalysis({
             </TableBody>
           </Table>
         ) : isStreaming ? (
-          <div className="flex flex-col gap-3 p-4" aria-hidden>
-            {Array.from({ length: 4 }, (_, i) => (
-              <div key={i} className="flex items-center gap-3">
-                <div className="flex flex-1 flex-col gap-1.5">
-                  <Skeleton className={`h-4 w-48 ${SKELETON}`} />
-                  <Skeleton className={`h-3 w-72 ${SKELETON}`} />
-                </div>
-                <Skeleton className={`h-6 w-24 rounded-full ${SKELETON}`} />
-              </div>
-            ))}
-          </div>
+          <KeyPointsSkeleton />
         ) : (
           <PanelEmpty
             icon={ListChecks}

@@ -1,23 +1,25 @@
 ---
 name: Esneo
 description: IA de staffing pour ESN et cabinets — extraction de CV, analyse de mission, positionnement
-direction: "Verre de nuit"
+direction: "Verre doux" (r23, 2026-12-03 ; « Azur plein » r20–r22, « Verre de nuit » jusqu'à r19)
 colors:
-  paper: "oklch(14% 0.012 265)"        # #07090e
-  paper-2: "oklch(17.5% 0.014 265)"    # #0d1017
-  paper-3: "oklch(21.5% 0.016 265)"    # #161921
-  paper-4: "oklch(27% 0.02 265)"       # #222630
-  ink: "oklch(95.5% 0.008 265)"        # #edf0f6
-  ink-2: "oklch(83% 0.014 265)"        # #c3c7d1
-  muted: "oklch(72% 0.016 265)"        # #a0a5af
-  rule-2: "oklch(38% 0.02 265)"        # #3d424d
+  paper: "oklch(93.5% 0.009 295)"      # #ebeaf1 gris lavande clair, fuites pastel fixes (r23)
+  paper-2: "oklch(98.5% 0.003 300)"    # #fbfbfd ; panneaux : blanc translucide en dégradé
+  paper-3: "oklch(96% 0.005 300)"      # #f4f3f7
+  paper-4: "oklch(90% 0.01 295)"       # #e0dfe8
+  ink: "oklch(28% 0.05 290)"           # #332c4a gris profond violacé, jamais noir
+  ink-2: "oklch(46% 0.03 290)"         # #5c5675
+  muted: "oklch(57% 0.025 290)"        # #78728c
+  rule-2: "oklch(80% 0.012 295)"       # #c5c2d0
   accent: "oklch(55% 0.2 264)"         # #3266e4 (azur de marque #3466e6)
   accent-hover: "oklch(50% 0.2 264)"   # #2456d3
-  accent-text: "oklch(79% 0.12 262)"   # #90baff
-  focus: "oklch(80% 0.14 262)"         # #8cbdff
-  ok: "oklch(81% 0.14 158)"            # #66dc9e
-  warn: "oklch(86% 0.12 82)"           # #f8c970
-  err: "oklch(76% 0.15 25)"            # #ff8880
+  accent-text: "oklch(45% 0.19 264)"   # #2a55c8
+  pill-azur: "oklch(60% 0.2 263) → oklch(50% 0.22 266)"  # pilule primaire brillante (blanc dessus ≥ 4,6:1)
+  pill-dark: "oklch(36% 0.025 285) → oklch(19% 0.03 285)"  # pilule secondaire sombre brillante, halo azur
+  focus: "oklch(55% 0.2 264)"          # #3266e4
+  ok: "oklch(50% 0.14 158)"            # #1f8a57
+  warn: "oklch(52% 0.13 70)"           # #9a6a12
+  err: "oklch(52% 0.19 25)"            # #c3302a
 typography:
   display:
     fontFamily: "Albert Sans"
@@ -66,7 +68,142 @@ défilement doux sur la landing). Seul **le logo** est commun aux deux mondes (v
    des ESN ; le dossier de compétences comme forme de la page (onglets de dossier suspendu en `clip-path`) ;
    Hanken Grotesk ; graphite et blanc, azur seule couleur d'action. Jury 9.0 / 9.2 / 9.0. Remplacée le
    2026-11-12 ; ses fichiers ne sont plus importés (voir « Fichiers »).
-5. **« Verre de nuit »** (2026-11-12, tâche GSD `261112-27s`, ce document).
+5. **« Verre de nuit »** (2026-11-12, tâche GSD `261112-27s`, ce document) — direction jusqu'à r19.
+6. **« Azur plein »** (2026-12-03, quick `261203-t14` puis `261203-uj1`) : l'utilisateur garde la structure et
+   le mouvement de r19 (héros à satellites, bento, visite stageshow) mais juge le sombre « IA slop » (aurore
+   violette, grille au sol). Trois thèmes clairs essayés en live (`lin`, `azur-nuit`, `azur-plein`) ; retenu
+   **azur plein** : page gris-beige clair, héros dans l'azur (texte blanc, fenêtre claire posée dessus), **bleu
+   nuit** en couleur secondaire par blocs (bande fiabilité arrondie en retrait, final, tuile « 4 niveaux »).
+   Références : fivemetrics.io (héros coloré pleine largeur, page claire dessous) et une page Behance (Roomify :
+   page claire, bloc noir arrondi, bleu vif). Le verre reste, en blanc ; les jetons `.eg` sont les seuls changés.
+   **r21** (même jour, `/impeccable`, retour « ça ne rend pas bien, le scroll n'est pas fluide ») : au bureau le héros
+   prend la hauteur de la fenêtre et de ses satellites (plus de vide de 100svh sous la fenêtre) ; le sol en
+   perspective, l'aurore animée, le zoom d'entrée du fond et les deux bandes de flou pleine largeur du bas sont
+   retirés (aplat azur, une lumière fixe, trame de points) ; les strips de la pile sont muets ; la fenêtre ne
+   retient plus le défilement de la page.
+   **r22** (même jour, `/design-taste-frontend` + `/impeccable`, retour « le scroll accroche encore sur le trackpad,
+   la couleur est fade, les ombres dégueulasses, les bordures pas classe ») : plus aucun `backdrop-filter` sur les
+   panneaux (la pilule de nav et le menu seulement), plus de reflet piloté par le défilement, plus d'ombre de 96 px :
+   un filet d'un pixel, une ombre de contact et une ombre courte, azur profond sous la fenêtre du héros ; azur du
+   héros plus riche en dégradé, sans grain blanc ; page en gris chaud plus propre, nuit plus bleue.
+7. **« Verre doux »** (2026-12-03, quick `261203-vjj`, troisième retour du jour) : l'utilisateur veut « un thème
+   clair avec le primary bleu azur et secondary foncé, et une UI glassy, skeumorphique, exactement comme »
+   une page Dribbble (« Retainable » : page lavande claire, fuites de lumière pastel, panneaux blancs
+   translucides à ombres douces, pilules sombres brillantes, bento pastel, mot-symbole géant au pied). Fait :
+   page gris lavande avec cinq nappes pastel fixes en une couche absolue ; panneaux = blanc translucide en
+   dégradé + liseré blanc intérieur + filet extérieur + ombres en couches (`--panel-shadow`) ; pilule azur
+   brillante (primaire) et pilule sombre brillante à halo azur (secondaire : nav, final) ; héros centré, puce,
+   titre, chapeau, pilules, puis la fenêtre produit centrée (58rem, mise en page large par container query) avec
+   pile et satellites ; tuiles du bento teintées (azur, lilas, pêche, menthe, rose) ; fiabilité et final en
+   panneaux givrés ; nav en pilule dès le haut ; mot-symbole géant fondu sous le pied. Toujours aucun
+   `backdrop-filter` hors nav et menu.
+   **r24** (2026-12-04, `/hallmark`, « adoucis les bordures et les ombres, accentue l'effet glassy avec une
+   sur-bordure légère, une petite bordure blanche discrète ») : recette de panneau = fil blanc en haut, bordure
+   blanche intérieure discrète (0,45), filet d'ombre d'un pixel (0,05), **sur-bordure** : anneau blanc translucide
+   de 3–4 px (le bord givré), puis trois ombres longues et légères (0,11) ; même anneau sur les pilules et les
+   puces ; filets et ombres partout abaissés.
+   **r25** (2026-12-04, « applique la même sur l'interface du héros ; améliore les couleurs dans les interfaces,
+   le gris, c'est très fade ») : les surfaces d'interface sont teintées azur-lavande (`paper-3` 96,5 % / 0.012 /
+   275, `paper-4` 92,5 % / 0.022, barre, dos de la fenêtre, `inset`), jamais d'un gris neutre ; lavis de statut
+   plus saturés (ok 0.075, warn 0.09, info 0.055, accent 0.06) ; les contrôles de la fenêtre (`.eg-ctl`) et la
+   citation dépliée prennent la recette givrée (fil blanc, anneau de 2–3 px) ; bouton principal inactif en
+   teinte d'accent plutôt qu'en gris ; anneau de score en azur plein sur une piste azur pâle.
+   **r26** (même jour, « l'after se trouve dans esx-cv par exemple ») : les ombres des scènes stageshow venaient
+   du kit (noir translucide, `--ss-shadow-*`) et des `::after` de levée (`.esx-cv`, `.esx-ghost`, `.esr-row`) ;
+   mappées sur la recette givrée : `--panel-shadow-sm` (cartes et satellites) et `--panel-lift` (ombre qui
+   s'allume quand une carte se soulève) ; voile laiteux de la photo de la scène e-mail ramené à un fondu au pied.
+   **r27** (même jour, « les deux éléments flottants du héros aussi, et ils sont très mal placés ») : les satellites
+   du héros prennent la recette givrée (`--panel-shadow-sm`, rayon panneau) et, à partir de 84rem, se placent un de
+   chaque côté de la fenêtre, dans sa seule marge (1,25 rem dedans) : la carte du CV à gauche à la hauteur du
+   nom, la carte de l'e-mail à droite à la hauteur du point « À clarifier » qui la cause ; aucun recouvrement
+   d'un bouton ni d'un texte (vérifié par intersection des boîtes). Sous 84rem, à cheval sur les coins gauches
+   comme avant.
+   **r28** (2026-12-04, `/hallmark`, « j'ai installé le MCP de ui.aceternity.com, trouve des éléments à intégrer
+   pour la rendre encore plus stylée ») : le registre `@aceternity` (shadcn, clé dans `ACETERNITY_API_KEY`) ;
+   quatre composants installés puis réécrits sur les jetons, dans `components/ui/` : **glowing-effect** sur les
+   cinq tuiles du bento (anneau de 2 px au bord intérieur, teinte de la tuile `--glow-*` avec un éclat blanc, ne
+   s'allume qu'à l'approche du pointeur, angle animé par motion) ; **hover-border-gradient** sur la pilule primaire
+   du héros (un glint blanc fait le tour du liseré de 3 px en 6 s, `@property --glint-angle`, masque content-box ⊕
+   border-box ; halo azur au survol ou au focus) ; **wobble-card** sur les deux cartes « Bientôt » (la carte suit
+   le pointeur, l'intérieur part en sens inverse et grandit de 3 %, motion values à ressort, `transform` seul) ;
+   **pointer-highlight** sur « vous validez » du h2 fiabilité (cadre azur tracé une fois à l'apparition, curseur
+   posé au coin : le geste du produit). Écartés : spotlight, fonds animés en continu, liquid-glass
+   (backdrop-filter), text-generate / flip-words, témoignages et logos (pas de données). Rien en continu sur toute
+   la page, aucun backdrop-filter ajouté, tout inerte en mouvement réduit. Dépendance `motion` 14.14.0.
+   **r29** (même jour, « essaye d'utiliser le max de composants Aceternity ») : 25 composants `ui` de plus
+   (29 au total), assemblés dans `components/landing/ace/ace.tsx` et habillés par `ace.css` sur les jetons.
+   Carte : héros = sticky-banner (« Bientôt », s'efface au défilement), liquid-glass + flip-words (puce : ESN /
+   cabinets / chasseurs de têtes), hero-highlight (points suiveurs, « le dossier » surligné), text-generate-effect
+   (chapeau), spotlight (une fois), magnetic-button (bouton secondaire) ; bande infinite-moving-cards des rubriques
+   du schéma d'extraction (personalInfo, summary, experiences, education, skills, strengths) ; fiabilité =
+   card-hover-effect (engagements), 3d-card (photo), background-gradient (fenêtre de suivi) ; données = tracing-beam
+   + bento-grid + encrypted-text (titres), evervault-card « Privé », world-map (point sur Paris), tooltip-card
+   (GPT-6 Luna) ; Bientôt = card-stack (prospects), typewriter-effect (question), meteors (carte Claude) ; final =
+   aurora-background, cover (« vos propres CV »), moving-border (bouton) ; pied = floating-dock, sparkles.
+   Écartés : grid (démo seule), compare (pas d'images), spotlight-new / dotted-glow / background-* / vortex /
+   wavy (couches animées en continu sur de grandes surfaces), canvas-reveal, globe (three.js), liens externes
+   (link-preview), formulaires sans backend, témoignages et logos (aucune donnée). Dérogations acceptées : des
+   boucles continues bornées (glint, défilé, aurore sur la section finale, météores, étincelles du pied, halo de la
+   fenêtre), un backdrop-filter sur la puce du héros (liquid-glass, Chromium ; verre simple ailleurs), quelques
+   jumeaux hex des jetons là où un `var()` est impossible (SVG en data-URI, canvas, dotted-map). tsparticles en
+   v3 (API attendue par sparkles/cover). Le héros sous 64rem grandit avec son contenu (un écran au moins).
+   **r30** (même jour, « enlève tous les effets sur la section finale, et travaille les mini-interfaces animées
+   avec stageshow ») : la section finale revient à r28 (aurora, cover, moving-border retirés) ; les deux cartes
+   « Bientôt » deviennent des scènes stageshow (`components/landing/stage/prospect-stage.tsx`,
+   `assistant-stage.tsx`, `soon.css`, note dans `stage/REHEARSAL.md`), à la place des pièces Aceternity
+   card-stack, typewriter et meteors : la mini-interface d'une carte est une scène, pas un effet ; toutes les
+   scènes de la page (héros, bento, visite, Bientôt) refilmées avec la gate de stageshow et corrigées (couches,
+   filet plein du bouton inactif, hydratation d'EncryptedText). Prochaine étape demandée : **répercuter ces
+   mini-interfaces dans le tableau de bord des CV et des missions** (voir « Des scènes à l'établi », plus bas).
+   **r31** (même jour, « commence par la colonne d'état des CV ») : première scène reportée dans l'établi, la
+   piste d'état des CV (`components/cvs/cv-step-track.tsx`, voir « Signes de vie » dans la seconde partie).
+   **r32** (même jour, « continue avec la relecture point par point ») : deuxième scène reportée, les points de
+   l'analyse du positionnement (`app/review/[id]/positioning/[positioningId]/components/SkillPoint.tsx`) : le
+   tableau Compétence / Niveau / Commentaire devient une liste de points relus comme dans la fenêtre du héros :
+   pastille, compétence, commentaire, **la citation du CV sur une ligne**, ouverte en entier sous le point avec
+   le fichier d'origine et la note. Sans preuve (`NO_EVIDENCE`), le point le dit. Les décisions « Valider /
+   Écarter » du héros ne sont pas reportées : elles seraient une fonctionnalité nouvelle (un modèle de décisions
+   qui pèse sur la génération), hors du périmètre « fiabilisation » du projet ; à décider à part.
+   **r33** (même jour, « continue avec les scores et le reclassement des missions ») : troisième scène reportée,
+   la tuile « Score » et la scène 03 : une cellule de score commune (`components/app/score-value.tsx`, chiffre en
+   mono coloré par `scoreTone()`, qui roule depuis 0 quand un score arrive et de l'ancien au nouveau quand il
+   change, la fiabilité en un mot dessous quand on la connaît) dans la table des positionnements d'une mission, la
+   liste des CV et le tableau de bord ; et dans la table d'une mission, les lignes glissent vers leur nouveau
+   rang quand l'ordre change (`lib/hooks/useFlipRows.ts`, FLIP en `transform` seul, 220 ms). Rien en mouvement
+   réduit ; pas de soulèvement ni d'ombre (l'établi n'en a pas).
+   **r34** (même jour, « continue avec la zone de dépôt (visite 01) ») : quatrième scène reportée, la visite 01
+   (golds `upload` et `loading`). La zone de dépôt (`components/dashboard/cv-dropzone.tsx`) a sa taille dès le
+   départ : vide, c'est la carte pointillée « Déposez un CV, PDF ou Word » ; le fichier qui la survole l'allume ;
+   déposé ou choisi, la même carte devient la ligne du fichier (icône, nom, taille) avec la jauge de l'envoi
+   **réel** dessous (`useUploadCv` passe par `XMLHttpRequest` pour lire la progression : aucun chiffre inventé),
+   puis « Création de la fiche… » jusqu'à l'ouverture de la fiche ; le bouton d'en-tête perd son spinner (le mot
+   monte en fondu, une jauge fine en bas). Sur la fiche, une section en attente est un squelette à la géométrie
+   de son contenu (`app/review/components/CvSectionSkeleton.tsx` : en-tête et libellés réels, barres à la
+   hauteur du champ ou du texte qu'elles remplacent), la section résolue monte en fondu à sa place (220 ms), et
+   les onglets portent le point d'état de la piste des CV (`components/app/step-dot.tsx`, partagé avec
+   `CvStepTrack` : vide, anneau, coche) au lieu d'un point qui pulse ; leur compteur roule (`useRollingNumber`).
+   Le vol du fichier depuis le CV papier n'est pas reporté : c'est une illustration, pas un geste du produit.
+   **r35** (même jour, « continue avec l'analyse de mission (visite 02) ») : cinquième scène reportée, la visite
+   02 (golds `choreography` et `loading`). Sur `/positions/[id]`, le tableau des points clés
+   (`components/mission-job-analysis.tsx`) a sa géométrie dès le départ (en-tête réel, lignes en barres avec leur
+   rang « #1 »… en mono, pastille vide à la place du palier) ; pendant le flux, chaque point qui arrive monte en
+   fondu à sa place, sa pastille de palier (Bloquant / Indispensable / Important / Souhaitable, les mots de
+   `mission-format.ts`) se pose un temps après son texte, et les lignes glissent vers leur rang quand les groupes
+   se reclassent (`useFlipRows`, r33). La synthèse (`mission-synthesis-panel.tsx`) a ses sections dès le départ
+   (niveau attendu, résumé, mots-clés, « À clarifier avec le client » marqué « ? » en mono) en squelettes à la
+   géométrie de ce qui vient ; chacune se résout à sa place, et les listes obligatoires ne sont plus comblées
+   pendant le flux (`use-mission-job-analysis.ts`). `RISE` et `Resolved` sont partagés
+   (`components/app/resolved.tsx`). La demande du client annotée et sa ligne ne sont pas reportées : la fiche de
+   poste est déjà à côté, en entier.
+   **r36** (même jour, « continue avec le streaming des brouillons (visite 04) ») : sixième et dernière scène
+   reportée, la visite 04 (gold `ai-chat`, `Stream`). Sur le positionnement, pendant la génération des e-mails,
+   chaque brouillon en cours d'écriture (`EmailDraftStream`) a la géométrie de son éditeur : l'objet dans son
+   champ, le corps dans sa boîte de 300 px ; « Rédaction du brouillon… » et trois lignes tiennent la boîte puis
+   sortent entièrement (220 ms) avant le premier mot ; chaque mot entre en fondu à sa place (opacité, 350 ms,
+   `draftParagraphs` ramène le HTML partiel à des paragraphes de mots clés par index : les mots déjà là ne
+   bougent plus) ; la branche finie, l'éditeur TipTap reprend au même endroit, texte identique, préchargé pendant
+   le flux. Jamais un fondu du texte complet. La photo du face-à-face et « Brouillon à relire » ne sont pas
+   reportés : l'étape s'appelle déjà « E-mails à relire », et rien ne part seul.
 
 Entre 4 et 5, deux tours de maquettes GPT Image 2.6 (`docs/media/esneo/propositions/`, images dans
 `.media/esneo/propositions/`), sans code :
@@ -113,6 +250,14 @@ Le verre n'est pas un décor : il est l'interface d'Esneo, et ce qu'on voit à t
 C'est le contrat produit en un geste : l'IA propose, vous validez, pas de doublon, un statut toujours visible.
 
 ## Couleurs
+
+> **r20 (2026-12-03) :** le tableau ci-dessous décrit « Verre de nuit » (r19). Les jetons en vigueur sont ceux du
+> frontmatter : page gris-beige clair (`paper` 96 %), encres bleu-nuit, azur d'action inchangé, **héros en azur
+> plein** (`--color-hero`, texte blanc, bouton principal inversé) et **bleu nuit** (`--color-night`) scopé sur
+> `.eg-trust`, `.eg-glass--azur` et `.eg-tile--levels` avec un jeu complet de jetons sombres. Chaque bloc scopé
+> redéclare `color: var(--color-ink)` : la couleur héritée est une valeur calculée. Pages connexion / inscription /
+> 404 : même base, vitre blanche sur la photo, palette Clerk en sRGB clair (`components/auth/auth-screen.tsx`).
+
 
 Graphite bleuté, élévation par la clarté (jamais par l'ombre seule). L'azur est à la fois la couleur d'action et
 la couleur de la lumière (halos, verre teinté de l'action finale). Les jetons sont en OKLCH dans
@@ -219,6 +364,16 @@ Le verre a été demandé par l'utilisateur (dérogation explicite à l'interdit
   remet en page. Le poster (état final) est le rendu serveur, sans script et en mouvement réduit. « Rejouer »
   (44 px, nom accessible explicite) n'existe qu'après hydratation et disparaît en mouvement réduit. Rien n'est lié
   au défilement.
+- **Aceternity sur les jetons** (r28, `components/ui/`) : lueur suiveuse sur le liseré des tuiles du bento
+  (pointeur seulement, angle glissé en 1,4 s), glint de 6 s sur le liseré de la pilule primaire du héros (le seul
+  mouvement continu, un élément de 200 px), parallaxe à ressort des cartes « Bientôt » (`transform` seul), cadre
+  tracé une fois autour de « vous validez ». Tout inerte en mouvement réduit.
+- **r29, le maximum Aceternity** (`components/landing/ace/`) : boucles continues bornées à leur élément (glint
+  6 s, défilé des rubriques 80 s, aurore 60 s sur la section finale, météores 5–10 s dans une carte, étincelles du
+  pied, halo de la fenêtre de suivi 5 s), effets au pointeur (points du héros, aimant, cartes à halo, photo 3D,
+  dock, pastille « Privé », cache « vos propres CV ») et apparitions uniques (projecteur, chapeau mot à mot,
+  surlignage du titre, titres déchiffrés, question tapée, fil lumineux au défilement de la section données).
+  Toutes les boucles s'arrêtent en `prefers-reduced-motion: reduce` (ace.css).
 - Durées : 120 / 220 / 420 / 520 / 900 ms ; courbes `--ease-out` `cubic-bezier(0.16, 1, 0.3, 1)`.
 - `prefers-reduced-motion: reduce` : fondus de 150 ms au plus, pas de transformation, pas de
   reflet ni de fil animé, défilement instantané. Le contenu est intact.
@@ -318,6 +473,39 @@ macrostructure **Workbench** pour les pages de l'app. Les trois premiers écrans
 `/review/[id]`, `/review/[id]/positioning` et `/review/[id]/positioning/[positioningId]`. La règle de diversification
 de Hallmark est **inversée** ici : les pages d'une même app partagent tout (thème, type, voix des boutons) et ne
 varient que par la composition de leur établi.
+
+## Des scènes à l'établi (r30, fait en r31–r36)
+
+Décision utilisateur du 2026-12-04 : les mini-interfaces animées de la landing (scènes stageshow) sont
+la référence visuelle que les écrans CV et missions du produit doivent rejoindre. Le passage se fait
+composant par composant, sous le système de l'établi (jetons shadcn, pas de verre), en reprenant la
+**composition, la hiérarchie et le mouvement** des scènes, pas leur décor :
+
+| Scène (landing) | Ce qu'elle montre | Écran du produit | Composant à faire évoluer |
+|---|---|---|---|
+| Héros (`hero-review.tsx`) | la relecture point par point : puce de statut, citation du CV dépliable, Valider / Écarter, compteur « n/3 relus », bouton verrouillé tant que tout n'est pas relu | `/review/[id]/positioning/[positioningId]` | la liste des points du positionnement (`components/positioning/*`) : mêmes puces, même citation dépliée (`Collapse`), même pied avec compteur et bouton |
+| Bento « Score » | points clés par palier (indispensable, attendu, souhaité), statut fort / partiel / manquant, score qui roule, confiance | tableau de bord `/dashboard` (ScoreDistributionChart, RecentPositionings) et `/positions/[id]` (MissionPositioningsTable) | une cellule « score + confiance » commune, le chiffre qui roule (`Count`) à l'arrivée des données |
+| Bento « Suivi » et fenêtre de suivi (`status-window.tsx`) | Extraction, Analyse, Rédaction avec `Check` pending → fait, le libellé qui roule, « Réessayer » sur la ligne en échec | `/cvs` (CvsTable, CvPipeline) et `/dashboard` (ToReview) | la colonne d'état des CV : mêmes trois étapes nommées, même coche, le bouton Réessayer sur la ligne |
+| Visite 01 (`extract-stage.tsx`) | le fichier déposé qui vole vers la zone, les rubriques qui se résolvent de haut en bas | `/cvs` (CvDropzone), `/review/[id]` | la zone de dépôt et le squelette de la fiche à la géométrie du contenu (gold `loading`) |
+| Visite 02 (`mission-stage.tsx`) | niveau attendu dans sa case, points clés classés par importance, « À clarifier » | `/positions/[id]` (MissionJobAnalysis, JobDescriptionPanel) | l'analyse de la mission : paliers en pastilles, points qui se résolvent par importance |
+| Visite 03 (`ranking-stage.tsx`) | profils reclassés une ligne à la fois, score roulant, citation sous la première place | `/positions/[id]` (MissionPositioningsTable) | le reclassement animé par transform au changement des scores |
+| Visite 04 (`email-stage.tsx`) | l'e-mail qui s'écrit mot à mot, « Brouillon à relire » | `/review/[id]/positioning/[positioningId]` (e-mails) | le streaming des brouillons (`Stream`), jamais un fondu de texte complet |
+| Bientôt « Prospection », « Assistant » | liste de prospects, fil d'assistant | hors périmètre (chantiers « Bientôt ») | aucun |
+
+Fait : la colonne d'état des CV (r31, `CvStepTrack`) ; les points de l'analyse du positionnement (r32,
+`SkillPoint`, sans les décisions Valider / Écarter : voir r31–r32 dans l'historique) ; les scores et le
+reclassement (r33, `ScoreValue`, `useRollingNumber`, `useFlipRows`) ; la zone de dépôt et le squelette de la
+fiche (r34, `CvDropzone`, `CvSectionSkeleton`, `StepDot`, `useUploadCv` avec progression) ; l'analyse de la
+mission en paliers (r35, `KeyPointsSkeleton`, pastille de palier différée, `useFlipRows` sur les points,
+sections de la synthèse à leur géométrie) ; le streaming des brouillons (r36, `EmailDraftStream`,
+`draftParagraphs`). Les six scènes sont reportées ; restent les écarts notés scène par scène dans l'historique
+(décisions Valider / Écarter, vol du fichier, demande annotée, photo du face-à-face).
+Règles du report : les pièces du kit stageshow (`components/stageshow/kit`) ne vont **pas** dans l'app
+(elles sont des illustrations) ; on reprend leurs recettes avec les composants shadcn de l'établi (`Collapse`
+→ `Collapsible`, `Count`/`Roll` → une petite animation de texte maison en transform/opacity, `Check` →
+l'icône d'état existante). Les mots, les paliers et les statuts viennent déjà du code (`lib/schema.ts`) :
+rien à inventer. Ordre proposé : la colonne d'état des CV (le cœur de la valeur « feedback fiable »), puis
+la relecture point par point, puis les scores et le reclassement des missions.
 
 ## Thèse
 
@@ -487,6 +675,48 @@ reste (couleurs, typographie, état de l'IA, mouvement, interdits) tient toujour
   pastilles de statut à point coloré (`components/app/status-badge.tsx` : `ok` / `warn` / `err` / `info` /
   `neutral`, `pulse` pour un travail en cours) ; compteurs à côté des titres et dans le menu ; dates relatives
   courtes (« il y a 2 h », « hier », « 21 mars »).
+- **Score dans une liste** (r33, `components/app/score-value.tsx`, la tuile « Score » de la landing) : le chiffre
+  en mono coloré par `scoreTone()`, « — » sans score ; il roule depuis 0 quand un score arrive après le montage et
+  de l'ancien au nouveau quand il change (`useRollingNumber`, 500 ms, courbe de l'établi, saut en mouvement
+  réduit) ; sous le chiffre, la fiabilité en un mot (`scoreConfidenceLabel`) quand elle est connue et demandée.
+  Même cellule dans la table d'une mission, la liste des CV et le tableau de bord. Dans la table d'une mission,
+  les lignes classées par score glissent vers leur rang quand l'ordre change (`useFlipRows`, scène 03).
+- **Piste d'état d'un CV** (r31, `components/cvs/cv-step-track.tsx`, première scène reportée de la landing :
+  la tuile « Suivi » et la fenêtre de suivi) : trois points pour trois étapes nommées, Extraction → Relecture →
+  Prêt (à venir : vide ; en cours : anneau `primary` et point ; faite : coche `success` ; en échec : croix
+  `destructive`), le mot de l'étape à côté (`cvTrack()` dans `cv-status.ts`), qui monte en fondu en 220 ms quand
+  il change ; en échec, l'étape fautive (`getFrenchStepShortLabel`) et la cause sur la ligne du dessous, et
+  « Réessayer » sur la ligne (`useRetryExtraction`, le même `/api/extract` que la fiche). Elle remplace la
+  pastille pour les CV dans la liste `/cvs` (tableau et cartes) et dans « À reprendre » (compacte, sans bouton :
+  la ligne est un lien) ; la pastille reste pour les positionnements et le pipeline. Pas de pulsation.
+- **Zone de dépôt d'un CV** (r34, `components/dashboard/cv-dropzone.tsx`, la visite 01 de la landing) : une carte
+  qui a sa taille dès le départ et dont les deux contenus partagent la même cellule. Vide : contour pointillé,
+  icône `Upload` dans une tuile `muted`, « Déposez un CV, PDF ou Word », « Parcourir » ; survolée par un fichier :
+  fond `primary/5` et contour `primary` ; fichier choisi : tuile `FileText` `primary/10`, nom en 500, taille en
+  mono (`formatFileSize`, Ko / Mo), « Envoi… » puis « Création de la fiche… » (le mot monte en fondu), et une
+  jauge de 2 px sous la ligne qui suit la progression réelle de l'envoi (`scaleX`, 220 ms) et s'éteint une fois
+  le fichier parti. Le bouton d'en-tête (« Importer un CV ») suit la même logique : plus de spinner, le mot change
+  et une jauge fine court au bas du bouton.
+- **Squelette d'une section de la fiche** (r34, `app/review/components/CvSectionSkeleton.tsx`, gold `loading`) :
+  à la géométrie du contenu qui vient, avec le vrai en-tête et les vrais libellés (Prénom, Nom, Titre… ;
+  Technologies, Savoir-être, Expertises) et des barres à la hauteur de ce qu'elles remplacent (un champ de 32 px,
+  une ligne de texte, une pastille de 24 px, une entrée en deux lignes avec sa date). La section résolue monte en
+  fondu à sa place (220 ms, transform et opacité ; rien en mouvement réduit). Les onglets portent le `StepDot`
+  (`components/app/step-dot.tsx`, le même que la piste d'état des CV : à venir, en cours, extraite) tant que
+  l'extraction court, et leur compteur roule à l'arrivée des éléments.
+- **Analyse d'une mission pendant le flux** (r35, `components/mission-job-analysis.tsx`,
+  `components/missions/mission-synthesis-panel.tsx`, la visite 02 de la landing) : le tableau des points clés
+  garde son en-tête et montre quatre lignes à sa géométrie (rang en mono, barres, pastille vide) avant le premier
+  point ; chaque point arrivé entre en fondu montant (`Resolved`), sa pastille de palier reste vide tant que le
+  palier n'est pas là, puis le badge se pose ; les lignes et leurs en-têtes de catégorie portent `data-flip-key`
+  et glissent quand l'ordre change. Dans la synthèse, les sections sont là dès le départ, en squelettes à la
+  géométrie du contenu (pastille et ligne du niveau, lignes du résumé, puces des mots-clés, lignes « ? » des
+  questions) ; une section résolue monte en fondu à sa place. Jamais de repli de texte pendant le flux.
+- **Brouillon d'e-mail qui s'écrit** (r36, `app/review/[id]/positioning/[positioningId]/components/EmailDraftStream.tsx`,
+  la visite 04 de la landing) : à la place de l'éditeur, la même géométrie (objet, boîte du corps) ; le squelette
+  « Rédaction du brouillon… » posé sur la boîte sort en 220 ms au premier mot ; chaque mot entre en fondu seul
+  (350 ms, opacité) à sa place, les paragraphes et les listes de l'e-mail respectés (`draftParagraphs`, pur et
+  testé) ; l'éditeur reprend la place à la fin de la branche. Rien en mouvement réduit.
 - Les icônes **guident** : en-têtes de panneau, entrées du menu, actions. Jamais en fond, jamais dans un carré
   coloré lumineux (interdit v1 maintenu).
 

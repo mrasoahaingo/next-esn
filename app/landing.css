@@ -41,6 +41,44 @@
  *   d photo at 42% 38% under a denser veil, fade-out/fade-in replay and deep-link playback
  * r15: four framing.md layouts for the tour (overlap, panel-annotation, close-up, stacked-cards); paper sheets and the
  *   d photo now live inside their scenes; the external sheets and photo rules are gone
+ * r19 (hallmark study 2026-11-27, DNA fivemetrics.io primary, stripe.com for the grid): the hero window gets a stack of two
+ *   views behind it and two satellites straddling its corners (CV extracted top-left from the first frame, e-mail draft
+ *   bottom-left when the question is added); a « Produit » bento (components/landing/bento) under the hero: five fluid
+ *   stageshow tiles, one fact each, played once in view, staggered 100 ms
+ * r20 (2026-12-03, user decision after quick 261203-t14): « azur plein » — page gris-beige clair, héros dans l'azur
+ *   (texte blanc, fenêtre claire), bleu nuit en couleur secondaire (bande fiabilité en bloc arrondi, final, tuile des
+ *   niveaux) ; le « Verre de nuit » n'est plus le défaut ; référence Behance (Roomify) : page claire, bloc noir, bleu vif
+ * r21 (impeccable polish + optimize, 2026-12-03, user: « ça ne rend pas bien, le scroll n'est pas fluide ») : hero sized by
+ *   its content on desktop (no 100svh void under the window), floor grid, drifting aurora, background zoom and the
+ *   two full-width backdrop-filter haze layers removed (flat azure, one static light, dots), stack strips muted,
+ *   window no longer traps page scroll (overscroll-behavior)
+ * r22 (design-taste + impeccable, 2026-12-03, user: trackpad scroll still catches, colour dull, ugly shadows, cheap
+ *   borders): no backdrop-filter left on panels (nav pill and menu only), no scroll-driven sheen, no 96px shadows:
+ *   one hairline + contact shadow + short shadow; hero azure richer (gradient 52→45 %, no white grain), page a
+ *   cleaner warm grey, night bluer
+ * r23 (2026-12-03, third user turn, reference dribbble.com « Retainable »): light "soft glass" world — lavender-grey page
+ *   with static pastel light leaks, translucent white panels (inner white line, outer hairline, layered shadows),
+ *   glossy pills (azure primary, dark secondary with an azure halo), hero centred with the product window below,
+ *   pastel-tinted bento tiles, trust and final as frosted panels, giant faded wordmark in the footer; still no
+ *   backdrop-filter on panels
+ * r24 (hallmark, 2026-12-04, user: "adoucis les bordures et les ombres, accentue l'effet glassy avec une sur-bordure
+ *   légère, une petite bordure blanche discrète"): panel recipe = white top line + discreet white inner border +
+ *   1px shade hairline + 3–4px translucent white outer ring (the frosted rim) + three long light shadows; same
+ *   rim on pills and chips; hairlines and shades lowered
+ * r25 (2026-12-04, user: "applique la même sur l'interface du Hero ; améliore les couleurs dans les interfaces, le gris,
+ *   l'ombre ::after, c'est très fade"): UI surfaces tinted azure-lavender instead of neutral grey (paper-3/4, bar,
+ *   backing, inset, quiet), status washes more saturated, controls and the unfolded quote get the frosted recipe,
+ *   disabled primary in the accent tint, score ring in full azure
+ * r28 (hallmark + registre @aceternity, 2026-12-04, user: « trouve des éléments Aceternity à intégrer pour la rendre encore plus
+ *   stylée ») : quatre composants installés par shadcn puis réécrits sur les jetons (components/ui/glowing-effect,
+ *   hover-border-gradient, wobble-card, pointer-highlight) : lueur suiveuse sur le liseré des tuiles du bento (une teinte par
+ *   tuile), glint lent sur la pilule primaire du héros (@property, halo azur au survol), parallaxe « wobble » des cartes
+ *   « Bientôt » (motion values, transform seul), cadre pointé sur « vous validez » ; rien en continu sur toute la page,
+ *   aucun backdrop-filter ajouté, inertes en mouvement réduit
+ * r29 (2026-12-04, user: « essaye d'utiliser le max de composants Aceternity ») : 25 composants de plus, assemblés dans
+ *   components/landing/ace/ace.tsx et habillés par ace.css (carte des emplacements dans DESIGN.md r29) ; dérogations
+ *   acceptées : boucles continues bornées (glint, défilé, aurore finale, météores, étincelles, halo), un backdrop-filter
+ *   sur la puce du héros (liquid-glass), jumeaux hex des jetons dans les SVG data-URI, canvas et dotted-map
  * loosened by user request: glass (genre ban), repeated theme axes, height transition on the hero work area (layout property)
  */
 
@@ -60,89 +98,146 @@ html:has(.eg-landing) {
 
 /* ─── Jetons ──────────────────────────────────────────────────────────── */
 .eg {
-  /* Surfaces : graphite bleuté, élévation par la clarté */
-  --color-paper: oklch(14% 0.012 265);
-  --color-paper-2: oklch(17.5% 0.014 265);
-  --color-paper-3: oklch(21.5% 0.016 265);
-  --color-paper-4: oklch(27% 0.02 265);
-  /* Encres */
-  --color-ink: oklch(95.5% 0.008 265);
-  --color-ink-2: oklch(83% 0.014 265);
-  --color-muted: oklch(72% 0.016 265);
-  --color-rule: oklch(30% 0.018 265);
-  --color-rule-2: oklch(38% 0.02 265);
-  /* Azur : action et lumière */
+  /* Surfaces : gris-beige clair ; la clarté monte avec l'élévation (la carte est blanche) */
+  --color-paper: oklch(93.5% 0.009 295);
+  --color-paper-2: oklch(98.5% 0.003 300);
+  /* r25 : les surfaces d'interface (chrome, chips, boutons posés) sont teintées
+   * d'azur-lavande, jamais d'un gris neutre. */
+  --color-paper-3: oklch(96.5% 0.012 275);
+  --color-paper-4: oklch(92.5% 0.022 275);
+  /* Encres : un gris profond tirant sur le violet, jamais du noir */
+  --color-ink: oklch(28% 0.05 290);
+  --color-ink-2: oklch(46% 0.03 290);
+  --color-muted: oklch(57% 0.025 290);
+  --color-rule: oklch(87% 0.01 295);
+  --color-rule-2: oklch(80% 0.012 295);
+  /* Azur : action, et le héros en plein */
   --color-accent: oklch(55% 0.2 264);
   --color-accent-hover: oklch(50% 0.2 264);
   --color-accent-press: oklch(46% 0.2 264);
-  --color-accent-text: oklch(79% 0.12 262);
+  --color-accent-text: oklch(45% 0.2 264);
   --color-accent-ink: oklch(98.5% 0.004 265);
-  --color-accent-wash: oklch(31% 0.09 264);
-  --color-accent-edge: oklch(72% 0.17 264 / 0.55);
+  --color-accent-wash: oklch(93% 0.06 264);
+  --color-accent-edge: oklch(42% 0.18 264 / 0.35);
   --color-accent-glow: oklch(55% 0.2 264 / 0.55);
-  --color-focus: oklch(80% 0.14 262);
+  --color-focus: oklch(55% 0.2 264);
+  /* Foncé : la couleur secondaire, en pilules brillantes (nav, final) */
+  --color-night: oklch(20% 0.03 285);
+  --color-night-2: oklch(30% 0.025 285);
+  --pill-dark: linear-gradient(180deg, oklch(36% 0.025 285), oklch(19% 0.03 285));
+  --pill-dark-hover: linear-gradient(180deg, oklch(40% 0.025 285), oklch(23% 0.03 285));
+  --pill-azur: linear-gradient(180deg, oklch(60% 0.2 263), oklch(50% 0.22 266));
+  --pill-azur-hover: linear-gradient(180deg, oklch(67% 0.18 262), oklch(55% 0.21 266));
+  --pill-azur-press: linear-gradient(180deg, oklch(56% 0.21 264), oklch(48% 0.22 266));
+  /* Teintes pastel : les tuiles du bento et les fuites de lumière de la page */
+  --tint-azur: oklch(93% 0.035 262);
+  --tint-lilas: oklch(93.5% 0.035 300);
+  --tint-rose: oklch(94.5% 0.03 350);
+  --tint-peche: oklch(95% 0.035 60);
+  --tint-menthe: oklch(95% 0.035 160);
+  --leak-azur: oklch(86% 0.09 262 / 0.75);
+  --leak-lilas: oklch(86% 0.09 300 / 0.7);
+  --leak-rose: oklch(89% 0.08 350 / 0.65);
+  --leak-peche: oklch(91% 0.08 60 / 0.65);
+  /* r28 : les lueurs des liserés (Aceternity glowing-effect), une par tuile :
+   * la teinte pastel de la tuile, saturée pour lire sur le bord givré. */
+  --glow-azur: oklch(68% 0.17 262);
+  --glow-lilas: oklch(68% 0.16 300);
+  --glow-rose: oklch(72% 0.15 350);
+  --glow-peche: oklch(78% 0.14 60);
+  --glow-menthe: oklch(70% 0.14 160);
   /* Statuts */
-  --color-ok: oklch(81% 0.14 158);
-  --color-ok-wash: oklch(30% 0.055 158);
-  --color-ok-edge: oklch(81% 0.14 158 / 0.45);
-  --color-warn: oklch(86% 0.12 82);
-  --color-warn-wash: oklch(31% 0.05 82);
-  --color-err: oklch(76% 0.15 25);
-  --color-err-wash: oklch(30% 0.065 25);
-  --color-err-tint: oklch(70% 0.15 25 / 0.07);
-  --color-info: oklch(85% 0.07 262);
-  --color-info-wash: oklch(30% 0.05 262);
-  /* Papier sous le verre (documents bruts), éteint pour ne pas éblouir */
-  --color-sheet: oklch(62% 0.01 265);
-  --color-sheet-ink: oklch(24% 0.014 265);
-  --color-sheet-strong: oklch(16% 0.014 265);
-  --color-sheet-accent: oklch(30% 0.12 264);
-  --color-sheet-logo: oklch(48% 0.01 265);
-  /* Bande éclairée (fiabilité) et verre teinté azur (action finale) */
-  --color-band: oklch(22% 0.03 262);
-  --color-band-edge: oklch(98% 0.01 265 / 0.08);
-  --color-azur-1: oklch(42% 0.15 264);
-  --color-azur-2: oklch(27% 0.09 264);
+  --color-ok: oklch(47% 0.15 158);
+  --color-ok-wash: oklch(93% 0.075 158);
+  --color-ok-edge: oklch(50% 0.14 158 / 0.4);
+  --color-warn: oklch(50% 0.14 68);
+  --color-warn-wash: oklch(94% 0.09 85);
+  --color-err: oklch(50% 0.2 25);
+  --color-err-wash: oklch(94% 0.05 25);
+  --color-err-tint: oklch(52% 0.19 25 / 0.07);
+  --color-info: oklch(44% 0.16 262);
+  --color-info-wash: oklch(93% 0.055 262);
+  /* Feuilles : du vrai papier blanc */
+  --color-sheet: oklch(100% 0 0);
+  --color-sheet-ink: oklch(46% 0.012 265);
+  --color-sheet-strong: oklch(22% 0.014 265);
+  --color-sheet-accent: oklch(50% 0.17 264);
+  --color-sheet-logo: oklch(76% 0.01 265);
+  /* Bande (fiabilité) et verre teinté (action finale) : bleu nuit */
+  --color-band: oklch(98.5% 0.003 300 / 0.72);
+  --color-band-edge: oklch(30% 0.05 290 / 0.08);
+  --color-azur-1: oklch(100% 0 0 / 0.92);
+  --color-azur-2: oklch(98% 0.004 300 / 0.72);
   /* Lumière : deux halos azur, posés derrière la fenêtre active */
-  --color-halo-1: oklch(55% 0.2 264 / 0.32);
-  --color-halo-2: oklch(50% 0.17 252 / 0.22);
+  --color-halo-1: oklch(70% 0.15 264 / 0.3);
+  --color-halo-2: oklch(60% 0.17 252 / 0.26);
   /* Voiles et overlays */
-  --color-veil: oklch(14% 0.012 265 / 0.92);
-  --color-veil-mid: oklch(14% 0.012 265 / 0.62);
-  --color-veil-soft: oklch(14% 0.012 265 / 0.22);
-  --color-credit-bg: oklch(14% 0.012 265 / 0.66);
-  --color-scrim: oklch(10% 0.012 265 / 0.84);
-  --color-inset: oklch(98% 0.01 265 / 0.045);
-  --color-quiet: oklch(98% 0.01 265 / 0.07);
-  --color-quiet-hover: oklch(98% 0.01 265 / 0.13);
-  /* Verre (Liquid Glass) : flouté seulement là où il recouvre une photo ou une feuille */
-  --glass-fill: oklch(20.5% 0.018 265);
-  --glass-fill-blur: oklch(21% 0.02 265 / 0.7);
-  --glass-fill-photo: oklch(20% 0.02 265 / 0.5);
-  --glass-backing: oklch(14% 0.014 265 / 0.62);
-  --glass-fill-solid: oklch(20.5% 0.018 265);
-  --glass-sweep: oklch(98% 0.01 265 / 0.07);
-  --glass-sheen: oklch(98% 0.01 265 / 0.07);
-  --glass-edge: oklch(98% 0.01 265 / 0.12);
-  --glass-spec: oklch(98% 0.01 265 / 0.42);
-  --glass-spec-mid: oklch(98% 0.01 265 / 0.2);
-  --glass-spec-low: oklch(98% 0.01 265 / 0.03);
-  --glass-spec-inset: oklch(98% 0.01 265 / 0.1);
-  --glass-line: oklch(98% 0.01 265 / 0.085);
-  --glass-line-strong: oklch(98% 0.01 265 / 0.15);
-  --glass-shade: oklch(6% 0.02 265 / 0.72);
-  --glass-shade-near: oklch(6% 0.02 265 / 0.38);
+  --color-veil: oklch(96% 0.005 85 / 0.92);
+  --color-veil-mid: oklch(96% 0.005 85 / 0.62);
+  --color-veil-soft: oklch(96% 0.005 85 / 0.22);
+  --color-credit-bg: oklch(100% 0 0 / 0.7);
+  --color-scrim: oklch(20% 0.03 264 / 0.5);
+  --color-inset: oklch(60% 0.08 275 / 0.07);
+  --color-quiet: oklch(100% 0 0 / 0.78);
+  --color-quiet-hover: oklch(100% 0 0 / 0.96);
+  /* Panneaux « verre doux » (r23) : blanc translucide en dégradé, liseré
+   * blanc intérieur, filet extérieur, ombres en couches ; sans flou de fond
+   * (il se recalculait à chaque frame au défilement : la translucidité
+   * suffit sur une page fixe). */
+  --glass-fill: oklch(100% 0 0 / 0.72);
+  --glass-fill-blur: oklch(100% 0 0 / 0.9);
+  --glass-fill-photo: oklch(100% 0 0 / 0.94);
+  --glass-backing: oklch(97.5% 0.014 275 / 0.85);
+  --glass-fill-solid: oklch(99% 0.002 300);
+  --glass-sweep: transparent;
+  --glass-sheen: transparent;
+  --glass-edge: oklch(30% 0.05 290 / 0.06);
+  --glass-spec: oklch(100% 0 0 / 0.9);
+  --glass-spec-mid: oklch(100% 0 0 / 0.35);
+  --glass-spec-low: oklch(100% 0 0 / 0.2);
+  --glass-spec-inset: oklch(100% 0 0 / 0.9);
+  --glass-line: oklch(30% 0.05 290 / 0.05);
+  --glass-line-strong: oklch(45% 0.08 280 / 0.14);
+  --glass-shade: oklch(30% 0.07 290 / 0.11);
+  --glass-shade-near: oklch(30% 0.07 290 / 0.03);
+  /* r24 : relief adouci. De l'intérieur vers l'extérieur : un fil blanc en
+   * haut (le reflet), une petite bordure blanche discrète, le filet d'ombre
+   * d'un pixel, puis la sur-bordure : un anneau blanc translucide de 3 px qui
+   * fait le bord givré ; enfin trois ombres longues et légères. */
+  --panel-top: oklch(100% 0 0 / 0.85);
+  --panel-inner: oklch(100% 0 0 / 0.45);
+  --panel-ring: oklch(100% 0 0 / 0.38);
+  --panel-shadow:
+    inset 0 1px 0 var(--panel-top),
+    inset 0 0 0 1px var(--panel-inner),
+    0 0 0 1px var(--glass-line),
+    0 0 0 4px var(--panel-ring),
+    0 2px 6px -2px var(--glass-shade-near),
+    0 20px 48px -20px var(--glass-shade),
+    0 40px 72px -40px var(--glass-shade);
+  /* Les mêmes en petit (cartes et satellites des scènes) et en « levée » : l'ombre
+   * qui s'allume quand une carte se soulève (les ::after des scènes). */
+  --panel-shadow-sm:
+    inset 0 1px 0 var(--panel-top),
+    inset 0 0 0 1px var(--panel-inner),
+    0 0 0 1px var(--glass-line),
+    0 0 0 3px var(--panel-ring),
+    0 1px 2px var(--glass-shade-near),
+    0 10px 24px -12px var(--glass-shade);
+  --panel-lift:
+    0 0 0 3px var(--panel-ring),
+    0 2px 6px -2px var(--glass-shade-near),
+    0 18px 36px -16px var(--glass-shade);
   --glass-blur: 24px;
   --glass-blur-photo: 20px;
-  --glass-sat: 165%;
-  --frost-fill: oklch(22% 0.02 265 / 0.3);
-  --frost-fill-deep: oklch(19% 0.018 265 / 0.86);
-  --frost-fill-solid: oklch(22% 0.018 265);
-  --frost-blur: 4px;
-  --nav-fill: oklch(19% 0.018 265 / 0.62);
-  --nav-fill-solid: oklch(19% 0.018 265);
+  --glass-sat: 120%;
+  --frost-fill: oklch(100% 0 0 / 0.86);
+  --frost-fill-deep: oklch(98% 0.003 85 / 0.88);
+  --frost-fill-solid: oklch(98% 0.003 85);
+  --nav-fill: oklch(100% 0 0 / 0.62);
+  --nav-fill-solid: oklch(99% 0.002 300);
   --nav-blur: 22px;
-  --bar-fill: oklch(19.5% 0.018 265);
+  --bar-fill: oklch(98% 0.012 275 / 0.92);
   --mask-solid: linear-gradient(#000 0 0);
   --mask-sheet: linear-gradient(180deg, #000 0%, #000 38%, transparent 88%);
   --mask-band: linear-gradient(90deg, transparent 0%, #000 35%, #000 65%, transparent 100%);
@@ -212,6 +307,7 @@ html:has(.eg-landing) {
   position: relative;
   isolation: isolate;
   min-height: 100dvh;
+  color-scheme: light;
   background-color: var(--color-paper);
   color: var(--color-ink);
   font-family: var(--font-body);
@@ -224,8 +320,44 @@ html:has(.eg-landing) {
   text-rendering: optimizeLegibility;
 }
 
-/* Les deux halos ne sont plus fixes : ils sont ancrés au héros et à la bande
- * de fiabilité (voir ces sections), derrière la fenêtre qui travaille. */
+/* Fuites de lumière (r23) : des nappes pastel fixes aux bords de la page, en
+ * quatre couches absolues **bornées** (jamais une seule couche de la hauteur
+ * de la page : ses dégradés se rastérisent tuile par tuile au défilement, ni
+ * `background-attachment: fixed`). Azur et lilas en haut, rose au tiers,
+ * pêche aux deux tiers, lilas au pied. */
+.eg-landing::before,
+.eg-landing::after,
+.eg-tour::before,
+.eg-soon::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+}
+.eg-landing::before {
+  inset: 0 0 auto;
+  height: 48rem;
+  background:
+    radial-gradient(44rem 32rem at 0% 10rem, var(--leak-azur), transparent 70%),
+    radial-gradient(44rem 32rem at 100% 16rem, var(--leak-lilas), transparent 70%);
+}
+.eg-landing::after {
+  inset: auto 0 0;
+  height: 40rem;
+  background: radial-gradient(70rem 34rem at 50% 100%, var(--leak-lilas), transparent 70%);
+}
+.eg-tour::before {
+  inset: 0 0 auto auto;
+  width: 48rem;
+  height: 40rem;
+  background: radial-gradient(48rem 30rem at 100% 40%, var(--leak-rose), transparent 70%);
+}
+.eg-soon::before {
+  inset: 0 auto auto 0;
+  width: 48rem;
+  height: 40rem;
+  background: radial-gradient(48rem 30rem at 0% 40%, var(--leak-peche), transparent 70%);
+}
 
 /* ─── Base ────────────────────────────────────────────────────────────── */
 .eg *,
@@ -377,28 +509,48 @@ html:has(.eg-landing) {
   padding: 0 1rem;
   font-size: var(--text-sm);
 }
+/* Pilule azur brillante (r23) : reflet en haut, ombre azur en dessous. */
 .eg-btn--primary {
-  background: var(--color-accent);
+  background: var(--pill-azur);
   color: var(--color-accent-ink);
   box-shadow:
     inset 0 1px 0 var(--glass-spec-mid),
-    inset 0 0 0 1px var(--color-accent-edge),
-    0 12px 32px -14px var(--color-accent-glow);
+    inset 0 -1px 0 oklch(30% 0.15 266 / 0.3),
+    0 0 0 3px oklch(100% 0 0 / 0.3),
+    0 1px 2px oklch(30% 0.15 266 / 0.18),
+    0 12px 28px -12px var(--color-accent-glow);
 }
+/* Puce givrée : blanc translucide, liseré blanc, filet, petite ombre. */
 .eg-btn--quiet {
-  background: var(--color-quiet);
-  border-color: var(--glass-edge);
+  background: linear-gradient(180deg, oklch(100% 0 0 / 0.92), oklch(100% 0 0 / 0.6));
+  border-color: transparent;
   color: var(--color-ink);
+  box-shadow:
+    inset 0 1px 0 var(--panel-top),
+    inset 0 0 0 1px var(--panel-inner),
+    0 0 0 1px var(--glass-line),
+    0 0 0 3px var(--panel-ring),
+    0 1px 2px var(--glass-shade-near),
+    0 10px 24px -12px var(--glass-shade);
 }
-/* Bouton clair, sur le verre teinté azur de l'action finale */
-.eg-btn--light {
-  background: var(--color-ink);
-  color: var(--color-paper);
-  box-shadow: 0 12px 32px -16px var(--glass-shade);
+/* Pilule sombre brillante : la couleur secondaire (nav, action finale), un
+ * halo azur sous elle. */
+.eg-btn--light,
+.eg-nav__cta.eg-btn--primary {
+  background: var(--pill-dark);
+  color: oklch(98.5% 0.004 265);
+  box-shadow:
+    inset 0 1px 0 oklch(100% 0 0 / 0.16),
+    inset 0 -1px 0 oklch(0% 0 0 / 0.35),
+    0 0 0 3px oklch(100% 0 0 / 0.28),
+    0 1px 2px oklch(0% 0 0 / 0.18),
+    0 12px 28px -12px oklch(20% 0.03 285 / 0.45),
+    0 0 40px -8px var(--color-accent-glow);
 }
 @media (hover: hover) {
-  .eg-btn--light:hover {
-    background: var(--color-ink-2);
+  .eg-btn--light:hover,
+  .eg-nav__cta.eg-btn--primary:not([aria-disabled='true']):hover {
+    background: var(--pill-dark-hover);
     transform: translateY(-1px);
   }
 }
@@ -407,18 +559,17 @@ html:has(.eg-landing) {
 }
 @media (hover: hover) {
   .eg-btn--primary:not([aria-disabled='true']):hover {
-    background: var(--color-accent-hover);
+    background: var(--pill-azur-hover);
     transform: translateY(-1px);
   }
   .eg-btn--quiet:not([aria-disabled='true']):hover {
-    background: var(--color-quiet-hover);
-    border-color: var(--glass-line-strong);
+    background: oklch(100% 0 0 / 0.96);
     transform: translateY(-1px);
   }
 }
 /* Survol : le bouton avance d'un cran ; appui : il s'enfonce (1px sous le repos, 0,985). */
 .eg-btn--primary:not([aria-disabled='true']):active {
-  background: var(--color-accent-press);
+  background: var(--pill-azur-press);
   transform: translateY(1px) scale(0.985);
 }
 .eg-btn--quiet:not([aria-disabled='true']):active {
@@ -431,9 +582,18 @@ html:has(.eg-landing) {
 }
 /* Inactif : une surface calme et lisible, pas un bouton azur délavé. */
 .eg-btn--primary[aria-disabled='true']:not([data-loading='true']) {
-  background: var(--color-paper-4);
-  border: 1px dashed var(--color-rule-2);
-  color: var(--color-ink-2);
+  background: oklch(100% 0 0 / 0.6);
+  /* r30 (stageshow, « dashed edge resizes ») : un filet plein, le pointillé
+   * rampait quand le compteur changeait la largeur du bouton. */
+  border: 1px solid var(--color-accent-edge);
+  color: var(--color-accent-text);
+}
+/* r30 (stageshow, « steps in its box ») : ce que la citation dépliée déplace
+ * par la mise en page garde une couche, le texte ne saute plus au pixel. */
+.eg-hero__window .eg-chip,
+.eg-hero__window .eg-ctl,
+.eg-review__foot .eg-btn {
+  will-change: transform;
 }
 .eg-btn__count {
   display: none;
@@ -442,6 +602,7 @@ html:has(.eg-landing) {
   border-left: 1px solid var(--glass-line-strong);
   font-family: var(--font-mono);
   font-size: var(--text-2xs);
+  line-height: 1.35;
   font-variant-numeric: tabular-nums;
 }
 @media (min-width: 23rem) {
@@ -464,8 +625,12 @@ html:has(.eg-landing) {
   min-height: 2.75rem;
   padding: 0 1rem;
   border-radius: var(--radius-control);
-  border: 1px solid var(--glass-edge);
-  background: var(--color-quiet);
+  border: 1px solid var(--glass-line);
+  background: linear-gradient(180deg, oklch(100% 0 0 / 0.96), oklch(100% 0 0 / 0.72));
+  box-shadow:
+    inset 0 1px 0 var(--panel-top),
+    0 0 0 2px var(--panel-ring),
+    0 1px 2px var(--glass-shade-near);
   color: var(--color-ink);
   font-size: var(--text-sm);
   font-weight: 500;
@@ -485,7 +650,7 @@ html:has(.eg-landing) {
 }
 @media (hover: hover) {
   .eg-ctl:not([disabled]):not([aria-disabled='true']):hover {
-    background: var(--color-quiet-hover);
+    background: oklch(100% 0 0 / 0.98);
     border-color: var(--glass-line-strong);
   }
 }
@@ -499,7 +664,7 @@ html:has(.eg-landing) {
 }
 .eg-ctl--drop[aria-pressed='true'] {
   background: var(--color-paper-4);
-  border-color: var(--color-rule-2);
+  border-color: var(--glass-line-strong);
   color: var(--color-ink);
 }
 .eg-ctl--accent {
@@ -525,7 +690,7 @@ html:has(.eg-landing) {
   padding: 0 0.5rem;
   border-radius: var(--radius-pill);
   background: var(--color-paper-4);
-  color: var(--color-ink-2);
+  color: var(--color-ink);
   font-size: var(--text-2xs);
   font-weight: 500;
   line-height: 1;
@@ -587,74 +752,24 @@ html:has(.eg-landing) {
   position: relative;
   z-index: var(--z-base);
   border-radius: var(--radius-window);
-  background:
-    radial-gradient(120% 70% at 10% 0%, var(--glass-sheen), transparent 60%),
-    linear-gradient(var(--glass-fill), var(--glass-fill));
-  box-shadow:
-    inset 0 1px 0 var(--glass-spec-inset),
-    0 2px 8px -2px var(--glass-shade-near),
-    0 48px 96px -40px var(--glass-shade);
+  background: linear-gradient(180deg, var(--panel-top), var(--glass-fill));
+  box-shadow: var(--panel-shadow);
 }
+/* Sur une feuille ou une photo : le panneau est presque opaque, sans flou de
+ * fond (r22 : le flou se recalculait à chaque frame au défilement). */
 @media (min-width: 60rem) {
   .eg-glass--blur {
-    background:
-      radial-gradient(120% 70% at 10% 0%, var(--glass-sheen), transparent 60%),
-      linear-gradient(var(--glass-fill-blur), var(--glass-fill-blur));
-    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
-    backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+    background: linear-gradient(var(--glass-fill-blur), var(--glass-fill-blur));
   }
   .eg-glass--photo {
-    background:
-      radial-gradient(120% 70% at 10% 0%, var(--glass-sheen), transparent 60%),
-      linear-gradient(var(--glass-fill-photo), var(--glass-fill-photo));
-    -webkit-backdrop-filter: blur(var(--glass-blur-photo)) saturate(var(--glass-sat));
-    backdrop-filter: blur(var(--glass-blur-photo)) saturate(var(--glass-sat));
+    background: linear-gradient(var(--glass-fill-photo), var(--glass-fill-photo));
   }
 }
-/* Verre teinté azur (action finale) : opaque, la lumière est dans la teinte. */
+/* Panneau de l'action finale : le même verre doux, un peu plus blanc. */
 .eg-glass--azur {
-  background:
-    radial-gradient(120% 90% at 12% 0%, var(--glass-sheen), transparent 60%),
-    linear-gradient(135deg, var(--color-azur-1), var(--color-azur-2));
-  box-shadow:
-    inset 0 1px 0 var(--glass-spec-mid),
-    0 2px 8px -2px var(--glass-shade-near),
-    0 48px 110px -36px var(--color-accent-glow);
+  background: linear-gradient(180deg, var(--color-azur-1), var(--color-azur-2));
+  box-shadow: var(--panel-shadow);
 }
-/* Reflet qui glisse sur la vitre pendant qu'elle traverse l'écran : une bande
- * claire déplacée en transform, à partir de 60rem seulement (amélioration
- * progressive ; rien si le mouvement est réduit). */
-@media (min-width: 60rem) and (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: view()) {
-    .eg-glass {
-      overflow: clip;
-    }
-    /* Le reflet passe sous le contenu : il ne touche jamais au contraste des textes. */
-    .eg-glass > * {
-      position: relative;
-      z-index: 1;
-    }
-    .eg-glass::after {
-      content: '';
-      position: absolute;
-      inset: -12% auto -12% 0;
-      z-index: 0;
-      width: 38%;
-      background: var(--glass-sweep);
-      -webkit-mask-image: var(--mask-band);
-      mask-image: var(--mask-band);
-      pointer-events: none;
-      transform: translateX(-130%) skewX(-14deg);
-      animation: eg-sweep linear both;
-      animation-timeline: view();
-      animation-range: cover 5% cover 95%;
-    }
-    .eg-glass--azur::after {
-      content: none;
-    }
-  }
-}
-
 /* Les fragments d'interface parlent la police de l'app : Geist. */
 .eg-win,
 .eg-review,
@@ -807,10 +922,13 @@ html:has(.eg-landing) {
   display: grid;
   gap: 0.25rem;
   padding: 0.625rem 0.75rem;
-  border: 1px solid var(--glass-line-strong);
+  border: 1px solid var(--glass-line);
   border-radius: var(--radius-control);
-  background: var(--color-paper-3);
-  box-shadow: 0 18px 36px -18px var(--glass-shade);
+  background: linear-gradient(180deg, oklch(100% 0 0 / 0.97), oklch(97.5% 0.012 275 / 0.92));
+  box-shadow:
+    inset 0 1px 0 var(--panel-top),
+    0 0 0 3px var(--panel-ring),
+    0 12px 32px -14px var(--glass-shade);
   opacity: 0;
   transform: translateY(-0.25rem) scale(0.985);
   transform-origin: 1.5rem 0;
@@ -882,7 +1000,7 @@ html:has(.eg-landing) {
   margin-inline: auto;
   padding-inline: var(--pill-pad);
   pointer-events: auto;
-  transform: translateY(0.375rem);
+  transform: translateY(0.75rem);
   transition: transform var(--dur-morph) var(--ease-out);
 }
 .eg-nav__glass {
@@ -895,14 +1013,10 @@ html:has(.eg-landing) {
     linear-gradient(var(--nav-fill), var(--nav-fill));
   -webkit-backdrop-filter: blur(var(--nav-blur)) saturate(var(--glass-sat));
   backdrop-filter: blur(var(--nav-blur)) saturate(var(--glass-sat));
-  box-shadow:
-    inset 0 1px 0 var(--glass-spec-inset),
-    0 18px 40px -20px var(--glass-shade);
-  opacity: 0;
-  transform: scale(0.985);
-  transition:
-    opacity var(--dur-morph) var(--ease-out),
-    transform var(--dur-morph) var(--ease-out);
+  box-shadow: var(--panel-shadow);
+  /* r23 : la pilule est là dès le haut de la page (référence Dribbble). */
+  opacity: 1;
+  transform: none;
 }
 .eg-nav__brand {
   display: inline-flex;
@@ -910,8 +1024,7 @@ html:has(.eg-landing) {
   min-height: 2.75rem;
   padding-inline: 0.25rem;
   border-radius: var(--radius-control);
-  transform: translateX(calc(-1 * var(--nav-shift)));
-  transition: transform var(--dur-morph) var(--ease-out);
+  transform: none;
 }
 .eg-nav__logo {
   --logo-h: 1.5rem;
@@ -924,8 +1037,7 @@ html:has(.eg-landing) {
   align-items: center;
   gap: var(--space-xs);
   margin-left: auto;
-  transform: translateX(var(--nav-shift));
-  transition: transform var(--dur-morph) var(--ease-out);
+  transform: none;
 }
 .eg-nav__link {
   display: inline-flex;
@@ -1087,115 +1199,8 @@ html:has(.eg-landing) {
   box-sizing: border-box;
   height: 100svh;
   padding: 6rem 0 1.5rem;
-  background: var(--color-paper);
 }
-/* Fond pleine largeur, sans photo (SaaS) : trois couches sous le contenu (.wrap, z 1).
- * 1. .eg-hero__aurora : nappes de lumière azur, indigo et cyan qui dérivent
- *    lentement (transform seul, 24 s, arrêtées en mouvement réduit) ;
- * 2. .eg-hero__bg::before : trame de points de 1.5rem dans la lumière du haut,
- *    masquée en ellipse, jamais sous le texte ;
- * 3. .eg-hero__floor : grille au sol en perspective (cases de 4rem), qui fuit
- *    vers un horizon éclairé derrière la fenêtre ; le plan incliné de la
- *    fenêtre est posé dessus ;
- * 4. .eg-hero::after : faisceau de lumière au bord haut, grain (SVG) contre les
- *    paliers des dégradés, fondu vers le papier sur les 8 derniers rem. */
-.eg-hero {
-  --hero-grid-line: oklch(85% 0.09 262 / 0.36);
-  --hero-dot: oklch(90% 0.05 262 / 0.22);
-  --hero-aurora-1: oklch(60% 0.22 264 / 0.78);
-  --hero-aurora-2: oklch(54% 0.22 290 / 0.55);
-  --hero-aurora-3: oklch(74% 0.13 222 / 0.36);
-  --hero-beam: oklch(85% 0.1 262 / 0.7);
-}
-.eg-hero__bg {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  overflow: hidden;
-  pointer-events: none;
-  /* Point de fuite du sol : l'horizon à 40 % de la hauteur. */
-  perspective: 30rem;
-  perspective-origin: 50% 40%;
-}
-.eg-hero__bg::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background-image: radial-gradient(circle at center, var(--hero-dot) 0.75px, transparent 1.25px);
-  background-size: 1.5rem 1.5rem;
-  background-position: center 0;
-  -webkit-mask-image: radial-gradient(55% 45% at 50% 0%, #000 0%, transparent 100%);
-  mask-image: radial-gradient(55% 45% at 50% 0%, #000 0%, transparent 100%);
-}
-/* Le sol : un plan couché (rotateX) dont le bord haut part à l'horizon. Le
- * masque, appliqué avant la projection, efface le lointain et les côtés. */
-.eg-hero__floor {
-  position: absolute;
-  left: -50%;
-  right: -50%;
-  bottom: 0;
-  height: 100%;
-  background-image:
-    linear-gradient(var(--hero-grid-line) 1px, transparent 1px),
-    linear-gradient(90deg, var(--hero-grid-line) 1px, transparent 1px);
-  background-size: 4rem 4rem;
-  background-position: center 0;
-  transform-origin: 50% 100%;
-  transform: rotateX(72deg);
-  -webkit-mask-image:
-    linear-gradient(0deg, transparent 0%, #000 8%, #000 62%, transparent 98%),
-    linear-gradient(90deg, transparent 2%, #000 30%, #000 72%, transparent 98%);
-  -webkit-mask-composite: source-in;
-  mask-image:
-    linear-gradient(0deg, transparent 0%, #000 8%, #000 62%, transparent 98%),
-    linear-gradient(90deg, transparent 2%, #000 30%, #000 72%, transparent 98%);
-  mask-composite: intersect;
-}
-/* L'horizon : une ligne de lumière là où le sol disparaît. */
-.eg-hero__floor::before {
-  content: '';
-  position: absolute;
-  inset: 0 0 auto;
-  height: 100%;
-  background: radial-gradient(40% 30% at 50% 0%, oklch(62% 0.2 264 / 0.35), transparent 100%);
-}
-.eg-hero__aurora {
-  position: absolute;
-  inset: -25% -15% 15%;
-  background:
-    radial-gradient(42% 38% at 50% 22%, var(--hero-aurora-1), transparent 70%),
-    radial-gradient(34% 34% at 78% 48%, var(--hero-aurora-2), transparent 70%),
-    radial-gradient(30% 28% at 28% 10%, var(--hero-aurora-3), transparent 70%);
-  will-change: transform;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .eg-hero__aurora {
-    animation: eg-aurora 24s ease-in-out infinite alternate;
-  }
-}
-@keyframes eg-aurora {
-  0% {
-    transform: translate3d(-3%, -2%, 0) rotate(-4deg) scale(1);
-  }
-  50% {
-    transform: translate3d(2%, 2%, 0) rotate(2deg) scale(1.06);
-  }
-  100% {
-    transform: translate3d(4%, -1%, 0) rotate(5deg) scale(1.02);
-  }
-}
-.eg-hero::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E") 0 0 / 160px 160px repeat,
-    linear-gradient(0deg, var(--color-paper) 0, transparent 8rem),
-    linear-gradient(90deg, transparent 10%, var(--hero-beam) 50%, transparent 90%) top / 100% 1px no-repeat,
-    radial-gradient(50% 9rem at 50% 0, oklch(70% 0.15 262 / 0.18), transparent 100%);
-}
+/* r23 : plus de décor propre au héros ; la page porte ses fuites de lumière. */
 .eg-hero > .eg-wrap {
   position: relative;
   z-index: 1;
@@ -1213,9 +1218,21 @@ html:has(.eg-landing) {
   align-items: flex-start;
   min-width: 0;
 }
+/* L'annonce : une puce givrée (r23). */
 .eg-hero__kicker {
-  margin: 0 0 1rem;
-  font-size: var(--text-sm);
+  display: inline-flex;
+  align-items: center;
+  margin: 0 0 1.25rem;
+  padding: 0.375rem 0.875rem;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(180deg, oklch(100% 0 0 / 0.9), oklch(100% 0 0 / 0.6));
+  box-shadow:
+    inset 0 1px 0 var(--panel-top),
+    inset 0 0 0 1px var(--panel-inner),
+    0 0 0 1px var(--glass-line),
+    0 0 0 3px var(--panel-ring),
+    0 1px 2px var(--glass-shade-near);
+  font-size: var(--text-xs);
   line-height: 1.25rem;
   color: var(--color-ink-2);
 }
@@ -1263,12 +1280,11 @@ html:has(.eg-landing) {
   border-radius: var(--radius-window);
   /* Sans fond ni filet : la photo passe sous la vitre, la fenêtre est la seule boîte.
    * Remplissage du verre plus dense que d'habitude, pour le contraste du texte. */
-  --glass-fill-photo: oklch(18% 0.02 265 / 0.74);
+  --glass-fill-photo: oklch(100% 0 0 / 0.8);
 }
 .eg-hero__window {
   min-height: 0;
   overflow-y: auto;
-  overscroll-behavior: contain;
   scrollbar-width: thin;
   scrollbar-color: var(--glass-line-strong) transparent;
 }
@@ -1277,10 +1293,7 @@ html:has(.eg-landing) {
   width: 100%;
   border-radius: var(--radius-window) var(--radius-window) var(--radius-control) var(--radius-control);
 }
-/* Dans le héros, la vitre ne défile pas de reflet : rien ne bouge au défilement. */
-.eg-hero .eg-glass::after {
-  content: none;
-}
+
 /* La carte posée sur le cadre, 24 px en retrait de son coin bas-gauche, sous
  * la fenêtre : plate, opaque, filet fin, un fait de l'outil. Bureau seulement. */
 .eg-float {
@@ -1343,17 +1356,6 @@ html:has(.eg-landing) {
   }
   html.m-enter .eg-hero[data-enter] .eg-hero__frame {
     animation: eg-enter-settle 900ms var(--ease-out) both;
-  }
-  html.m-enter .eg-hero[data-enter] .eg-hero__bg {
-    animation: eg-enter-photo 1100ms var(--ease-out) both;
-  }
-}
-@keyframes eg-enter-photo {
-  from {
-    transform: scale(1.05);
-  }
-  to {
-    transform: none;
   }
 }
 @keyframes eg-enter-rise {
@@ -1423,58 +1425,55 @@ html:has(.eg-landing) {
   }
 }
 @media (min-width: 64rem) {
-  /* Bureau : la lumière se pose derrière la fenêtre (colonnes 7 à 12), la grille
-   * aussi ; la colonne du texte reste sur le papier. */
-  .eg-hero__aurora {
-    background:
-      radial-gradient(34% 40% at 70% 30%, var(--hero-aurora-1), transparent 70%),
-      radial-gradient(26% 34% at 90% 58%, var(--hero-aurora-2), transparent 70%),
-      radial-gradient(28% 26% at 44% 12%, var(--hero-aurora-3), transparent 70%);
-  }
-  .eg-hero__bg::before {
-    -webkit-mask-image: radial-gradient(40% 50% at 70% 0%, #000 0%, transparent 100%);
-    mask-image: radial-gradient(40% 50% at 70% 0%, #000 0%, transparent 100%);
-  }
-  /* Le sol se centre sous la fenêtre (colonnes 7 à 12). */
-  .eg-hero__bg {
-    perspective-origin: 70% 42%;
-  }
-  .eg-hero__floor {
-    left: -10%;
-    right: -50%;
+  /* Bureau (r23, référence Dribbble) : le héros est une colonne centrée, puce,
+   * titre, chapeau, pilules, puis la fenêtre produit centrée en dessous, avec
+   * sa pile et ses satellites ; il prend la hauteur de son contenu. */
+  .eg-hero {
+    height: auto;
+    min-height: 0;
+    padding: 9rem 0 6.5rem;
   }
   .eg-hero__grid {
-    display: grid;
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    column-gap: 1.5rem;
-    align-items: stretch;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
   }
-  /* Le héros remonte de 100 px : le contenu garde sa hauteur, le haut cède
-   * 100 px au bas. */
-  .eg-hero {
-    padding-top: calc(7.5rem - 100px);
-    padding-bottom: calc(4rem + 100px);
-  }
-  /* Le slogan au milieu de la hauteur, face au cœur de la fenêtre inclinée. */
   .eg-hero__text {
-    grid-column: 1 / span 5;
+    align-items: center;
+    width: min(50rem, 100%);
+    text-align: center;
+  }
+  .eg-hero__h1 {
+    text-wrap: balance;
+  }
+  .eg-hero__lead {
+    max-width: 52ch;
+    margin-inline: auto;
+  }
+  .eg-hero__actions {
     align-self: center;
+    justify-content: center;
   }
   .eg-hero__frame {
-    grid-column: 7 / span 6;
-    height: 100%;
+    /* Dans la colonne flex, `flex: 1 1 0` (base, pour le héros à 100svh)
+     * écraserait le cadre à zéro : il prend la hauteur de la fenêtre. */
+    flex: none;
+    width: min(58rem, 100%);
+    height: auto;
     min-height: 0;
-    margin-top: 0;
-    grid-template-rows: minmax(0, 1fr) auto;
+    margin-top: 3.5rem;
+    grid-template-rows: auto;
   }
+  /* r27 : les satellites sont des panneaux givrés (recette en petit). */
   .eg-float {
     display: grid;
     width: min(18.75rem, 100% - 3rem);
     margin: var(--space-xs) var(--space-lg) var(--space-lg);
     padding: var(--space-sm) var(--space-md);
-    border: 1px solid var(--glass-line-strong);
-    border-radius: var(--radius-control);
-    background: var(--color-paper);
+    border: 0;
+    border-radius: var(--radius-panel);
+    background: linear-gradient(180deg, oklch(100% 0 0 / 0.97), oklch(100% 0 0 / 0.82));
+    box-shadow: var(--panel-shadow-sm);
   }
 }
 
@@ -1554,12 +1553,12 @@ html:has(.eg-landing) {
 }
 .eg-score__track {
   fill: none;
-  stroke: var(--glass-line-strong);
+  stroke: oklch(88% 0.045 264);
   stroke-width: 7;
 }
 .eg-score__value {
   fill: none;
-  stroke: var(--color-accent-text);
+  stroke: var(--color-accent);
   stroke-width: 7;
   stroke-linecap: round;
 }
@@ -2099,6 +2098,8 @@ html:has(.eg-landing) {
 
 /* ─── Visite guidée ───────────────────────────────────────────────────── */
 .eg-tour {
+  position: relative;
+  z-index: 0;
   /* Le héros fait exactement un écran : l'écart jusqu'au titre de la visite
    * rejoint celui des autres sections. */
   padding-block: clamp(6.5rem, 10vw, 9rem) clamp(5rem, 10vw, 7rem);
@@ -2963,6 +2964,8 @@ html:has(.eg-landing) {
 
 /* ─── Bientôt : une interface nette mais éteinte, sous un givre léger ──── */
 .eg-soon {
+  position: relative;
+  z-index: 0;
   padding-block: clamp(3rem, 6vw, 5rem) clamp(5rem, 10vw, 8rem);
 }
 .eg-soon__head {
@@ -2978,12 +2981,20 @@ html:has(.eg-landing) {
   position: relative;
   isolation: isolate;
   display: grid;
-  grid-template-rows: auto 1fr;
+  grid-template-rows: minmax(0, 1fr);
   min-height: 18rem;
   border-radius: var(--radius-window);
   overflow: hidden;
-  background: var(--color-paper-2);
-  box-shadow: inset 0 1px 0 var(--glass-line-strong);
+  background: linear-gradient(180deg, var(--panel-top), var(--glass-fill));
+  box-shadow: var(--panel-shadow);
+}
+/* r28 : la carte est une WobbleCard (Aceternity) : l'enveloppe suit le
+ * pointeur, ce bloc intérieur part en sens inverse et grandit de 3 % ; il
+ * porte la grille d'origine (mini-interface en haut, texte en bas). */
+.eg-frost__inner {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  min-height: 0;
 }
 /* La mini-interface occupe le haut de la carte ; une vitre givrée la couvre,
  * le texte reste sur le fond opaque, dessous. */
@@ -3000,6 +3011,16 @@ html:has(.eg-landing) {
   -webkit-mask-image: var(--mask-fade-top);
   mask-image: var(--mask-fade-top);
 }
+/* r30 : la mini-interface est une scène stageshow (prospects, assistant) :
+ * posée en haut de la carte, lisible, fondue à son propre pied. */
+.eg-frost__ui--scene {
+  display: block;
+  align-content: start;
+  margin: 1rem 1rem 0;
+  opacity: 1;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
 /* Plus de givre : la vitre ne recouvre rien d'utile ici. */
 .eg-frost__pane {
   display: none;
@@ -3008,11 +3029,7 @@ html:has(.eg-landing) {
   z-index: 1;
   margin: 0.75rem 0.75rem 0;
   border-radius: var(--radius-panel);
-  background:
-    radial-gradient(120% 70% at 10% 0%, var(--glass-sheen), transparent 60%),
-    linear-gradient(var(--frost-fill), var(--frost-fill));
-  -webkit-backdrop-filter: blur(var(--frost-blur)) saturate(130%);
-  backdrop-filter: blur(var(--frost-blur)) saturate(130%);
+  background: linear-gradient(var(--frost-fill), var(--frost-fill));
 }
 .eg-frost__body {
   position: relative;
@@ -3287,9 +3304,29 @@ html:has(.eg-landing) {
   }
 }
 
-/* ─── Pied : sobre, logo à la taille de la nav ───────────────────────── */
+/* ─── Pied : sobre, logo à la taille de la nav ; le mot-symbole géant fondu
+ * en dessous (r23, référence Dribbble) ──────────────────────────────── */
 .eg-foot {
-  padding-block: var(--space-2xl) var(--space-xl);
+  padding-block: var(--space-2xl) 0;
+}
+.eg-foot__mark {
+  position: relative;
+  height: clamp(5rem, 18vw, 16rem);
+  margin-top: var(--space-xl);
+  overflow: hidden;
+  pointer-events: none;
+}
+.eg-foot__mark svg {
+  position: absolute;
+  top: 0.5rem;
+  left: 50%;
+  width: min(92vw, 70rem);
+  height: auto;
+  transform: translateX(-50%);
+  color: var(--color-ink);
+  opacity: 0.08;
+  -webkit-mask-image: linear-gradient(180deg, #000 20%, transparent 95%);
+  mask-image: linear-gradient(180deg, #000 20%, transparent 95%);
 }
 .eg-foot__band {
   display: grid;
@@ -3674,7 +3711,7 @@ html:has(.eg-landing) {
       0 48px 96px -40px var(--glass-shade);
   }
   .eg-auth__card {
-    --glass-fill-photo: oklch(17% 0.02 265 / 0.74);
+    --glass-fill-photo: oklch(100% 0 0 / 0.8);
   }
   /* Bureau : la vitre accompagne, le formulaire mène. Titre de la vitre en 500,
    * plus petit que le h1 du formulaire (2rem). */
@@ -3784,4 +3821,147 @@ html:has(.eg-landing) {
   .eg-404__photo::after {
     background: linear-gradient(90deg, var(--color-paper) 0, var(--color-veil) 3rem, var(--color-veil-soft) 45%, transparent 100%);
   }
+}
+
+/* La bande de fiabilité : un grand panneau givré, en retrait de la page et
+ * arrondi (r23, référence Dribbble). */
+.eg-trust {
+  margin-inline: var(--gutter);
+  border-radius: var(--radius-window);
+  background: linear-gradient(180deg, var(--color-azur-1), var(--color-band));
+  box-shadow: var(--panel-shadow);
+}
+@media (min-width: 60rem) {
+  .eg-trust {
+    border-radius: calc(var(--radius-window) * 1.5);
+  }
+}
+
+/* ─── r28 : composants Aceternity sur les jetons ─────────────────────── */
+/* Glint (hover-border-gradient) : un point de lumière fait le tour du liseré
+ * de la pilule primaire. L'angle est une propriété enregistrée, animée en
+ * continu ; la lumière n'est peinte que sur l'anneau de 3 px (masque
+ * content-box ⊕ border-box), au-dessus de l'ombre-anneau du bouton. Au survol
+ * ou au focus, un halo azur se fond dessous. Petit élément, repeint seul. */
+@property --glint-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+.eg-glint {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  isolation: isolate;
+  border-radius: var(--radius-pill);
+}
+.eg-glint__body {
+  display: grid;
+  min-width: 0;
+  z-index: 1;
+}
+.eg-glint__light {
+  position: absolute;
+  inset: -3px;
+  z-index: 2;
+  padding: 3px;
+  border-radius: inherit;
+  pointer-events: none;
+  background: conic-gradient(
+      from var(--glint-angle),
+      transparent 0 64%,
+      var(--glass-spec-low) 72%,
+      var(--glass-spec) 80%,
+      var(--glass-spec-low) 88%,
+      transparent 96%
+    )
+    border-box;
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  opacity: 0.9;
+}
+.eg-glint__halo {
+  position: absolute;
+  inset: -8px -10px;
+  z-index: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(70% 140% at 50% 60%, var(--color-accent-glow), transparent 72%);
+  opacity: 0;
+  transition: opacity var(--dur-short) var(--ease-out);
+}
+.eg-glint:hover .eg-glint__halo,
+.eg-glint:has(:focus-visible) .eg-glint__halo {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .eg-glint__light {
+    animation: eg-glint var(--glint-duration, 6s) linear infinite;
+  }
+  .eg-glint[data-direction='ccw'] .eg-glint__light {
+    animation-direction: reverse;
+  }
+}
+@keyframes eg-glint {
+  to {
+    --glint-angle: 360deg;
+  }
+}
+@supports not (background: conic-gradient(from var(--glint-angle), #000, #fff)) {
+  .eg-glint__light {
+    display: none;
+  }
+}
+
+/* Cadre pointé (pointer-highlight) dans un titre : le mot reste du texte, le
+ * cadre azur se trace autour, le curseur se pose au coin bas droit. */
+.eg-ph {
+  position: relative;
+  display: inline-block;
+  padding: 0 0.08em;
+  margin: 0 -0.08em;
+}
+.eg-ph__layer {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+.eg-ph__rect {
+  position: absolute;
+  inset: 0 auto auto 0;
+  display: block;
+  border: 1.5px solid var(--color-accent);
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px var(--glass-spec-low);
+}
+.eg-ph__cursor {
+  position: absolute;
+  inset: 0 auto auto 0;
+  display: block;
+  line-height: 0;
+  color: var(--color-accent);
+}
+.eg-ph__pointer {
+  display: block;
+  width: 0.42em;
+  height: 0.42em;
+  filter: drop-shadow(0 1px 1px var(--glass-shade));
+}
+
+/* Wobble (wobble-card) : l'enveloppe et l'intérieur ne bougent qu'en
+ * transform (motion values) ; l'intérieur grandit sous le rognage de la carte. */
+.eg-wobble {
+  will-change: transform;
+}
+.eg-wobble__inner {
+  height: 100%;
+  min-height: inherit;
+  transform-origin: 50% 50%;
 }
