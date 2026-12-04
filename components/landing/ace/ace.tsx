@@ -102,9 +102,12 @@ const RUBRICS = [
 export function RubricMarquee(): React.JSX.Element {
   return (
     <section className="eg-marquee" aria-labelledby="eg-marquee-h">
-      <h2 id="eg-marquee-h" className="eg-marquee__lead eg-wrap">
-        {fr('Ce qu’Esneo structure dans chaque CV, dans la langue du CV.')}
-      </h2>
+      <div className="eg-wrap eg-marquee__head">
+        <h2 id="eg-marquee-h" className="eg-marquee__title">
+          {fr('Ce qu’Esneo structure dans chaque CV')}
+        </h2>
+        <p className="eg-marquee__sub">{fr('Six rubriques, rédigées dans la langue du CV.')}</p>
+      </div>
       <InfiniteMovingCards items={RUBRICS.map((r) => ({ ...r, title: fr(r.title) }))} speed="slow" className="eg-marquee__track" />
     </section>
   );
