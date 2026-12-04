@@ -52,13 +52,19 @@
   mask-image: linear-gradient(to bottom, #000 calc(100% - var(--eg-ss-fade)), transparent);
 }
 
-/* Les composants de l'app dans une scène (quick-261204-pej) : le kit remet
- * les éléments à zéro hors couche (`:where(.ss-stage) :is(p, h3, ol, li,
- * input…) { all: revert }`, kit/stage.css), la page aussi (`.eg :where(p…)`,
- * `:where(.eg) button`, app/landing.css) ; les deux battent les classes
- * Tailwind, qui sont en couche. Sous `.eg-app`, ces éléments rendent la main
- * à la cascade en couches : les composants de l'app s'y dessinent comme dans
- * l'app. */
+/* Les composants de l'app dans une scène (quick-261204-pej). Le kit remet les
+ * éléments à zéro hors couche, exprès pour battre la page hôte
+ * (`:where(.ss-stage) :is(p, h3, ol, li, input, button…) { all: revert }`,
+ * kit/stage.css) : il bat aussi les classes Tailwind, qui sont en couche.
+ * Sous `.eg-app`, ces éléments rendent la main à la cascade en couches, et
+ * la taille de texte de la landing (`--text-xs` à 13 px, `--text-lg` fluide)
+ * revient à celle de l'app : les composants s'y dessinent comme dans l'app.
+ * Effet voulu : nos règles hors couche ne visent pas ces éléments
+ * eux-mêmes ; on les place par une enveloppe (`span`). */
+.eg-ss .eg-app {
+  --text-xs: 0.75rem;
+  --text-lg: 1.125rem;
+}
 .eg-ss .eg-app :is(p, h1, h2, h3, h4, ol, ul, li, a, button, input, label, table, th, td) {
   all: revert-layer;
 }

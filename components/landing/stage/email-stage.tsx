@@ -104,7 +104,7 @@ export function EmailStage({ autoplay = false }: { autoplay?: boolean }): React.
                     <Skeleton className="h-3 w-56 max-w-full motion-reduce:animate-none" />
                   </span>
                   <span className="ese-subject__in" data-on={s.subject || undefined}>
-                    <Input value={SUBJECT} readOnly disabled={!s.done} tabIndex={-1} />
+                    <Input id="ese-subject" value={SUBJECT} readOnly disabled={!s.done} tabIndex={-1} />
                   </span>
                 </span>
               </div>

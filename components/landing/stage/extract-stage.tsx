@@ -282,7 +282,7 @@ export function ExtractStage({ autoplay = false }: { autoplay?: boolean }): Reac
                           <span className="esx-slot">
                             <Bar w="100%" h={32} r={8} tone={1} className="esx-sk" />
                             <span className="esx-input">
-                              <Input value={f.value} readOnly tabIndex={-1} className="pointer-events-none" />
+                              <Input id={`esx-field-${f.label}`} value={f.value} readOnly tabIndex={-1} className="pointer-events-none" />
                             </span>
                           </span>
                         </span>
