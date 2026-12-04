@@ -157,6 +157,13 @@ défilement doux sur la landing). Seul **le logo** est commun aux deux mondes (v
    mini-interfaces dans le tableau de bord des CV et des missions** (voir « Des scènes à l'établi », plus bas).
    **r31** (même jour, « commence par la colonne d'état des CV ») : première scène reportée dans l'établi, la
    piste d'état des CV (`components/cvs/cv-step-track.tsx`, voir « Signes de vie » dans la seconde partie).
+   **r32** (même jour, « continue avec la relecture point par point ») : deuxième scène reportée, les points de
+   l'analyse du positionnement (`app/review/[id]/positioning/[positioningId]/components/SkillPoint.tsx`) : le
+   tableau Compétence / Niveau / Commentaire devient une liste de points relus comme dans la fenêtre du héros :
+   pastille, compétence, commentaire, **la citation du CV sur une ligne**, ouverte en entier sous le point avec
+   le fichier d'origine et la note. Sans preuve (`NO_EVIDENCE`), le point le dit. Les décisions « Valider /
+   Écarter » du héros ne sont pas reportées : elles seraient une fonctionnalité nouvelle (un modèle de décisions
+   qui pèse sur la génération), hors du périmètre « fiabilisation » du projet ; à décider à part.
 
 Entre 4 et 5, deux tours de maquettes GPT Image 2.6 (`docs/media/esneo/propositions/`, images dans
 `.media/esneo/propositions/`), sans code :
@@ -445,7 +452,8 @@ composant par composant, sous le système de l'établi (jetons shadcn, pas de ve
 | Visite 04 (`email-stage.tsx`) | l'e-mail qui s'écrit mot à mot, « Brouillon à relire » | `/review/[id]/positioning/[positioningId]` (e-mails) | le streaming des brouillons (`Stream`), jamais un fondu de texte complet |
 | Bientôt « Prospection », « Assistant » | liste de prospects, fil d'assistant | hors périmètre (chantiers « Bientôt ») | aucun |
 
-Fait : la colonne d'état des CV (r31, `CvStepTrack`). Règles du report : les pièces du kit stageshow (`components/stageshow/kit`) ne vont **pas** dans l'app
+Fait : la colonne d'état des CV (r31, `CvStepTrack`) ; les points de l'analyse du positionnement (r32,
+`SkillPoint`, sans les décisions Valider / Écarter : voir r31–r32 dans l'historique). Règles du report : les pièces du kit stageshow (`components/stageshow/kit`) ne vont **pas** dans l'app
 (elles sont des illustrations) ; on reprend leurs recettes avec les composants shadcn de l'établi (`Collapse`
 → `Collapsible`, `Count`/`Roll` → une petite animation de texte maison en transform/opacity, `Check` →
 l'icône d'état existante). Les mots, les paliers et les statuts viennent déjà du code (`lib/schema.ts`) :
