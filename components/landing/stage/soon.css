@@ -45,19 +45,6 @@
   background: var(--ss-surface);
   box-shadow: var(--ss-shadow-card);
 }
-.esp-state {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 16px;
-  font-size: 11px;
-  line-height: 16px;
-  color: var(--ss-text);
-  white-space: nowrap;
-}
-.esp-state[data-ready] {
-  color: var(--ss-success-text);
-}
 /* Le brouillon sous la première ligne : la même carte, en retrait de l'avatar. */
 .esp-draft {
   display: grid;
@@ -68,11 +55,7 @@
   background: var(--ss-accent-soft);
 }
 .esp-draft__kind {
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-  color: var(--ss-accent-text);
+  justify-self: start;
 }
 .esp-draft__text {
   font-size: 11.5px;

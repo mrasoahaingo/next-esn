@@ -1,6 +1,8 @@
 'use client';
 
-import { Avatar, Badge, Bar, Check, Collapse, Roll, Stage, Stream, type Act } from '@/components/landing/stage/kit';
+import { Bar, Collapse, Roll, Stage, Stream, type Act } from '@/components/landing/stage/kit';
+import { StatusBadge, type StatusTone } from '@/components/app/status-badge';
+import { InitialsAvatar } from '@/components/app/initials-avatar';
 import { Row } from '@/components/stageshow/kit/parts/Row';
 import './stage.css';
 import './soon.css';
@@ -51,6 +53,12 @@ async function script(a: Act<S>): Promise<void> {
   await a.wait(2800);
 }
 
+/** Le ton de la pastille d'état (`StatusBadge` de l'app) : en cours, prêt, en attente. */
+function tone(i: number, ready: boolean): StatusTone {
+  if (i === 0) return ready ? 'ok' : 'info';
+  return 'neutral';
+}
+
 function status(i: number, ready: boolean): string {
   if (i === 0) return ready ? 'Message prêt' : 'À rédiger';
   return i === 1 ? 'À contacter' : 'À relire';
@@ -60,12 +68,10 @@ export function ProspectStage(): React.JSX.Element {
   return (
     <Stage<S> width={360} height={248} fluid initial={initial} poster={poster} script={script} play="once" theme="dark" className="eg-ss esp">
       {(s) => (
-        <div className="esp-list">
+        <div className="esp-list eg-app">
           <div className="esp-head">
             <span className="esp-head__title">Prospects</span>
-            <Badge tone="accent" dot>
-              Cette semaine
-            </Badge>
+            <StatusBadge tone="info">Cette semaine</StatusBadge>
           </div>
           {PROSPECTS.map((p, i) => (
             <div key={p.id} className="esp-item">
@@ -74,17 +80,16 @@ export function ProspectStage(): React.JSX.Element {
                     pied de la scène, seul le remplissage se coupe (framing.md). */}
                 <div className="esp-row">
                   <Row
-                    lead={<Avatar name={p.ini} size={28} tone={i === 0 ? 'accent' : 'person'} />}
+                    lead={<InitialsAvatar name={p.ini.split('').join(' ')} />}
                     title={i === 2 ? <Bar w={92} h={8} r={4} /> : p.name}
                     subtitle={i === 2 ? <Bar w={120} h={7} r={3.5} /> : p.org}
                     meta={
                       i === 2 ? (
                         <Bar w={48} h={7} r={3.5} />
                       ) : (
-                        <span className="esp-state" data-ready={(i === 0 && s.ready) || undefined}>
-                          <Check on={i === 0 && s.ready} size={14} />
+                        <StatusBadge tone={tone(i, s.ready)} pulse={i === 0 && !s.ready}>
                           <Roll>{status(i, s.ready)}</Roll>
-                        </span>
+                        </StatusBadge>
                       )
                     }
                   />
@@ -95,7 +100,9 @@ export function ProspectStage(): React.JSX.Element {
                    mesurait sur une ligne, puis sautait à deux). */
                 <Collapse open={s.draft} reveal="drop">
                   <div className="esp-draft">
-                    <span className="esp-draft__kind">Brouillon</span>
+                    <StatusBadge tone="neutral" className="esp-draft__kind">
+                      Brouillon
+                    </StatusBadge>
                     <Stream className="esp-draft__text" text={DRAFT} count={s.words} />
                   </div>
                 </Collapse>

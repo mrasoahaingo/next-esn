@@ -4,6 +4,16 @@ Composants : `extract-stage.tsx` (01), `mission-stage.tsx` (02), `ranking-stage.
 `email-stage.tsx` (04), montés par `tour-stage.tsx` (bouton « Rejouer »), styles `stage.css`.
 Kit copié dans `components/stageshow/kit/` ; seules les pièces utiles sont importées (`kit.ts`).
 
+> **2026-12-04, quick-261204-pej (aperçus fidèles à l'app).** Les quatre scènes reprennent les
+> écrans réels avec les composants de l'app (`StatusBadge`, `Panel*`, `InitialsAvatar`, `StepDot`,
+> `ScoreValue`, `Button`, `Input`, `Skeleton`) et la coque de `app-window.tsx` (en-tête 48 px, fil
+> d'Ariane de `buildBreadcrumbs`) à la place du `Window` du kit. Nouveaux temps : 01 dépôt sur le
+> tableau de bord → « Envoi… » → « Création de la fiche… » → fiche en extraction (onglets à points
+> d'étape) → « Extraction 5/5 », « Enregistré », « Valider le CV » ; 02 points clés (paliers de l'app)
+> → niveau attendu → à clarifier → « Réanalyser la fiche » ; 03 « Analyse en cours » → « Analysé »
+> puis tri par score ; 04 objet → brouillon mot à mot → éditeur et sa barre de mise en forme. Les
+> notes de répétition ci-dessous décrivent les versions précédentes (libellés anciens).
+
 ## Compositions (r17) : quatre layouts de `references/framing.md`, un par histoire
 
 r17 corrige la relecture à froid r15 (`261112-27s-REVIEW-STAGESHOW-R15.md`). Avant/après dans

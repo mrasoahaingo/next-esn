@@ -1,35 +1,42 @@
 'use client';
 
-import { Avatar, Badge, Bar, Count, Meter, Stage, Window, type Act } from '@/components/landing/stage/kit';
+import { Users } from 'lucide-react';
+import { Bar, Stage, type Act } from '@/components/landing/stage/kit';
+import { AppWindow } from '@/components/landing/stage/app-window';
+import { Panel, PanelHeader } from '@/components/app/panel';
+import { StatusBadge } from '@/components/app/status-badge';
+import { InitialsAvatar } from '@/components/app/initials-avatar';
+import { ScoreValue } from '@/components/app/score-value';
+import { positioningStatus } from '@/components/cvs/cv-status';
 
 /**
- * Écran 3, composition « gros plan » (gold `close-up`) : la fenêtre, chrome
- * compris, agrandie 1,4 fois, à la gouttière en haut et à gauche, coupée par
- * la scène à droite (sa marge vide) et au pied (une quatrième ligne, du
- * remplissage, tranchée) ; les trois lignes classées, le sujet, sont entières.
- * Sous la première, la citation du CV qui fonde le score (la page promet que
- * chaque point renvoie au CV). La confiance se pose dans l'en-tête. Mouvement (golds
- * « reorder » et « table-edit ») : les scores arrivent un à un,
- * chiffre et barre sur la même horloge ; une fois tous connus (la cause
- * visible), le classement se fait une ligne à la fois, comme un glisser : la
- * ligne déplacée se soulève (au-dessus des autres, ombre, un rien plus
- * grande), voyage sur la courbe de trajet, et celle qu'elle passe glisse pour
- * lui faire place quand son milieu la croise. Camille monte d'abord, puis
- * Yanis passe Hugo. La place du haut n'est jamais vide. Un score ne recule
- * jamais ; poster = le classement final.
+ * Écran 3 (quick-261204-pej : fidèle à l'app). Composition « gros plan » (gold
+ * `close-up`) : la page mission, onglet « Positionnements », agrandie, à la
+ * gouttière en haut et à gauche, coupée par la scène à droite (sa marge vide)
+ * et au pied (une quatrième ligne, du remplissage, tranchée). Le sujet est la
+ * table « CVs sur cette mission » (`mission-positionings-table.tsx`) : Candidat
+ * (avatar à initiales, nom, titre), Score (`ScoreValue` : « — » puis le chiffre
+ * qui roule, « fiabilité élevée » dessous), Statut (`StatusBadge` « Analyse en
+ * cours » puis « Analysé »), Ajouté. Mouvement (golds « reorder » et
+ * « table-edit ») : les analyses se terminent une à une ; une fois tous les
+ * scores connus, la table se trie par score comme dans l'app, une ligne à la
+ * fois, comme un glisser : Camille monte d'abord, puis Yanis passe Hugo. Un
+ * score ne recule jamais ; poster = le classement final.
  */
-const PROFILES: ReadonlyArray<{ id: string; name: string; kind: string; score: number; lead?: boolean }> = [
-  { id: 'hugo', name: 'Hugo Bernard', kind: 'En intercontrat', score: 69 },
-  { id: 'camille', name: 'Camille Durand', kind: 'Consultante', score: 84, lead: true },
-  { id: 'yanis', name: 'Yanis Belkacem', kind: 'Candidat', score: 77 },
+const PROFILES: ReadonlyArray<{ id: string; name: string; title: string; score: number; confidence: 'high' | 'medium'; added: string }> = [
+  { id: 'hugo', name: 'Hugo Bernard', title: 'Développeur Java senior', score: 69, confidence: 'medium', added: 'il y a 3 h' },
+  { id: 'camille', name: 'Camille Durand', title: 'Tech lead Java', score: 84, confidence: 'high', added: 'il y a 2 h' },
+  { id: 'yanis', name: 'Yanis Belkacem', title: 'Architecte Java', score: 77, confidence: 'high', added: 'il y a 2 h' },
 ];
 const ARRIVAL = ['hugo', 'camille', 'yanis'];
 const CAMILLE_UP = ['camille', 'hugo', 'yanis'];
 const RANKED = ['camille', 'yanis', 'hugo'];
+const ANALYZING = positioningStatus('analyzing');
+const ANALYZED = positioningStatus('analyzed');
 
-type S = { scored: number; order: string[]; lifted: string | null; room: string | null; top: boolean };
-const initial: S = { scored: 0, order: ARRIVAL, lifted: null, room: null, top: false };
-const poster: S = { scored: PROFILES.length, order: RANKED, lifted: null, room: null, top: true };
+type S = { scored: number; order: string[]; lifted: string | null; room: string | null };
+const initial: S = { scored: 0, order: ARRIVAL, lifted: null, room: null };
+const poster: S = { scored: PROFILES.length, order: RANKED, lifted: null, room: null };
 
 async function script(a: Act<S>): Promise<void> {
   await a.wait(700);
@@ -53,9 +60,6 @@ async function script(a: Act<S>): Promise<void> {
   a.put({ order: RANKED, room: 'hugo' });
   await a.wait(720);
   a.put({ lifted: null, room: null });
-  await a.wait(350);
-  a.mark('top');
-  a.put({ top: true });
   await a.wait(2800);
 }
 
@@ -75,79 +79,65 @@ export function RankingStage({ autoplay = false }: { autoplay?: boolean }): Reac
     >
       {(s) => (
         <div className="esr-zoom">
-          <Window title="Positionnements">
+          <AppWindow path="/positions/mission" params={{ id: 'mission' }}>
             <div className="eg-ss-body">
-              <div className="eg-ss-head">
-                <div>
-                  <div className="eg-ss-title">Tech lead Java</div>
+              <Panel>
+                <PanelHeader as="h3" icon={Users} title="CVs sur cette mission" count={PROFILES.length} className="esr-ph" />
+                <div className="esr-cols esr-thead h-9 items-center border-b border-border text-xs text-muted-foreground">
+                  <span className="pl-4">Candidat</span>
+                  <span>Score</span>
+                  <span className="esr-wide">Statut</span>
+                  <span className="esr-wide">Ajouté</span>
                 </div>
-                <span className="esr-conf" data-on={s.top || undefined}>
-                  <Badge tone="success" dot>
-                    Confiance élevée
-                  </Badge>
-                </span>
-              </div>
-              <div className="esr-list">
-                {PROFILES.map((p, i) => {
-                  const known = s.scored > i;
-                  const slot = s.order.indexOf(p.id);
-                  const top = s.top && slot === 0;
-                  return (
-                    <div
-                      key={p.id}
-                      className="esr-slot"
-                      data-lifted={s.lifted === p.id || undefined}
-                      data-room={s.room === p.id || undefined}
-                      data-past={(s.top && slot > 0) || undefined}
-                      style={{ ['--slot' as string]: slot, ['--past' as string]: s.top && slot > 0 ? 1 : 0 }}
-                    >
-                      <div className="esr-row" data-top={top || undefined}>
-                        {/* La personne dont parle l'histoire en azur, les autres
-                            chacune dans sa teinte. */}
-                        <Avatar name={p.name} size={32} tone={p.lead ? 'accent' : 'person'} />
-                        <div style={{ minWidth: 0 }}>
-                          <div className="esr-row__name">{p.name}</div>
-                          <div className="esr-row__kind">{p.kind}</div>
+                <div className="esr-list">
+                  {PROFILES.map((p, i) => {
+                    const known = s.scored > i;
+                    const slot = s.order.indexOf(p.id);
+                    const status = known ? ANALYZED : ANALYZING;
+                    return (
+                      <div
+                        key={p.id}
+                        className="esr-slot"
+                        data-lifted={s.lifted === p.id || undefined}
+                        data-room={s.room === p.id || undefined}
+                        style={{ ['--slot' as string]: slot }}
+                      >
+                        <div className="esr-row esr-cols items-center">
+                          <span className="flex min-w-0 items-center gap-2.5 pl-4">
+                            <InitialsAvatar name={p.name} />
+                            <span className="flex min-w-0 flex-col">
+                              <span className="truncate text-sm font-medium text-foreground">{p.name}</span>
+                              <span className="truncate text-xs text-muted-foreground">{p.title}</span>
+                            </span>
+                          </span>
+                          {/* « — » tant que l'analyse tourne ; le chiffre roule depuis 0 à son arrivée. */}
+                          <ScoreValue score={known ? p.score : null} confidence={known ? p.confidence : null} />
+                          <span className="esr-wide">
+                            <StatusBadge tone={status.tone} pulse={status.pulse}>
+                              {status.label}
+                            </StatusBadge>
+                          </span>
+                          <span className="esr-wide whitespace-nowrap font-mono text-xs tabular-nums text-muted-foreground">{p.added}</span>
                         </div>
-                        <Meter value={known ? p.score / 100 : 0} tone={top ? 'accent' : 'ink'} className="esr-row__meter" />
-                        {/* Pas de « 0 » inventé : un tiret tant que le score n'est pas
-                            calculé ; il sort, puis le chiffre roule jusqu'à sa valeur. */}
-                        <span className="esr-row__score" data-known={known || undefined}>
-                          <span className="esr-row__pending" aria-hidden>
-                            –
-                          </span>
-                          <span className="esr-row__value">
-                            <Count value={known ? p.score : 0} duration={700} format={(n) => String(Math.round(n))} />
-                          </span>
-                        </span>
                       </div>
-                    </div>
-                  );
-                })}
-                {/* La preuve sous le premier : elle entre avec la confiance, les
-                    lignes suivantes glissent pour lui faire place. */}
-                <p className="esr-cite" data-on={s.top || undefined}>
-                  <span className="esr-cite__label">Citation du CV</span>
-                  <span className="esr-cite__text">« Tech lead d’une squad de 5 »</span>
-                </p>
-                {/* Quatrième ligne, du remplissage : la scène la tranche (gros plan). */}
-                <div
-                  className="esr-slot esr-slot--filler"
-                  aria-hidden
-                  data-past={s.top || undefined}
-                  style={{ ['--slot' as string]: 3, ['--past' as string]: s.top ? 1 : 0 }}
-                >
-                  <div className="esr-row">
-                    <Bar w={32} h={32} r={16} tone={2} />
-                    <div>
-                      <Bar w={104} h={8} r={4} tone={2} />
-                      <Bar w={64} h={7} r={3.5} tone={1} className="esr-filler__sub" />
+                    );
+                  })}
+                  {/* Quatrième ligne, du remplissage : la scène la tranche (gros plan). */}
+                  <div className="esr-slot esr-slot--filler" aria-hidden style={{ ['--slot' as string]: 3 }}>
+                    <div className="esr-row esr-cols items-center">
+                      <span className="flex items-center gap-2.5 pl-4">
+                        <Bar w={32} h={32} r={16} tone={2} />
+                        <span>
+                          <Bar w={104} h={8} r={4} tone={2} />
+                          <Bar w={64} h={7} r={3.5} tone={1} className="esr-filler__sub" />
+                        </span>
+                      </span>
                     </div>
                   </div>
                 </div>
-              </div>
+              </Panel>
             </div>
-          </Window>
+          </AppWindow>
         </div>
       )}
     </Stage>
