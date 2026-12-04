@@ -1,12 +1,13 @@
 'use client';
 
 import type { MouseEvent } from 'react';
-import { Check, RotateCcw, X } from 'lucide-react';
+import { RotateCcw } from 'lucide-react';
+import { StepDot, STEP_DOT_WORD } from '@/components/app/step-dot';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import { getFrenchStepShortLabel } from '@/lib/workflow/workflow-step-labels';
 import { cn } from '@/lib/utils';
-import { cvTrack, type CvStepState } from './cv-status';
+import { cvTrack } from './cv-status';
 
 /**
  * Colonne d'état d'un CV (r31, « des scènes à l'établi ») : la tuile « Suivi »
@@ -18,13 +19,6 @@ import { cvTrack, type CvStepState } from './cv-status';
  * dit son étape et sa cause sur la ligne du dessous, et « Réessayer » est là,
  * sur la ligne. Pas de spinner muet, pas de pulsation.
  */
-const DOT: Record<CvStepState, string> = {
-  todo: 'border-border bg-background',
-  now: 'border-primary bg-background',
-  done: 'border-success bg-success text-background',
-  failed: 'border-destructive bg-destructive text-background',
-};
-
 const LABEL: Record<string, string> = {
   ok: 'text-success',
   warn: 'text-warning',
@@ -69,14 +63,8 @@ export function CvStepTrack({
       <div className="flex items-center gap-2">
         <ol className="flex shrink-0 items-center gap-1" aria-hidden>
           {track.steps.map((s) => (
-            <li
-              key={s.key}
-              title={`${s.label} : ${STATE_WORD[s.state]}`}
-              className={cn('flex size-3.5 items-center justify-center rounded-full border', DOT[s.state])}
-            >
-              {s.state === 'done' ? <Check className="size-2.5" strokeWidth={3} /> : null}
-              {s.state === 'failed' ? <X className="size-2.5" strokeWidth={3} /> : null}
-              {s.state === 'now' ? <span className="size-1.5 rounded-full bg-primary" /> : null}
+            <li key={s.key} title={`${s.label} : ${STEP_DOT_WORD[s.state]}`}>
+              <StepDot state={s.state} />
             </li>
           ))}
         </ol>
@@ -110,10 +98,3 @@ export function CvStepTrack({
     </div>
   );
 }
-
-const STATE_WORD: Record<CvStepState, string> = {
-  todo: 'à venir',
-  now: 'en cours',
-  done: 'faite',
-  failed: 'en échec',
-};

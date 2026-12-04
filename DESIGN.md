@@ -171,6 +171,18 @@ défilement doux sur la landing). Seul **le logo** est commun aux deux mondes (v
    liste des CV et le tableau de bord ; et dans la table d'une mission, les lignes glissent vers leur nouveau
    rang quand l'ordre change (`lib/hooks/useFlipRows.ts`, FLIP en `transform` seul, 220 ms). Rien en mouvement
    réduit ; pas de soulèvement ni d'ombre (l'établi n'en a pas).
+   **r34** (même jour, « continue avec la zone de dépôt (visite 01) ») : quatrième scène reportée, la visite 01
+   (golds `upload` et `loading`). La zone de dépôt (`components/dashboard/cv-dropzone.tsx`) a sa taille dès le
+   départ : vide, c'est la carte pointillée « Déposez un CV, PDF ou Word » ; le fichier qui la survole l'allume ;
+   déposé ou choisi, la même carte devient la ligne du fichier (icône, nom, taille) avec la jauge de l'envoi
+   **réel** dessous (`useUploadCv` passe par `XMLHttpRequest` pour lire la progression : aucun chiffre inventé),
+   puis « Création de la fiche… » jusqu'à l'ouverture de la fiche ; le bouton d'en-tête perd son spinner (le mot
+   monte en fondu, une jauge fine en bas). Sur la fiche, une section en attente est un squelette à la géométrie
+   de son contenu (`app/review/components/CvSectionSkeleton.tsx` : en-tête et libellés réels, barres à la
+   hauteur du champ ou du texte qu'elles remplacent), la section résolue monte en fondu à sa place (220 ms), et
+   les onglets portent le point d'état de la piste des CV (`components/app/step-dot.tsx`, partagé avec
+   `CvStepTrack` : vide, anneau, coche) au lieu d'un point qui pulse ; leur compteur roule (`useRollingNumber`).
+   Le vol du fichier depuis le CV papier n'est pas reporté : c'est une illustration, pas un geste du produit.
 
 Entre 4 et 5, deux tours de maquettes GPT Image 2.6 (`docs/media/esneo/propositions/`, images dans
 `.media/esneo/propositions/`), sans code :
@@ -461,8 +473,9 @@ composant par composant, sous le système de l'établi (jetons shadcn, pas de ve
 
 Fait : la colonne d'état des CV (r31, `CvStepTrack`) ; les points de l'analyse du positionnement (r32,
 `SkillPoint`, sans les décisions Valider / Écarter : voir r31–r32 dans l'historique) ; les scores et le
-reclassement (r33, `ScoreValue`, `useRollingNumber`, `useFlipRows`). Reste : la zone de dépôt et le squelette de
-la fiche (visite 01), l'analyse de la mission en paliers (visite 02), le streaming des brouillons (visite 04).
+reclassement (r33, `ScoreValue`, `useRollingNumber`, `useFlipRows`) ; la zone de dépôt et le squelette de la
+fiche (r34, `CvDropzone`, `CvSectionSkeleton`, `StepDot`, `useUploadCv` avec progression). Reste : l'analyse de
+la mission en paliers (visite 02), le streaming des brouillons (visite 04).
 Règles du report : les pièces du kit stageshow (`components/stageshow/kit`) ne vont **pas** dans l'app
 (elles sont des illustrations) ; on reprend leurs recettes avec les composants shadcn de l'établi (`Collapse`
 → `Collapsible`, `Count`/`Roll` → une petite animation de texte maison en transform/opacity, `Check` →
@@ -652,6 +665,21 @@ reste (couleurs, typographie, état de l'IA, mouvement, interdits) tient toujour
   « Réessayer » sur la ligne (`useRetryExtraction`, le même `/api/extract` que la fiche). Elle remplace la
   pastille pour les CV dans la liste `/cvs` (tableau et cartes) et dans « À reprendre » (compacte, sans bouton :
   la ligne est un lien) ; la pastille reste pour les positionnements et le pipeline. Pas de pulsation.
+- **Zone de dépôt d'un CV** (r34, `components/dashboard/cv-dropzone.tsx`, la visite 01 de la landing) : une carte
+  qui a sa taille dès le départ et dont les deux contenus partagent la même cellule. Vide : contour pointillé,
+  icône `Upload` dans une tuile `muted`, « Déposez un CV, PDF ou Word », « Parcourir » ; survolée par un fichier :
+  fond `primary/5` et contour `primary` ; fichier choisi : tuile `FileText` `primary/10`, nom en 500, taille en
+  mono (`formatFileSize`, Ko / Mo), « Envoi… » puis « Création de la fiche… » (le mot monte en fondu), et une
+  jauge de 2 px sous la ligne qui suit la progression réelle de l'envoi (`scaleX`, 220 ms) et s'éteint une fois
+  le fichier parti. Le bouton d'en-tête (« Importer un CV ») suit la même logique : plus de spinner, le mot change
+  et une jauge fine court au bas du bouton.
+- **Squelette d'une section de la fiche** (r34, `app/review/components/CvSectionSkeleton.tsx`, gold `loading`) :
+  à la géométrie du contenu qui vient, avec le vrai en-tête et les vrais libellés (Prénom, Nom, Titre… ;
+  Technologies, Savoir-être, Expertises) et des barres à la hauteur de ce qu'elles remplacent (un champ de 32 px,
+  une ligne de texte, une pastille de 24 px, une entrée en deux lignes avec sa date). La section résolue monte en
+  fondu à sa place (220 ms, transform et opacité ; rien en mouvement réduit). Les onglets portent le `StepDot`
+  (`components/app/step-dot.tsx`, le même que la piste d'état des CV : à venir, en cours, extraite) tant que
+  l'extraction court, et leur compteur roule à l'arrivée des éléments.
 - Les icônes **guident** : en-têtes de panneau, entrées du menu, actions. Jamais en fond, jamais dans un carré
   coloré lumineux (interdit v1 maintenu).
 

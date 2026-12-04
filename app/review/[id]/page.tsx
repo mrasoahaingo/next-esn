@@ -39,6 +39,8 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { PageHeader } from '@/components/app/page-header';
 import { Panel } from '@/components/app/panel';
+import { StepDot, type StepDotState } from '@/components/app/step-dot';
+import { useRollingNumber } from '@/lib/hooks/useRollingNumber';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { cn } from '@/lib/utils';
 import { PersonalInfo } from '../components/PersonalInfo';
@@ -48,7 +50,7 @@ import { Education } from '../components/Education';
 import { Summary } from '../components/Summary';
 import { PdfPreview } from '../components/PdfPreview';
 import { PdfPreviewSync } from '../components/PdfPreviewSync';
-import { SectionShell } from '../components/SectionShell';
+import { CvSectionSkeleton } from '../components/CvSectionSkeleton';
 import { ExtractionProgress, getSectionStatus } from '../components/ExtractionProgress';
 import { candidateFileName, candidateNameFromFile } from '../components/candidate-file-name';
 import { countIncludedSkills } from '../components/count-included-skills';
@@ -81,15 +83,20 @@ function formatImportDate(iso: string | null | undefined): string | null {
   return IMPORT_DATE_FORMAT.format(date);
 }
 
-/** Corps d'un onglet en attente : le squelette calme de `SectionShell`, avec le padding du panneau. */
-function TabSkeleton({ label }: { label: string }) {
-  return (
-    <div className="p-4">
-      <SectionShell status="pending" label={label}>
-        {null}
-      </SectionShell>
-    </div>
-  );
+/** La section résolue monte en fondu à la place de son squelette (r34, 220 ms, transform et opacité ; rien en mouvement réduit). */
+const RISE = 'animate-in fade-in slide-in-from-bottom-1 duration-200 ease-out motion-reduce:animate-none';
+
+function Resolved({ live, children }: { live: boolean; children: React.ReactNode }) {
+  return <div className={cn(live && RISE)}>{children}</div>;
+}
+
+/** Le point d'état d'un onglet pendant l'extraction : le vocabulaire de la piste d'état des CV (r34). */
+const TAB_DOT: Record<'pending' | 'streaming' | 'done', StepDotState> = { pending: 'todo', streaming: 'now', done: 'done' };
+
+/** Le compteur d'un onglet roule quand les éléments arrivent (r33, `useRollingNumber`). */
+function TabCount({ value }: { value: number }) {
+  const shown = useRollingNumber(value);
+  return <span className="font-mono text-xs tabular-nums text-muted-foreground">{shown}</span>;
 }
 
 /** Supprimer : `ghost` icône derrière l'`AlertDialog`, la seule confirmation de l'écran. */
@@ -574,25 +581,13 @@ export default function ReviewPage() {
                   const tabStatus = isLoading ? status(tab.key) : 'done';
                   return (
                     <TabsTrigger key={tab.key} value={tab.key} className="h-full flex-none px-0 after:bottom-0">
-                      {tabStatus !== 'done' ? (
-                        <span
-                          className={cn(
-                            'size-1.5 shrink-0 rounded-full',
-                            tabStatus === 'streaming'
-                              ? 'bg-primary animate-pulse motion-reduce:animate-none'
-                              : 'bg-muted-foreground/40',
-                          )}
-                          aria-hidden
-                        />
-                      ) : null}
+                      {isLoading ? <StepDot state={TAB_DOT[tabStatus]} aria-hidden /> : null}
                       {tab.label}
-                      {tabCounts[tab.key] ? (
-                        <span className="font-mono text-xs tabular-nums text-muted-foreground">
-                          {tabCounts[tab.key]}
+                      {tabCounts[tab.key] ? <TabCount value={tabCounts[tab.key] ?? 0} /> : null}
+                      {isLoading ? (
+                        <span className="sr-only">
+                          {tabStatus === 'streaming' ? ' (en cours)' : tabStatus === 'done' ? ' (extraite)' : ' (en attente)'}
                         </span>
-                      ) : null}
-                      {tabStatus !== 'done' ? (
-                        <span className="sr-only">{tabStatus === 'streaming' ? ' (en cours)' : ' (en attente)'}</span>
                       ) : null}
                     </TabsTrigger>
                   );
@@ -602,73 +597,83 @@ export default function ReviewPage() {
 
             <TabsContent value="personalInfo">
               {showForm && status('personalInfo') !== 'pending' ? (
-                <PersonalInfo
-                  embedded
-                  status={status('personalInfo')}
-                  data={safeData?.personalInfo}
-                  onChange={handlePersonalInfo}
-                  readOnly={isLoading}
-                />
+                <Resolved live={isLoading}>
+                  <PersonalInfo
+                    embedded
+                    status={status('personalInfo')}
+                    data={safeData?.personalInfo}
+                    onChange={handlePersonalInfo}
+                    readOnly={isLoading}
+                  />
+                </Resolved>
               ) : (
-                <TabSkeleton label={SECTION_LABELS.personalInfo} />
+                <CvSectionSkeleton section="personalInfo" label={SECTION_LABELS.personalInfo} />
               )}
             </TabsContent>
             <TabsContent value="summary">
               {showForm && status('summary') !== 'pending' ? (
-                <Summary
-                  embedded
-                  status={status('summary')}
-                  data={safeData?.summary}
-                  onChange={handleSummary}
-                  readOnly={isLoading}
-                  spacingAfter={sectionSpacing.summary}
-                  onSpacingChange={(v) => handleSectionSpacing('summary', v)}
-                />
+                <Resolved live={isLoading}>
+                  <Summary
+                    embedded
+                    status={status('summary')}
+                    data={safeData?.summary}
+                    onChange={handleSummary}
+                    readOnly={isLoading}
+                    spacingAfter={sectionSpacing.summary}
+                    onSpacingChange={(v) => handleSectionSpacing('summary', v)}
+                  />
+                </Resolved>
               ) : (
-                <TabSkeleton label={SECTION_LABELS.summary} />
+                <CvSectionSkeleton section="summary" label={SECTION_LABELS.summary} />
               )}
             </TabsContent>
             <TabsContent value="skills">
               {showForm && status('skills') !== 'pending' ? (
-                <Skills
-                  embedded
-                  status={status('skills')}
-                  data={safeSkills}
-                  onChange={handleSkills}
-                  readOnly={isLoading}
-                  spacingAfter={sectionSpacing.skills}
-                  onSpacingChange={(v) => handleSectionSpacing('skills', v)}
-                />
+                <Resolved live={isLoading}>
+                  <Skills
+                    embedded
+                    status={status('skills')}
+                    data={safeSkills}
+                    onChange={handleSkills}
+                    readOnly={isLoading}
+                    spacingAfter={sectionSpacing.skills}
+                    onSpacingChange={(v) => handleSectionSpacing('skills', v)}
+                  />
+                </Resolved>
               ) : (
-                <TabSkeleton label={SECTION_LABELS.skills} />
+                <CvSectionSkeleton section="skills" label={SECTION_LABELS.skills} />
               )}
             </TabsContent>
             <TabsContent value="education">
               {showForm && status('education') !== 'pending' ? (
-                <Education
-                  embedded
-                  status={status('education')}
-                  data={safeEducation}
-                  onChange={handleEducation}
-                  readOnly={isLoading}
-                />
+                <Resolved live={isLoading}>
+                  <Education
+                    embedded
+                    status={status('education')}
+                    data={safeEducation}
+                    onChange={handleEducation}
+                    readOnly={isLoading}
+                  />
+                </Resolved>
               ) : (
-                <TabSkeleton label={SECTION_LABELS.education} />
+                <CvSectionSkeleton section="education" label={SECTION_LABELS.education} />
               )}
             </TabsContent>
             <TabsContent value="experiences">
               {showForm && status('experiences') !== 'pending' ? (
-                <Experiences
-                  embedded
-                  status={status('experiences')}
-                  data={safeExperiences}
-                  onChange={handleExperiences}
-                  skills={safeSkills}
-                  onSkillsChange={handleSkills}
-                  readOnly={isLoading}
-                />
+                <Resolved live={isLoading}>
+                  <Experiences
+                    embedded
+                    status={status('experiences')}
+                    data={safeExperiences}
+                    onChange={handleExperiences}
+                    skills={safeSkills}
+                    onSkillsChange={handleSkills}
+                    readOnly={isLoading}
+                  />
+                </Resolved>
               ) : (
-                <TabSkeleton label={SECTION_LABELS.experiences} />
+                <CvSectionSkeleton section="experiences" label={SECTION_LABELS.experiences} />
               )}
             </TabsContent>
           </Tabs>

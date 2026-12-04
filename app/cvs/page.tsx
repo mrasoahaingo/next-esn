@@ -100,7 +100,9 @@ export default function CvsPage(): React.JSX.Element {
     });
   };
 
-  const dropzone = <CvDropzone onFile={handleFile} isUploading={isUploading} />;
+  const dropzone = (
+    <CvDropzone onFile={handleFile} isUploading={isUploading} progress={uploadCv.progress} file={uploadCv.variables ?? null} />
+  );
   const total = candidates.length;
 
   return (
@@ -145,6 +147,8 @@ export default function CvsPage(): React.JSX.Element {
           variant="panel"
           onFile={handleFile}
           isUploading={isUploading}
+          progress={uploadCv.progress}
+          file={uploadCv.variables ?? null}
           note={isDemoMode ? 'Mode démo : les données de l’organisation sont masquées.' : undefined}
         />
       ) : (
