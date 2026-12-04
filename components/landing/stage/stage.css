@@ -684,8 +684,13 @@
 /* Les colonnes de la table de l'app : Candidat, Score, Statut, Ajouté. */
 .esr-cols {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 112px 116px 92px;
+  grid-template-columns: minmax(0, 1fr) 104px 112px;
   gap: 12px;
+}
+/* Le gros plan n'a pas la largeur de la table réelle : la colonne « Ajouté »
+ * (4e) cède sa place au nom du candidat, qui n'avait plus que 57 px. */
+.esr-cols > :nth-child(4) {
+  display: none;
 }
 .esr-list {
   position: relative;
