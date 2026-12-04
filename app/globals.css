@@ -76,7 +76,13 @@
 }
 
 @layer base {
-  :root {
+  /* `.eg` : les pages publiques (landing, connexion, inscription, 404) restent
+     claires même quand l'utilisateur a choisi « Nuit » dans l'app (next-themes
+     pose `.dark` sur <html>) ; les composants de l'app posés dans leurs aperçus
+     héritent de ces jetons clairs. Les jetons propres à la landing, sur `.eg`
+     hors couche (app/landing.css), l'emportent toujours sur ceux-ci. */
+  :root,
+  .eg {
     /* ── « Verre doux » (r37, la direction de la landing, DESIGN.md) ──
        Page gris lavande, encres violacées (jamais du noir), azur d’action,
        surfaces d’interface teintées azur-lavande (jamais un gris neutre). */
