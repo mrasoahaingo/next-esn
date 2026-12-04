@@ -130,6 +130,23 @@ défilement doux sur la landing). Seul **le logo** est commun aux deux mondes (v
    posé au coin : le geste du produit). Écartés : spotlight, fonds animés en continu, liquid-glass
    (backdrop-filter), text-generate / flip-words, témoignages et logos (pas de données). Rien en continu sur toute
    la page, aucun backdrop-filter ajouté, tout inerte en mouvement réduit. Dépendance `motion` 14.14.0.
+   **r29** (même jour, « essaye d'utiliser le max de composants Aceternity ») : 25 composants `ui` de plus
+   (29 au total), assemblés dans `components/landing/ace/ace.tsx` et habillés par `ace.css` sur les jetons.
+   Carte : héros = sticky-banner (« Bientôt », s'efface au défilement), liquid-glass + flip-words (puce : ESN /
+   cabinets / chasseurs de têtes), hero-highlight (points suiveurs, « le dossier » surligné), text-generate-effect
+   (chapeau), spotlight (une fois), magnetic-button (bouton secondaire) ; bande infinite-moving-cards des rubriques
+   du schéma d'extraction (personalInfo, summary, experiences, education, skills, strengths) ; fiabilité =
+   card-hover-effect (engagements), 3d-card (photo), background-gradient (fenêtre de suivi) ; données = tracing-beam
+   + bento-grid + encrypted-text (titres), evervault-card « Privé », world-map (point sur Paris), tooltip-card
+   (GPT-6 Luna) ; Bientôt = card-stack (prospects), typewriter-effect (question), meteors (carte Claude) ; final =
+   aurora-background, cover (« vos propres CV »), moving-border (bouton) ; pied = floating-dock, sparkles.
+   Écartés : grid (démo seule), compare (pas d'images), spotlight-new / dotted-glow / background-* / vortex /
+   wavy (couches animées en continu sur de grandes surfaces), canvas-reveal, globe (three.js), liens externes
+   (link-preview), formulaires sans backend, témoignages et logos (aucune donnée). Dérogations acceptées : des
+   boucles continues bornées (glint, défilé, aurore sur la section finale, météores, étincelles du pied, halo de la
+   fenêtre), un backdrop-filter sur la puce du héros (liquid-glass, Chromium ; verre simple ailleurs), quelques
+   jumeaux hex des jetons là où un `var()` est impossible (SVG en data-URI, canvas, dotted-map). tsparticles en
+   v3 (API attendue par sparkles/cover). Le héros sous 64rem grandit avec son contenu (un écran au moins).
 
 Entre 4 et 5, deux tours de maquettes GPT Image 2.6 (`docs/media/esneo/propositions/`, images dans
 `.media/esneo/propositions/`), sans code :
@@ -294,6 +311,12 @@ Le verre a été demandé par l'utilisateur (dérogation explicite à l'interdit
   (pointeur seulement, angle glissé en 1,4 s), glint de 6 s sur le liseré de la pilule primaire du héros (le seul
   mouvement continu, un élément de 200 px), parallaxe à ressort des cartes « Bientôt » (`transform` seul), cadre
   tracé une fois autour de « vous validez ». Tout inerte en mouvement réduit.
+- **r29, le maximum Aceternity** (`components/landing/ace/`) : boucles continues bornées à leur élément (glint
+  6 s, défilé des rubriques 80 s, aurore 60 s sur la section finale, météores 5–10 s dans une carte, étincelles du
+  pied, halo de la fenêtre de suivi 5 s), effets au pointeur (points du héros, aimant, cartes à halo, photo 3D,
+  dock, pastille « Privé », cache « vos propres CV ») et apparitions uniques (projecteur, chapeau mot à mot,
+  surlignage du titre, titres déchiffrés, question tapée, fil lumineux au défilement de la section données).
+  Toutes les boucles s'arrêtent en `prefers-reduced-motion: reduce` (ace.css).
 - Durées : 120 / 220 / 420 / 520 / 900 ms ; courbes `--ease-out` `cubic-bezier(0.16, 1, 0.3, 1)`.
 - `prefers-reduced-motion: reduce` : fondus de 150 ms au plus, pas de transformation, pas de
   reflet ni de fil animé, défilement instantané. Le contenu est intact.

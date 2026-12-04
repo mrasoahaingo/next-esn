@@ -3,6 +3,18 @@
     "date": "2026-12-04",
     "scope": "landing",
     "genre": "modern-minimal (soft glass, light)",
+    "macrostructure": "Workbench + Bento strip (unchanged)",
+    "theme": "custom « Verre doux » (unchanged) — r29: 25 more @aceternity components rewritten on the tokens (29 total), user asked for the maximum",
+    "theme_axes": "light / grotesk-sans (Albert Sans + Geist) / cool (azur)",
+    "enrichment": "Tier A stageshow + @aceternity: sticky-banner, liquid-glass, flip-words, hero-highlight, text-generate, spotlight, magnetic, infinite-moving-cards, card-hover-effect, 3d-card, background-gradient, tracing-beam, bento-grid, encrypted-text, evervault, world-map, tooltip-card, card-stack, typewriter, meteors, aurora, cover, moving-border, floating-dock, sparkles",
+    "nav": "N10 floating-on-scroll-morph (unchanged)",
+    "footer": "sober + floating-dock + sparkles",
+    "brief": "Esneo · landing r29 : le maximum de composants Aceternity sur les jetons « Verre doux »"
+  },
+  {
+    "date": "2026-12-04",
+    "scope": "landing",
+    "genre": "modern-minimal (soft glass, light)",
     "macrostructure": "Workbench + Bento strip (unchanged, r19)",
     "theme": "custom « Verre doux » (unchanged, r23–r27) — r28 adds four Aceternity components rewritten on the tokens",
     "theme_axes": "light / grotesk-sans (Albert Sans + Geist) / cool (azur)",

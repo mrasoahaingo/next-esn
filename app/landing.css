@@ -75,6 +75,10 @@
  *   tuile), glint lent sur la pilule primaire du héros (@property, halo azur au survol), parallaxe « wobble » des cartes
  *   « Bientôt » (motion values, transform seul), cadre pointé sur « vous validez » ; rien en continu sur toute la page,
  *   aucun backdrop-filter ajouté, inertes en mouvement réduit
+ * r29 (2026-12-04, user: « essaye d'utiliser le max de composants Aceternity ») : 25 composants de plus, assemblés dans
+ *   components/landing/ace/ace.tsx et habillés par ace.css (carte des emplacements dans DESIGN.md r29) ; dérogations
+ *   acceptées : boucles continues bornées (glint, défilé, aurore finale, météores, étincelles, halo), un backdrop-filter
+ *   sur la puce du héros (liquid-glass), jumeaux hex des jetons dans les SVG data-URI, canvas et dotted-map
  * loosened by user request: glass (genre ban), repeated theme axes, height transition on the hero work area (layout property)
  */
 
