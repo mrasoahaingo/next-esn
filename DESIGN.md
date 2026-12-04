@@ -118,6 +118,18 @@ défilement doux sur la landing). Seul **le logo** est commun aux deux mondes (v
    nom, la carte de l'e-mail à droite à la hauteur du point « À clarifier » qui la cause ; aucun recouvrement
    d'un bouton ni d'un texte (vérifié par intersection des boîtes). Sous 84rem, à cheval sur les coins gauches
    comme avant.
+   **r28** (2026-12-04, `/hallmark`, « j'ai installé le MCP de ui.aceternity.com, trouve des éléments à intégrer
+   pour la rendre encore plus stylée ») : le registre `@aceternity` (shadcn, clé dans `ACETERNITY_API_KEY`) ;
+   quatre composants installés puis réécrits sur les jetons, dans `components/ui/` : **glowing-effect** sur les
+   cinq tuiles du bento (anneau de 2 px au bord intérieur, teinte de la tuile `--glow-*` avec un éclat blanc, ne
+   s'allume qu'à l'approche du pointeur, angle animé par motion) ; **hover-border-gradient** sur la pilule primaire
+   du héros (un glint blanc fait le tour du liseré de 3 px en 6 s, `@property --glint-angle`, masque content-box ⊕
+   border-box ; halo azur au survol ou au focus) ; **wobble-card** sur les deux cartes « Bientôt » (la carte suit
+   le pointeur, l'intérieur part en sens inverse et grandit de 3 %, motion values à ressort, `transform` seul) ;
+   **pointer-highlight** sur « vous validez » du h2 fiabilité (cadre azur tracé une fois à l'apparition, curseur
+   posé au coin : le geste du produit). Écartés : spotlight, fonds animés en continu, liquid-glass
+   (backdrop-filter), text-generate / flip-words, témoignages et logos (pas de données). Rien en continu sur toute
+   la page, aucun backdrop-filter ajouté, tout inerte en mouvement réduit. Dépendance `motion` 14.14.0.
 
 Entre 4 et 5, deux tours de maquettes GPT Image 2.6 (`docs/media/esneo/propositions/`, images dans
 `.media/esneo/propositions/`), sans code :
@@ -278,6 +290,10 @@ Le verre a été demandé par l'utilisateur (dérogation explicite à l'interdit
   remet en page. Le poster (état final) est le rendu serveur, sans script et en mouvement réduit. « Rejouer »
   (44 px, nom accessible explicite) n'existe qu'après hydratation et disparaît en mouvement réduit. Rien n'est lié
   au défilement.
+- **Aceternity sur les jetons** (r28, `components/ui/`) : lueur suiveuse sur le liseré des tuiles du bento
+  (pointeur seulement, angle glissé en 1,4 s), glint de 6 s sur le liseré de la pilule primaire du héros (le seul
+  mouvement continu, un élément de 200 px), parallaxe à ressort des cartes « Bientôt » (`transform` seul), cadre
+  tracé une fois autour de « vous validez ». Tout inerte en mouvement réduit.
 - Durées : 120 / 220 / 420 / 520 / 900 ms ; courbes `--ease-out` `cubic-bezier(0.16, 1, 0.3, 1)`.
 - `prefers-reduced-motion: reduce` : fondus de 150 ms au plus, pas de transformation, pas de
   reflet ni de fil animé, défilement instantané. Le contenu est intact.

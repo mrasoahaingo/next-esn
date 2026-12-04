@@ -69,6 +69,12 @@
  *   l'ombre ::after, c'est très fade"): UI surfaces tinted azure-lavender instead of neutral grey (paper-3/4, bar,
  *   backing, inset, quiet), status washes more saturated, controls and the unfolded quote get the frosted recipe,
  *   disabled primary in the accent tint, score ring in full azure
+ * r28 (hallmark + registre @aceternity, 2026-12-04, user: « trouve des éléments Aceternity à intégrer pour la rendre encore plus
+ *   stylée ») : quatre composants installés par shadcn puis réécrits sur les jetons (components/ui/glowing-effect,
+ *   hover-border-gradient, wobble-card, pointer-highlight) : lueur suiveuse sur le liseré des tuiles du bento (une teinte par
+ *   tuile), glint lent sur la pilule primaire du héros (@property, halo azur au survol), parallaxe « wobble » des cartes
+ *   « Bientôt » (motion values, transform seul), cadre pointé sur « vous validez » ; rien en continu sur toute la page,
+ *   aucun backdrop-filter ajouté, inertes en mouvement réduit
  * loosened by user request: glass (genre ban), repeated theme axes, height transition on the hero work area (layout property)
  */
 
@@ -129,6 +135,13 @@ html:has(.eg-landing) {
   --leak-lilas: oklch(86% 0.09 300 / 0.7);
   --leak-rose: oklch(89% 0.08 350 / 0.65);
   --leak-peche: oklch(91% 0.08 60 / 0.65);
+  /* r28 : les lueurs des liserés (Aceternity glowing-effect), une par tuile :
+   * la teinte pastel de la tuile, saturée pour lire sur le bord givré. */
+  --glow-azur: oklch(68% 0.17 262);
+  --glow-lilas: oklch(68% 0.16 300);
+  --glow-rose: oklch(72% 0.15 350);
+  --glow-peche: oklch(78% 0.14 60);
+  --glow-menthe: oklch(70% 0.14 160);
   /* Statuts */
   --color-ok: oklch(47% 0.15 158);
   --color-ok-wash: oklch(93% 0.075 158);
@@ -2954,12 +2967,20 @@ html:has(.eg-landing) {
   position: relative;
   isolation: isolate;
   display: grid;
-  grid-template-rows: auto 1fr;
+  grid-template-rows: minmax(0, 1fr);
   min-height: 18rem;
   border-radius: var(--radius-window);
   overflow: hidden;
   background: linear-gradient(180deg, var(--panel-top), var(--glass-fill));
   box-shadow: var(--panel-shadow);
+}
+/* r28 : la carte est une WobbleCard (Aceternity) : l'enveloppe suit le
+ * pointeur, ce bloc intérieur part en sens inverse et grandit de 3 % ; il
+ * porte la grille d'origine (mini-interface en haut, texte en bas). */
+.eg-frost__inner {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  min-height: 0;
 }
 /* La mini-interface occupe le haut de la carte ; une vitre givrée la couvre,
  * le texte reste sur le fond opaque, dessous. */
@@ -3790,4 +3811,133 @@ html:has(.eg-landing) {
   .eg-trust {
     border-radius: calc(var(--radius-window) * 1.5);
   }
+}
+
+/* ─── r28 : composants Aceternity sur les jetons ─────────────────────── */
+/* Glint (hover-border-gradient) : un point de lumière fait le tour du liseré
+ * de la pilule primaire. L'angle est une propriété enregistrée, animée en
+ * continu ; la lumière n'est peinte que sur l'anneau de 3 px (masque
+ * content-box ⊕ border-box), au-dessus de l'ombre-anneau du bouton. Au survol
+ * ou au focus, un halo azur se fond dessous. Petit élément, repeint seul. */
+@property --glint-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+.eg-glint {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  isolation: isolate;
+  border-radius: var(--radius-pill);
+}
+.eg-glint__body {
+  display: grid;
+  min-width: 0;
+  z-index: 1;
+}
+.eg-glint__light {
+  position: absolute;
+  inset: -3px;
+  z-index: 2;
+  padding: 3px;
+  border-radius: inherit;
+  pointer-events: none;
+  background: conic-gradient(
+      from var(--glint-angle),
+      transparent 0 64%,
+      var(--glass-spec-low) 72%,
+      var(--glass-spec) 80%,
+      var(--glass-spec-low) 88%,
+      transparent 96%
+    )
+    border-box;
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  opacity: 0.9;
+}
+.eg-glint__halo {
+  position: absolute;
+  inset: -8px -10px;
+  z-index: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(70% 140% at 50% 60%, var(--color-accent-glow), transparent 72%);
+  opacity: 0;
+  transition: opacity var(--dur-short) var(--ease-out);
+}
+.eg-glint:hover .eg-glint__halo,
+.eg-glint:has(:focus-visible) .eg-glint__halo {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .eg-glint__light {
+    animation: eg-glint var(--glint-duration, 6s) linear infinite;
+  }
+  .eg-glint[data-direction='ccw'] .eg-glint__light {
+    animation-direction: reverse;
+  }
+}
+@keyframes eg-glint {
+  to {
+    --glint-angle: 360deg;
+  }
+}
+@supports not (background: conic-gradient(from var(--glint-angle), #000, #fff)) {
+  .eg-glint__light {
+    display: none;
+  }
+}
+
+/* Cadre pointé (pointer-highlight) dans un titre : le mot reste du texte, le
+ * cadre azur se trace autour, le curseur se pose au coin bas droit. */
+.eg-ph {
+  position: relative;
+  display: inline-block;
+  padding: 0 0.08em;
+  margin: 0 -0.08em;
+}
+.eg-ph__layer {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+.eg-ph__rect {
+  position: absolute;
+  inset: 0 auto auto 0;
+  display: block;
+  border: 1.5px solid var(--color-accent);
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px var(--glass-spec-low);
+}
+.eg-ph__cursor {
+  position: absolute;
+  inset: 0 auto auto 0;
+  display: block;
+  line-height: 0;
+  color: var(--color-accent);
+}
+.eg-ph__pointer {
+  display: block;
+  width: 0.42em;
+  height: 0.42em;
+  filter: drop-shadow(0 1px 1px var(--glass-shade));
+}
+
+/* Wobble (wobble-card) : l'enveloppe et l'intérieur ne bougent qu'en
+ * transform (motion values) ; l'intérieur grandit sous le rognage de la carte. */
+.eg-wobble {
+  will-change: transform;
+}
+.eg-wobble__inner {
+  height: 100%;
+  min-height: inherit;
+  transform-origin: 50% 50%;
 }

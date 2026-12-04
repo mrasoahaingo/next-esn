@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { FileText, Mail } from 'lucide-react';
 import { Badge, Bar, Check, Connector, Count, Roll, Stage, type Act } from '@/components/landing/stage/kit';
+import { GlowingEffect } from '@/components/ui/glowing-effect';
 import { fr } from '@/components/site/fr';
 
 /**
@@ -64,6 +65,8 @@ function Tile({
 }): React.JSX.Element {
   return (
     <article className={`eg-tile eg-tile--${area}`}>
+      {/* r28 : lueur suiveuse sur le bord (Aceternity), teinte de la tuile (bento.css --glow). */}
+      <GlowingEffect spread={34} proximity={56} inactiveZone={0.5} borderWidth={2} movementDuration={1.4} />
       <p className="eg-tile__copy">
         <b>{fr(lead)}</b> {fr(children)}
       </p>
@@ -149,6 +152,7 @@ export function LevelsTile(): React.JSX.Element {
   const [ref, seen] = useInView(LEAD + STEP);
   return (
     <article className="eg-tile eg-tile--levels">
+      <GlowingEffect spread={34} proximity={56} inactiveZone={0.5} borderWidth={2} movementDuration={1.4} />
       <div ref={ref} className="eg-stat">
         <span className="eg-stat__lead">Le niveau attendu, sur</span>
         <span className="eg-stat__number">

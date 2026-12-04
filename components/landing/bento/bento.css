@@ -49,11 +49,18 @@
   box-shadow: var(--panel-shadow);
   overflow: hidden;
 }
-.eg-tile--score { --area: score; --tile-tint: var(--tint-azur); }
-.eg-tile--levels { --area: levels; --tile-tint: var(--tint-lilas); }
-.eg-tile--brand { --area: brand; --tile-tint: var(--tint-peche); }
-.eg-tile--mails { --area: mails; --tile-tint: var(--tint-menthe); }
-.eg-tile--track { --area: track; --tile-tint: var(--tint-rose); }
+.eg-tile--score { --area: score; --tile-tint: var(--tint-azur); --glow: var(--glow-azur); }
+.eg-tile--levels { --area: levels; --tile-tint: var(--tint-lilas); --glow: var(--glow-lilas); }
+.eg-tile--brand { --area: brand; --tile-tint: var(--tint-peche); --glow: var(--glow-peche); }
+.eg-tile--mails { --area: mails; --tile-tint: var(--tint-menthe); --glow: var(--glow-menthe); }
+.eg-tile--track { --area: track; --tile-tint: var(--tint-rose); --glow: var(--glow-rose); }
+/* r28 : la lueur suiveuse (Aceternity glowing-effect, components/ui) court sur
+ * un anneau de 2 px au bord intérieur de la tuile, dans la teinte de la tuile,
+ * un éclat blanc au centre du faisceau ; elle ne s'allume qu'à l'approche du
+ * pointeur (GlowingEffect gère --start et --active). */
+.eg-tile {
+  --glow-gradient: conic-gradient(from 0deg at 50% 50%, var(--glow), var(--glass-spec) 50%, var(--glow));
+}
 .eg-tile__copy {
   margin: 0;
   padding: var(--space-lg) var(--space-lg) var(--space-md);

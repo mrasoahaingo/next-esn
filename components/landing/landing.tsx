@@ -12,6 +12,9 @@ import { LandingFaq } from '@/components/landing/landing-faq';
 import { EsneoFullLogo } from '@/components/esneo-full-logo';
 import { TourStage } from '@/components/landing/stage/tour-stage';
 import { LandingBento } from '@/components/landing/bento/landing-bento';
+import { HoverBorderGradient } from '@/components/ui/hover-border-gradient';
+import { PointerHighlight } from '@/components/ui/pointer-highlight';
+import { WobbleCard } from '@/components/ui/wobble-card';
 
 /* Photo existante (brut .media/esneo/fin-1.png, converti sans retouche en
  * public/media/esneo/face-a-face.webp) : le face-à-face que l'outil libère. */
@@ -135,20 +138,23 @@ export function Landing(): React.JSX.Element {
                   {fr('Déposez un CV en PDF ou Word et la fiche de poste : Esneo rend un score sur 100, chaque point cité dans le CV.')}
                 </p>
                 <div className="eg-hero__actions btn-row">
-                  <AuthSwitch
-                    signedOut={
-                      <Link href="/sign-up" className="eg-btn eg-btn--primary btn btn--primary">
-                        Essayer sur vos CV
-                        <ArrowRight aria-hidden />
-                      </Link>
-                    }
-                    signedIn={
-                      <Link href="/dashboard" className="eg-btn eg-btn--primary btn btn--primary">
-                        Ouvrir l’app
-                        <ArrowRight aria-hidden />
-                      </Link>
-                    }
-                  />
+                  {/* r28 : un glint lent fait le tour du liseré de la pilule (Aceternity hover-border-gradient). */}
+                  <HoverBorderGradient>
+                    <AuthSwitch
+                      signedOut={
+                        <Link href="/sign-up" className="eg-btn eg-btn--primary btn btn--primary">
+                          Essayer sur vos CV
+                          <ArrowRight aria-hidden />
+                        </Link>
+                      }
+                      signedIn={
+                        <Link href="/dashboard" className="eg-btn eg-btn--primary btn btn--primary">
+                          Ouvrir l’app
+                          <ArrowRight aria-hidden />
+                        </Link>
+                      }
+                    />
+                  </HoverBorderGradient>
                   <a href="#fonctionnement" className="eg-btn eg-btn--quiet btn btn--secondary">
                     Voir comment ça marche
                   </a>
@@ -206,7 +212,12 @@ export function Landing(): React.JSX.Element {
           <div className="eg-wrap eg-trust__grid">
             <div className="eg-trust__copy">
               <h2 id="eg-trust-h" className="eg-h2">
-                {fr('L’IA propose, vous validez.')}
+                {/* r28 : un cadre se trace autour du geste du lecteur, un curseur se pose (Aceternity pointer-highlight). */}
+                {fr('L’IA propose,')}{' '}
+                <PointerHighlight as="span">
+                  <span className="eg-ph__text">vous validez</span>
+                </PointerHighlight>
+                .
               </h2>
               <p className="eg-sub">{fr('Vous voyez tout ce qui tourne, et rien n’est définitif sans vous.')}</p>
               <dl className="eg-claims">
@@ -276,7 +287,8 @@ export function Landing(): React.JSX.Element {
               <p className="eg-sub">Deux chantiers en cours. Ils ne sont pas encore disponibles.</p>
             </div>
             <div className="eg-soon__grid">
-              <article className="eg-frost eg-frost--prospect" aria-labelledby="eg-soon-1">
+              {/* r28 : les deux cartes suivent le pointeur, leur contenu part en sens inverse (Aceternity wobble-card). */}
+              <WobbleCard as="article" containerClassName="eg-frost eg-frost--prospect" className="eg-frost__inner" aria-labelledby="eg-soon-1">
                 <div className="eg-frost__ui" aria-hidden>
                   {[
                     { n: 'Directrice des achats IT', c: 'Assureur, La Défense', s: 'À contacter' },
@@ -305,9 +317,9 @@ export function Landing(): React.JSX.Element {
                     )}
                   </p>
                 </div>
-              </article>
+              </WobbleCard>
 
-              <article className="eg-frost eg-frost--claude" aria-labelledby="eg-soon-2">
+              <WobbleCard as="article" containerClassName="eg-frost eg-frost--claude" className="eg-frost__inner" aria-labelledby="eg-soon-2">
                 <div className="eg-frost__ui eg-frost__ui--link" aria-hidden>
                   <span className="eg-link-node">Claude</span>
                   <span className="eg-link-line">
@@ -326,7 +338,7 @@ export function Landing(): React.JSX.Element {
                   <p className="eg-frost__via">via un connecteur (MCP)</p>
                   <p>{fr('Retrouver vos fiches, vos missions et vos positionnements depuis votre assistant.')}</p>
                 </div>
-              </article>
+              </WobbleCard>
             </div>
           </div>
         </section>

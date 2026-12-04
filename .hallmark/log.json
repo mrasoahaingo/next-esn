@@ -1,5 +1,17 @@
 [
   {
+    "date": "2026-12-04",
+    "scope": "landing",
+    "genre": "modern-minimal (soft glass, light)",
+    "macrostructure": "Workbench + Bento strip (unchanged, r19)",
+    "theme": "custom « Verre doux » (unchanged, r23–r27) — r28 adds four Aceternity components rewritten on the tokens",
+    "theme_axes": "light / grotesk-sans (Albert Sans + Geist) / cool (azur)",
+    "enrichment": "Tier A — existing stageshow; plus @aceternity glowing-effect (bento rims), hover-border-gradient (hero pill glint), wobble-card (« Bientôt »), pointer-highlight (trust h2)",
+    "nav": "N10 floating-on-scroll-morph (unchanged)",
+    "footer": "sober (unchanged)",
+    "brief": "Esneo · landing r28 : éléments Aceternity (registre @aceternity via shadcn) intégrés sur les jetons « Verre doux »"
+  },
+  {
     "date": "2026-11-27",
     "scope": "landing",
     "genre": "atmospheric",
