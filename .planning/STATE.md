@@ -28,7 +28,7 @@ See: `.planning/PROJECT.md` (aucun jalon actif — v1.3 parké)
 Milestone: v1.3 Prospection — PARKED (2026-11-24)
 Phase: aucune phase active (Phase 09 arrêtée avant 09-04, 3/4 plans)
 Status: Parked
-Last activity: 2026-11-27 -- Completed quick task 261127-ksq: Landing : héros à satellites et pile façon fivemetrics + bento animé « Produit » sous le héros
+Last activity: 2026-12-04 -- Completed quick task 261204-p2s: cartes rôles et suppression remplies (landing, Vos données)
 
 ## Performance Metrics
 
@@ -88,6 +88,7 @@ _To be updated after first plans complete._
 | 261204-lof | L'établi rejoint « Verre doux » : jetons clair / sombre, panneau givré (glass-card), pilules (azur, sombre, givrée), toile à fuites pastel sous un volet et un en-tête translucides, thème clair par défaut, anciens utilitaires remappés (r37) | 2026-12-04 | fcbfcf9 | [261204-lof-dashboard-verre-doux](./quick/261204-lof-dashboard-verre-doux/) |
 | 261204-mfq | Recette « Verre doux » sur CVs, missions et positionnement : toile visible, alertes et colonnes givrées, champs et éditeurs en bg-field, puces de filtre et onglets en pilules, restes violets et ambre retirés (r38) | 2026-12-04 | fc4dda2 | [261204-mfq-pages-verre-doux](./quick/261204-mfq-pages-verre-doux/) |
 | 261204-mmk | Recette « Verre doux » sur réglages et administration : PageHeader et panneaux, chiffres clés de l'admin en KpiCard, couleurs héritées retirées, Button danger pour les confirmations de suppression (r39) | 2026-12-04 | b9f7905 | [261204-mmk-reglages-verre-doux](./quick/261204-mmk-reglages-verre-doux/) |
+| 261204-p2s | Landing « Vos données » : en-têtes produit pour les cartes rôles et suppression (plus de vide sous le texte) | 2026-12-04 | d0d51ea | [261204-p2s-faits-cartes-vides](./quick/261204-p2s-faits-cartes-vides/) |
 
 ## Session continuity
 
