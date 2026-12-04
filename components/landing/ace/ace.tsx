@@ -19,7 +19,6 @@ import { LiquidGlass } from '@/components/ui/liquid-glass';
 import { MagneticButton } from '@/components/ui/magnetic-button';
 import { SparklesCore } from '@/components/ui/sparkles';
 import { Spotlight } from '@/components/ui/spotlight';
-import { StickyBanner } from '@/components/ui/sticky-banner';
 import { TextGenerateEffect } from '@/components/ui/text-generate-effect';
 import { Tooltip } from '@/components/ui/tooltip-card';
 import { TracingBeam } from '@/components/ui/tracing-beam';
@@ -70,17 +69,6 @@ export function HeroSpot(): React.JSX.Element {
     <div className="eg-spot" aria-hidden>
       <Spotlight className="eg-spot__light" fill="white" />
     </div>
-  );
-}
-
-/** Bandeau « Bientôt » au sommet du héros, fermable, s'efface au défilement (sticky-banner). */
-export function HeroBanner(): React.JSX.Element {
-  return (
-    <StickyBanner className="eg-banner" hideOnScroll>
-      <p className="eg-banner__text">
-        {fr('Bientôt : la prospection et le connecteur Claude (MCP).')} <a href="#bientot">Voir</a>
-      </p>
-    </StickyBanner>
   );
 }
 

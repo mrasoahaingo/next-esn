@@ -133,7 +133,8 @@ défilement doux sur la landing). Seul **le logo** est commun aux deux mondes (v
    la page, aucun backdrop-filter ajouté, tout inerte en mouvement réduit. Dépendance `motion` 14.14.0.
    **r29** (même jour, « essaye d'utiliser le max de composants Aceternity ») : 25 composants `ui` de plus
    (29 au total), assemblés dans `components/landing/ace/ace.tsx` et habillés par `ace.css` sur les jetons.
-   Carte : héros = sticky-banner (« Bientôt », s'efface au défilement), liquid-glass + flip-words (puce : ESN /
+   Carte : héros = sticky-banner (« Bientôt », s'efface au défilement ; retiré le 2026-12-04, il chargeait le
+   haut du héros), liquid-glass + flip-words (puce : ESN /
    cabinets / chasseurs de têtes), hero-highlight (points suiveurs, « le dossier » surligné), text-generate-effect
    (chapeau), spotlight (une fois), magnetic-button (bouton secondaire) ; bande infinite-moving-cards des rubriques
    du schéma d'extraction (personalInfo, summary, experiences, education, skills, strengths) ; fiabilité =

@@ -22,7 +22,6 @@ import {
   FactsBoard,
   FooterDock,
   FooterSparkles,
-  HeroBanner,
   HeroKicker,
   HeroLead,
   HeroQuiet,
@@ -132,7 +131,6 @@ export function Landing(): React.JSX.Element {
           <HeroSpot />
           <HeroHighlight containerClassName="eg-hh block h-full bg-transparent" className="eg-hh__in">
           <div className="eg-wrap wrap">
-            <HeroBanner />
             <div className="eg-hero__grid grid hero__grid hero-text">
               <div className="eg-hero__text hero__text span-5">
                 <HeroKicker />
