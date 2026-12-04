@@ -5,7 +5,7 @@ milestone_name: Prospection
 status: parked
 stopped_at: Phase 9 arrêtée avant 09-04 — v1.3 parké (quick 261124-lfg)
 last_updated: "2026-12-04T00:00:00Z"
-last_activity: 2026-12-04 -- quick 261204-inh : points clés d'une mission qui se résolvent par importance et synthèse à la géométrie du contenu, cinquième scène reportée dans l'établi
+last_activity: 2026-12-04 -- quick 261204-iy0 : brouillons d'e-mail qui s'écrivent mot à mot à la géométrie de l'éditeur, sixième et dernière scène reportée dans l'établi
 progress:
   total_phases: 7
   completed_phases: 0
@@ -84,6 +84,7 @@ _To be updated after first plans complete._
 | 261204-r6c | Scores et reclassement : cellule ScoreValue commune (roulement, fiabilité), lignes de la table d'une mission qui glissent vers leur rang (useFlipRows) ; troisième scène reportée de la landing | 2026-12-04 | 305fa26 | [261204-r6c-scores-reclassement-missions](./quick/261204-r6c-scores-reclassement-missions/) |
 | 261204-i5q | Zone de dépôt qui devient la ligne du fichier (jauge d'envoi réelle), squelette de la fiche à la géométrie du contenu, onglets au StepDot, compteurs qui roulent : visite 01 reportée dans l'établi (r34) | 2026-12-04 | f2c89ce | [261204-i5q-zone-depot-squelette-fiche](./quick/261204-i5q-zone-depot-squelette-fiche/) |
 | 261204-inh | Analyse de mission : tableau des points clés à sa géométrie dès le départ, lignes qui montent en fondu par importance, pastille de palier différée, FLIP des groupes ; synthèse en sections squelettes (niveau, résumé, mots-clés, « ? » à clarifier) : visite 02 reportée dans l'établi (r35) | 2026-12-04 | bb925f4 | [261204-inh-analyse-mission-paliers](./quick/261204-inh-analyse-mission-paliers/) |
+| 261204-iy0 | Brouillons d'e-mail qui s'écrivent mot à mot à la géométrie de l'éditeur (EmailDraftStream, draftParagraphs testé), squelette qui sort avant le premier mot, éditeur préchargé : visite 04 reportée dans l'établi (r36), les six scènes sont reportées | 2026-12-04 | 6d98e1b | [261204-iy0-streaming-brouillons](./quick/261204-iy0-streaming-brouillons/) |
 
 ## Session continuity
 
