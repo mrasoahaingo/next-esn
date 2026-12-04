@@ -9,15 +9,15 @@ import './hero-stage.css';
 
 /**
  * La fenêtre du héros jouée une fois, comme une démonstration (gold
- * `hero-demo` : temps nommés, curseur, un satellite qui vient devant), puis
+ * `hero-demo` : temps nommés, curseur, une carte qui vient devant), puis
  * rendue au visiteur. Ce n'est pas une copie : c'est la vraie fenêtre
  * (HeroReview), pilotée par le script avec sa propre logique.
  *
  * Temps (voir REHEARSAL.md) : 1 le curseur valide le point fort (sa
  * conséquence, 1/3 relus) ; 2 il ouvre la citation du CV du point faible ;
  * 3 il valide « À clarifier » (la citation se referme, question ajoutée à
- * l'e-mail, 2/3) ; 4 il sort ; 5 la carte « Extraction 5/5 · Validé » vient
- * devant, au bord de la fenêtre. Le point faible reste au visiteur,
+ * l'e-mail, 2/3, la carte de l'e-mail monte au bord de la fenêtre) ; 4 il
+ * sort ; 5 tenue. Le point faible reste au visiteur,
  * « Générer » reste verrouillé.
  *
  * Poster = l'état final (rendu serveur, sans script, mouvement réduit, sous
@@ -28,9 +28,9 @@ import './hero-stage.css';
  * l'état de ce moment ; s'il quitte la scène des yeux (défilement, autre
  * onglet), elle ne reprend pas : il retrouve la fenêtre où il l'a laissée.
  */
-type S = { sat: boolean; mail: boolean };
-const initial: S = { sat: false, mail: false };
-const poster: S = { sat: true, mail: true };
+type S = { mail: boolean };
+const initial: S = { mail: false };
+const poster: S = { mail: true };
 /** Les vues derrière la fenêtre, du plus proche au plus loin. */
 const STACK: ReadonlyArray<string> = ['Mission · Tech lead Java, assureur', 'Fiche · Camille Durand'];
 
@@ -69,15 +69,13 @@ export function HeroStage(): React.JSX.Element {
       // Une seule lecture : interrompue hors champ, la scène ne rejoue pas
       // (ce serait reculer sous les yeux) ; la carte reprend sa place.
       if (played.current) {
-        a.put({ sat: true, mail: true });
+        a.put({ mail: true });
         setHalted(true);
         return;
       }
       played.current = true;
-      // Ouverture, masquée : la relecture vierge, puis la fenêtre entre, la
-      // carte du CV déjà posée sur son bord (l'extraction est faite).
+      // Ouverture, masquée : la relecture vierge, puis la fenêtre entre.
       api.current?.restart();
-      a.put({ sat: true });
       setLive(true);
       await a.wait(1400);
 
@@ -171,7 +169,7 @@ export function HeroStage(): React.JSX.Element {
         {(s) => (
           <>
             {/* La feuille : la fenêtre et ce qui s'accroche à ses bords (la pile
-                derrière, les deux cartes devant) ; sa hauteur est celle de la
+                derrière, la carte de l'e-mail devant) ; sa hauteur est celle de la
                 fenêtre, au plus celle de la scène (elle défile dedans). */}
             <div className="eg-hero__sheet">
               {/* La pile : des barres de titre seules, sans bouton, derrière la fenêtre. */}
@@ -183,14 +181,6 @@ export function HeroStage(): React.JSX.Element {
               ))}
               <div className="eg-hero__window" data-target="hero-window">
                 <HeroReview apiRef={api} />
-              </div>
-              {/* Ce qui est entré : le CV, extrait et validé. */}
-              <div className="eg-float eg-float--cv ly-float" data-in={s.sat || undefined}>
-                <p className="eg-float__row">
-                  <span className="eg-float__live">Extraction 5/5</span>
-                  <span className="eg-float__ok">Validé</span>
-                </p>
-                <p className="eg-float__title">CV_Camille_Durand.pdf</p>
               </div>
               {/* Ce qui sort : l'e-mail à la consultante, avec la question du temps 3. */}
               <div className="eg-float eg-float--mail ly-float" data-in={s.mail || undefined} aria-hidden>

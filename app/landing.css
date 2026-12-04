@@ -79,6 +79,8 @@
  *   components/landing/ace/ace.tsx et habillés par ace.css (carte des emplacements dans DESIGN.md r29) ; dérogations
  *   acceptées : boucles continues bornées (glint, défilé, aurore finale, météores, étincelles, halo), un backdrop-filter
  *   sur la puce du héros (liquid-glass), jumeaux hex des jetons dans les SVG data-URI, canvas et dotted-map
+ * 2026-12-04 (user : « enlever la carte flottante "Extraction 5/5" ») : le satellite du CV quitte le héros, il
+ *   déséquilibrait le centrage ; seule la carte de l'e-mail reste au bord de la fenêtre
  * loosened by user request: glass (genre ban), repeated theme axes, height transition on the hero work area (layout property)
  */
 
@@ -1306,25 +1308,6 @@ html:has(.eg-landing) {
   gap: var(--space-sm);
   font-size: var(--text-xs);
   color: var(--color-ink-2);
-}
-.eg-float__live {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.375rem;
-  color: var(--color-ink);
-}
-.eg-float__live::before {
-  content: '';
-  width: 0.4375rem;
-  height: 0.4375rem;
-  border-radius: 50%;
-  background: var(--color-ok);
-  box-shadow: 0 0 0 0 var(--color-ok-edge);
-  animation: eg-live 2.4s ease-out infinite;
-}
-.eg-float__ok {
-  font-weight: 500;
-  color: var(--color-ok);
 }
 .eg-float__title {
   margin-top: 0;
@@ -3423,14 +3406,6 @@ html:has(.eg-landing) {
   }
   to {
     transform: scaleY(1);
-  }
-}
-@keyframes eg-live {
-  70% {
-    box-shadow: 0 0 0 0.4375rem transparent;
-  }
-  100% {
-    box-shadow: 0 0 0 0 transparent;
   }
 }
 @keyframes eg-menu-in {

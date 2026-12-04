@@ -24,8 +24,8 @@
   user-select: auto;
 }
 @media (min-width: 64rem) {
-  /* r19 : la fenêtre seule dans la grille de la scène ; la pile et les deux
-   * satellites sont posés en absolu sur la scène (qui ne rogne rien : les
+  /* r19 : la fenêtre seule dans la grille de la scène ; la pile et le
+   * satellite sont posés en absolu sur la scène (qui ne rogne rien : les
    * cartes dépassent ses bords, le cadre du héros est déjà `overflow: visible`). */
   .eg-ss-hero .ss-stage {
     grid-template-rows: minmax(0, auto);
@@ -93,13 +93,12 @@
     border-radius: 50%;
     background: var(--color-muted);
   }
-  /* Les satellites (r27). À partir de 84rem, un de chaque côté, à mi-hauteur,
-   * posés sur le bord de la fenêtre dans sa seule marge (1,25 rem dedans) : la
-   * carte du CV à gauche, à la hauteur du nom ; la carte de l'e-mail à droite,
-   * à la hauteur du point « À clarifier » qui la cause ; jamais sur un bouton.
-   * En dessous (la page n'a pas la place à côté de la fenêtre), à cheval sur
-   * les coins gauches comme avant. Absente au départ tant qu'elle n'a pas de
-   * cause, la carte de l'e-mail monte à sa place. */
+  /* Le satellite (r27) : la carte de l'e-mail, à la hauteur du point
+   * « À clarifier » qui la cause, posée sur le bord droit de la fenêtre dans
+   * sa seule marge (1,25 rem dedans) à partir de 84rem ; en dessous, à cheval
+   * sur le coin bas-gauche. Jamais sur un bouton. Absente au départ tant
+   * qu'elle n'a pas de cause, elle monte à sa place. La carte « Extraction
+   * 5/5 » à gauche est retirée (2026-12-04) : elle déséquilibrait le centrage. */
   .eg-ss-hero .eg-float {
     position: absolute;
     z-index: 2;
@@ -110,13 +109,6 @@
     transition:
       opacity 0.4s ease,
       transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  .eg-ss-hero .eg-float--cv {
-    --float-x: -46%;
-    --float-y: -46%;
-    left: 0;
-    top: 0;
-    width: 15.5rem;
   }
   .eg-ss-hero .eg-float--mail {
     --float-x: -46%;
@@ -132,11 +124,6 @@
   }
 }
 @media (min-width: 84rem) {
-  .eg-ss-hero .eg-float--cv {
-    --float-x: calc(-100% + 1.25rem);
-    --float-y: 0;
-    top: 6.5rem;
-  }
   .eg-ss-hero .eg-float--mail {
     --float-x: calc(100% - 1.25rem);
     --float-y: 0;
