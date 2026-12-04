@@ -1,12 +1,15 @@
 'use client';
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Gauge, ListChecks, Mail } from 'lucide-react';
+import { Gauge, ListChecks, Mail, SlidersHorizontal } from 'lucide-react';
 import { Bar, Connector, Count, Roll, Stage, type Act } from '@/components/landing/stage/kit';
 import { GlowingEffect } from '@/components/ui/glowing-effect';
 import { fr } from '@/components/site/fr';
 import { InitialsAvatar } from '@/components/app/initials-avatar';
-import { Panel, PanelHeader } from '@/components/app/panel';
+import { Panel, PanelBody, PanelHeader } from '@/components/app/panel';
+import { Input } from '@/components/ui/input';
+import { Switch } from '@/components/ui/switch';
+import { DEFAULT_MATCHING_WEIGHTS } from '@/lib/config/matching-weights';
 import { StatusBadge } from '@/components/app/status-badge';
 import { StepDot, STEP_DOT_WORD } from '@/components/app/step-dot';
 import { cvStatus, cvTrack, positioningStatus } from '@/components/cvs/cv-status';
@@ -27,8 +30,9 @@ import type { JobPostingRequirementTier } from '@/lib/schema';
  * paliers Indispensable / Important / Souhaitable, compétences Fort / Partiel /
  * Manquant, fiabilité du score, quatre niveaux (Junior, Confirmé, Senior,
  * Expert / lead), deux e-mails (E-mail client, E-mail candidat), piste d'un CV
- * (Extraction → Relecture → Prêt). La tuile Charte reste à arbitrer : voir
- * REHEARSAL.md.
+ * (Extraction → Relecture → Prêt), pondération du matching par récence
+ * (réglages d'organisation ; remplace la tuile Charte le 2026-12-04, une ESN
+ * ne règle pas les couleurs du dossier).
  * Profil fictif propre à la grille : Inès Moreau, data engineer, 77/100.
  */
 const LEAD = 450;
@@ -186,59 +190,55 @@ export function LevelsTile(): React.JSX.Element {
   );
 }
 
-/* ─── 3. Charte : la couleur choisie, le bandeau la prend ─────────────── */
-const SWATCHES = 4;
-type BrandS = { pick: number; logo: boolean };
-const brandInitial: BrandS = { pick: 0, logo: false };
-const brandPoster: BrandS = { pick: 2, logo: true };
-async function brandScript(a: Act<BrandS>): Promise<void> {
+/* ─── 3. Pondération du matching : le récent pèse plus ─────────────────── */
+/* Le panneau « Pondération du matching » des réglages d'organisation
+ * (app/settings/organization/page.tsx) : la bascule « Pondération par récence
+ * des expériences », puis, une fois activée, les deux champs du mode
+ * exponentiel avec les valeurs par défaut (lib/config/matching-weights.ts). */
+type WeightsS = { on: boolean };
+const weightsInitial: WeightsS = { on: false };
+const weightsPoster: WeightsS = { on: true };
+async function weightsScript(a: Act<WeightsS>): Promise<void> {
   await a.wait(LEAD + 2 * STEP);
-  a.mark('pick');
-  a.put({ pick: 2 });
-  await a.wait(700);
-  a.mark('logo');
-  a.put({ logo: true });
+  a.mark('on');
+  a.put({ on: true });
   await a.wait(2600);
 }
+/** « 0,74 » : la virgule décimale des champs de l'app en français. */
+const decimal = (n: number): string => String(n).replace('.', ',');
 
-export function BrandTile(): React.JSX.Element {
+export function WeightsTile(): React.JSX.Element {
   return (
-    <Tile area="brand" lead="À votre charte." picture={
+    <Tile area="weights" lead="Le récent pèse plus." picture={
       <div className="eg-tile__pic" aria-hidden>
-        <Stage<BrandS> width={340} height={200} fluid initial={brandInitial} poster={brandPoster} script={brandScript} play="once" theme="dark" className="eg-ss bt">
+        <Stage<WeightsS> width={340} height={200} fluid initial={weightsInitial} poster={weightsPoster} script={weightsScript} play="once" theme="dark" className="eg-ss bt">
           {(s) => (
-            <div className="bt-brand">
-              <div className="bt-swatches">
-                <span className="bt-swatches__label">Couleur</span>
-                <span className="bt-swatches__row" style={{ ['--pick' as string]: s.pick }}>
-                  {Array.from({ length: SWATCHES }, (_, i) => (
-                    <i key={i} className="bt-swatch" style={{ ['--i' as string]: i + 1 }} />
-                  ))}
-                  <span className="bt-swatches__ring" />
-                </span>
-              </div>
-              <div className="bt-sheet" style={{ ['--brand' as string]: `var(--bt-swatch-${s.pick + 1})` }}>
-                <div className="bt-sheet__band">
-                  <span className="bt-sheet__logo" data-on={s.logo || undefined}>
-                    <Bar w={44} h={12} r={3} tone={1} />
-                  </span>
-                  <span className="bt-sheet__doc">Dossier de compétences</span>
-                </div>
-                <div className="bt-sheet__body">
-                  <Bar w={132} h={10} r={5} tone={3} />
-                  <Bar w={88} h={8} r={4} tone={2} />
-                  <span className="bt-sheet__gap" />
-                  <Bar w={64} h={8} r={4} tone={2} />
-                  <Bar w={156} h={8} r={4} tone={2} />
-                  <Bar w={120} h={8} r={4} tone={2} />
-                </div>
-              </div>
+            <div className="bt-weights" inert>
+              <Panel className="bt-panel">
+                <PanelHeader icon={SlidersHorizontal} title="Pondération du matching" as="h3" />
+                <PanelBody className="bt-weights__body flex flex-col gap-3">
+                  <div className="flex items-center justify-between gap-4 rounded-lg bg-panel-soft px-3 py-2">
+                    <span className="text-sm font-medium text-foreground">Pondération par récence des expériences</span>
+                    <Switch checked={s.on} tabIndex={-1} />
+                  </div>
+                  <div className="bt-weights__fields grid grid-cols-2 gap-3" data-on={s.on || undefined}>
+                    <label className="flex flex-col justify-end gap-1.5">
+                      <span className="text-xs text-muted-foreground">Facteur par rang (0,1–0,99)</span>
+                      <Input readOnly tabIndex={-1} value={decimal(DEFAULT_MATCHING_WEIGHTS.recencyDecayPerRank)} className="h-9 text-sm" />
+                    </label>
+                    <label className="flex flex-col justify-end gap-1.5">
+                      <span className="text-xs text-muted-foreground">Plancher (0–1)</span>
+                      <Input readOnly tabIndex={-1} value={decimal(DEFAULT_MATCHING_WEIGHTS.recencyWeightFloor)} className="h-9 text-sm" />
+                    </label>
+                  </div>
+                </PanelBody>
+              </Panel>
             </div>
           )}
         </Stage>
       </div>
     }>
-      Couleurs et logo de votre organisation sur chaque dossier.
+      {fr('Un réglage de l’organisation : les expériences récentes comptent plus dans le score.')}
     </Tile>
   );
 }

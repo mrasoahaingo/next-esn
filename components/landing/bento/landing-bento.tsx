@@ -1,5 +1,5 @@
 import { fr } from '@/components/site/fr';
-import { BrandTile, LevelsTile, MailsTile, ScoreTile, TrackTile } from '@/components/landing/bento/bento-tiles';
+import { LevelsTile, MailsTile, ScoreTile, TrackTile, WeightsTile } from '@/components/landing/bento/bento-tiles';
 import './bento.css';
 
 /**
@@ -26,7 +26,7 @@ export function LandingBento(): React.JSX.Element {
         <div className="eg-bento__grid">
           <ScoreTile />
           <LevelsTile />
-          <BrandTile />
+          <WeightsTile />
           <MailsTile />
           <TrackTile />
         </div>

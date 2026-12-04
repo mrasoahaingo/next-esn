@@ -4,10 +4,6 @@
  * pied (fondu de la scène). Jetons .eg seulement ; les scènes prennent les
  * jetons --ss-* mappés par stage.css (.eg-ss). */
 .eg-bento {
-  --bt-swatch-1: var(--color-accent);
-  --bt-swatch-2: oklch(72% 0.13 160);
-  --bt-swatch-3: oklch(66% 0.12 200);
-  --bt-swatch-4: oklch(74% 0.13 55);
   padding-block: clamp(5rem, 9vw, 8rem) 0;
 }
 .eg-bento__head .eg-sub {
@@ -16,20 +12,20 @@
 .eg-bento__grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-areas: 'score' 'levels' 'brand' 'mails' 'track';
+  grid-template-areas: 'score' 'levels' 'weights' 'mails' 'track';
   gap: var(--space-md);
   margin-top: clamp(2.5rem, 5vw, 3.5rem);
 }
 @media (min-width: 40rem) {
   .eg-bento__grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-template-areas: 'score score' 'levels brand' 'mails track';
+    grid-template-areas: 'score score' 'levels weights' 'mails track';
   }
 }
 @media (min-width: 64rem) {
   .eg-bento__grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    grid-template-areas: 'score score levels' 'brand mails track';
+    grid-template-areas: 'score score levels' 'weights mails track';
   }
 }
 .eg-tile {
@@ -48,7 +44,7 @@
 }
 .eg-tile--score { --area: score; --tile-tint: var(--tint-azur); --glow: var(--glow-azur); }
 .eg-tile--levels { --area: levels; --tile-tint: var(--tint-lilas); --glow: var(--glow-lilas); }
-.eg-tile--brand { --area: brand; --tile-tint: var(--tint-peche); --glow: var(--glow-peche); }
+.eg-tile--weights { --area: weights; --tile-tint: var(--tint-peche); --glow: var(--glow-peche); }
 .eg-tile--mails { --area: mails; --tile-tint: var(--tint-menthe); --glow: var(--glow-menthe); }
 .eg-tile--track { --area: track; --tile-tint: var(--tint-rose); --glow: var(--glow-rose); }
 /* r28 : la lueur suiveuse (Aceternity glowing-effect, components/ui) court sur
@@ -155,6 +151,7 @@
  * on rend les siens à l'app dans les scènes. Posé sous .ss-stage, pour que les --ss-* du kit, résolus
  * sur .ss-stage, gardent l'encre de la landing. */
 .bt-score,
+.bt-weights,
 .bt-mails,
 .bt-track {
   --color-muted: var(--muted);
@@ -167,7 +164,7 @@
  * Tailwind des composants de l'app y seraient ignorées (titre de panneau en
  * h3 d'agent, description en p à marges). On rend ces éléments à leurs
  * couches (base, puis les utilitaires de l'app) dans les scènes du bento. */
-.bt :is(p, h3, button) {
+.bt :is(p, h3, button, input, label) {
   all: revert-layer;
 }
 /* Un panneau de l'app dans une scène : il file par le pied et par la droite,
@@ -309,102 +306,34 @@
   }
 }
 
-/* 3. Charte */
-.bt-brand {
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
-  gap: 14px;
-  height: 100%;
-  padding-top: 8px;
+/* 3. Pondération du matching : le panneau des réglages ; les deux champs
+ * n'apparaissent qu'une fois la bascule activée, comme dans l'app. */
+.bt-weights {
+  padding: 6px 14px 0;
 }
-.bt-swatches {
-  display: flex;
-  align-items: center;
-  gap: 12px;
+/* La scène fait 200 px : le corps du panneau se resserre (gap et retraits
+ * plus courts que dans l'app) pour que les deux valeurs restent lisibles
+ * au-dessus du fondu du pied. */
+.bt-weights [data-slot='panel-body'],
+.bt-weights .bt-weights__body {
+  gap: 8px;
+  padding-top: 10px;
 }
-.bt-swatches__label {
-  color: var(--ss-text-faint);
-  font-size: 12px;
-}
-.bt-swatches__row {
-  --sw: 18px;
-  --gap: 10px;
-  position: relative;
-  display: flex;
-  gap: var(--gap);
-  padding: 4px;
-}
-.bt-swatch {
-  width: var(--sw);
-  height: var(--sw);
-  border-radius: 50%;
-  background: var(--bt-swatch-1);
-}
-.bt-swatch:nth-child(2) { background: var(--bt-swatch-2); }
-.bt-swatch:nth-child(3) { background: var(--bt-swatch-3); }
-.bt-swatch:nth-child(4) { background: var(--bt-swatch-4); }
-/* L'anneau de sélection glisse d'une pastille à l'autre. */
-.bt-swatches__ring {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: calc(var(--sw) + 8px);
-  height: calc(var(--sw) + 8px);
-  border-radius: 50%;
-  box-shadow: inset 0 0 0 2px var(--ss-text-strong);
-  transform: translateX(calc(var(--pick) * (var(--sw) + var(--gap))));
-  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.bt-sheet {
-  box-sizing: border-box;
-  width: min(100%, 300px);
-  border-radius: var(--ss-radius-lg) var(--ss-radius-lg) 0 0;
-  background: var(--ss-raised);
-  outline: 1px solid var(--ss-line);
-  outline-offset: -1px;
-  overflow: hidden;
-}
-.bt-sheet__band {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  height: 44px;
-  padding: 0 14px;
-  background: var(--brand);
-  transition: background-color 0.5s ease;
-}
-.bt-sheet__logo {
-  display: inline-flex;
+.bt-weights__fields {
   opacity: 0;
-  transform: translateY(4px);
+  transform: translateY(6px);
   transition:
     opacity 0.3s ease,
-    transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
 }
-.bt-sheet__logo[data-on] {
+.bt-weights__fields[data-on] {
   opacity: 1;
   transform: none;
 }
-.bt-sheet__logo .ss-bar {
-  background: var(--color-accent-ink);
-  opacity: 0.92;
-}
-.bt-sheet__doc {
-  color: var(--color-accent-ink);
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.02em;
-  white-space: nowrap;
-}
-.bt-sheet__body {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 14px 14px 18px;
-}
-.bt-sheet__gap {
-  height: 4px;
+@media (prefers-reduced-motion: reduce) {
+  .bt-weights__fields {
+    transition: none;
+  }
 }
 
 /* 4. E-mails */
@@ -538,7 +467,7 @@
 /* r30 (stageshow, « steps in its box », « lands on a transform ») : les objets
  * que le retour au départ ou un Roll déplacent gardent une couche. */
 .bt-step,
-.bt-sheet__band,
+.bt-weights__fields,
 .bt-mail,
 .bt-mail__state,
 .bt-score__conf {
