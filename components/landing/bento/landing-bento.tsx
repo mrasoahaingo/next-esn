@@ -20,7 +20,7 @@ export function LandingBento(): React.JSX.Element {
             Le dossier entier, sans ressaisie.
           </h2>
           <p className="eg-sub">
-            {fr('Du score au CV adapté, Esneo tient tout le dossier d’un positionnement. Profils et missions affichés : des exemples.')}
+            {fr('Du score au CV retravaillé, Esneo tient tout le dossier d’un positionnement. Profils et missions affichés : des exemples.')}
           </p>
         </div>
         <div className="eg-bento__grid">

@@ -1,10 +1,19 @@
 'use client';
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { FileText, Mail } from 'lucide-react';
-import { Badge, Bar, Check, Connector, Count, Roll, Stage, type Act } from '@/components/landing/stage/kit';
+import { Gauge, ListChecks, Mail } from 'lucide-react';
+import { Bar, Connector, Count, Roll, Stage, type Act } from '@/components/landing/stage/kit';
 import { GlowingEffect } from '@/components/ui/glowing-effect';
 import { fr } from '@/components/site/fr';
+import { InitialsAvatar } from '@/components/app/initials-avatar';
+import { Panel, PanelHeader } from '@/components/app/panel';
+import { StatusBadge } from '@/components/app/status-badge';
+import { StepDot, STEP_DOT_WORD } from '@/components/app/step-dot';
+import { cvStatus, cvTrack, positioningStatus } from '@/components/cvs/cv-status';
+import { EXPERTISE_BAND_LABEL, REQUIREMENT_TIER_LABEL, REQUIREMENT_TIER_TONE } from '@/components/missions/mission-format';
+import { ScoreGauge } from '@/app/review/[id]/positioning/[positioningId]/components/ScoreGauge';
+import { confidenceBadge, skillRelevanceBadge } from '@/app/review/[id]/positioning/[positioningId]/components/relevance-badge';
+import type { JobPostingRequirementTier } from '@/lib/schema';
 
 /**
  * Les cinq tuiles du bento (voir landing-bento.tsx et REHEARSAL.md). Chaque
@@ -12,12 +21,14 @@ import { fr } from '@/components/site/fr';
  * hauteur fixe en CSS, 1:1, jamais réduite avec la grille, CLS 0) ; la
  * composition étroite vient d'une requête de conteneur (bento.css). La copie
  * est du texte de page, hors de la scène.
- * Faits : paliers des points clés (lib/schema.ts, jobPostingRequirementTierSchema :
- * indispensable / attendu / souhaité), statut fort / partiel / manquant
- * (relevance), confiance faible / moyenne / élevée (matchScoreConfidence),
- * quatre niveaux (seniority bands : junior, confirmé, senior, expert ou lead),
- * couleurs et logo du gabarit (templateConfigSchema), deux e-mails (client et
- * personne positionnée), suivi par étape (extraction, analyse, rédaction).
+ * Pièces de l'app, pas leur recopie (quick-261204-pej) : Panel, PanelHeader,
+ * StatusBadge, ScoreGauge, StepDot, InitialsAvatar, et les libellés de leurs
+ * sources (mission-format.ts, relevance-badge.ts, cv-status.ts). Faits :
+ * paliers Indispensable / Important / Souhaitable, compétences Fort / Partiel /
+ * Manquant, fiabilité du score, quatre niveaux (Junior, Confirmé, Senior,
+ * Expert / lead), deux e-mails (E-mail client, E-mail candidat), piste d'un CV
+ * (Extraction → Relecture → Prêt). La tuile Charte reste à arbitrer : voir
+ * REHEARSAL.md.
  * Profil fictif propre à la grille : Inès Moreau, data engineer, 77/100.
  */
 const LEAD = 450;
@@ -75,13 +86,19 @@ function Tile({
   );
 }
 
-/* ─── 1. Score : les points clés pèsent, le score roule ───────────────── */
-const POINTS: ReadonlyArray<{ name: string; tier: string; status: 'strong' | 'partial' | 'missing' }> = [
-  { name: 'Spark et Scala', tier: 'Indispensable', status: 'strong' },
-  { name: 'Airflow', tier: 'Attendu', status: 'partial' },
-  { name: 'Anglais courant', tier: 'Souhaité', status: 'missing' },
+/* ─── 1. Score : les points clés pèsent, le score tombe ──────────────── */
+/* Les deux panneaux de l'app, côte à côte : « Points clés et barème » (fiche
+ * de mission, components/mission-job-analysis.tsx : palier en StatusBadge,
+ * mission-format.ts) et « Score » (positionnement, AnalysisView : ScoreGauge
+ * puis la pastille de fiabilité, relevance-badge.ts). La pastille Fort /
+ * Partiel / Manquant est celle des compétences de l'analyse (SkillPoint). */
+const POINTS: ReadonlyArray<{ name: string; tier: JobPostingRequirementTier; relevance: 'strong' | 'partial' | 'missing' }> = [
+  { name: 'Spark et Scala', tier: 'must_have', relevance: 'strong' },
+  { name: 'Airflow', tier: 'should_have', relevance: 'partial' },
+  { name: 'Anglais courant', tier: 'nice_to_have', relevance: 'missing' },
 ];
 const SCORE = 77;
+const CONFIDENCE = 'medium' as const;
 type ScoreS = { lit: number; scored: boolean; conf: boolean };
 const scoreInitial: ScoreS = { lit: 0, scored: false, conf: false };
 const scorePoster: ScoreS = { lit: POINTS.length, scored: true, conf: true };
@@ -101,53 +118,57 @@ async function scoreScript(a: Act<ScoreS>): Promise<void> {
 }
 
 export function ScoreTile(): React.JSX.Element {
+  const confidence = confidenceBadge(CONFIDENCE);
   return (
     <Tile area="score" lead="Un score qui dit pourquoi." picture={
       <div className="eg-tile__pic" aria-hidden>
         <Stage<ScoreS> width={640} height={224} fluid initial={scoreInitial} poster={scorePoster} script={scoreScript} play="once" theme="dark" className="eg-ss bt">
           {(s) => (
             <div className="bt-score">
-              <div className="bt-score__list">
-                <p className="bt-score__title">Points clés de la mission</p>
-                {POINTS.map((p, i) => (
-                  <div key={p.name} className="bt-kp" data-on={s.lit > i || undefined} data-status={p.status}>
-                    <span className="bt-kp__name">{p.name}</span>
-                    <span className="bt-kp__tier">{p.tier}</span>
-                    <span className="bt-kp__mark" />
-                  </div>
-                ))}
-                {/* Une quatrième ligne, du remplissage : la scène la fond à son pied. */}
-                <div className="bt-kp bt-kp--filler" aria-hidden>
-                  <Bar w={104} h={8} r={4} tone={2} />
-                  <Bar w={56} h={7} r={3.5} tone={1} />
-                  <span className="bt-kp__mark" />
-                </div>
-              </div>
-              <div className="bt-score__num">
-                <span className="bt-score__value" data-known={s.scored || undefined}>
-                  <span className="bt-score__pending">–</span>
-                  <span className="bt-score__count">
-                    <Count value={s.scored ? SCORE : 0} duration={900} format={(n) => String(Math.round(n))} />
+              <Panel className="bt-panel bt-score__points">
+                <PanelHeader icon={ListChecks} title="Points clés et barème" count={POINTS.length} as="h3" />
+                <ul className="bt-kps">
+                  {POINTS.map((p, i) => {
+                    const badge = skillRelevanceBadge(p.relevance);
+                    return (
+                      <li key={p.name} className="bt-kp" data-on={s.lit > i || undefined}>
+                        <span className="bt-kp__name">{p.name}</span>
+                        <StatusBadge tone={REQUIREMENT_TIER_TONE[p.tier]}>{REQUIREMENT_TIER_LABEL[p.tier]}</StatusBadge>
+                        <span className="bt-kp__rel">
+                          {badge ? <StatusBadge tone={badge.tone}>{badge.label}</StatusBadge> : null}
+                        </span>
+                      </li>
+                    );
+                  })}
+                  {/* Une quatrième ligne, du remplissage : la scène la fond à son pied. */}
+                  <li className="bt-kp bt-kp--filler" aria-hidden>
+                    <Bar w={104} h={8} r={4} tone={2} />
+                    <Bar w={64} h={8} r={4} tone={1} />
+                  </li>
+                </ul>
+              </Panel>
+              <Panel className="bt-panel bt-score__score">
+                <PanelHeader icon={Gauge} title="Score" as="h3" className="bt-score__head" />
+                <div className="bt-score__body" data-known={s.scored || undefined}>
+                  <ScoreGauge score={s.scored ? SCORE : null} confidence={s.conf ? CONFIDENCE : null} className="bt-gauge" />
+                  <span className="bt-score__conf" data-on={s.conf || undefined}>
+                    <StatusBadge tone={confidence.tone}>{confidence.label}</StatusBadge>
                   </span>
-                  <span className="bt-score__unit">/100</span>
-                </span>
-                <span className="bt-score__conf" data-on={s.conf || undefined}>
-                  <Badge tone="warning" dot>
-                    Confiance moyenne
-                  </Badge>
-                </span>
-              </div>
+                </div>
+              </Panel>
             </div>
           )}
         </Stage>
       </div>
     }>
-      Chaque point clé pèse selon son palier, et renvoie au CV.
+      Chaque point clé de la fiche pèse selon son palier, et chaque compétence renvoie au CV.
     </Tile>
   );
 }
 
 /* ─── 2. Statistique : quatre niveaux ─────────────────────────────────── */
+const LEVELS = (['junior', 'confirmed', 'senior', 'expert_lead'] as const).map((b) => EXPERTISE_BAND_LABEL[b]);
+
 export function LevelsTile(): React.JSX.Element {
   const [ref, seen] = useInView(LEAD + STEP);
   return (
@@ -156,10 +177,10 @@ export function LevelsTile(): React.JSX.Element {
       <div ref={ref} className="eg-stat">
         <span className="eg-stat__lead">Le niveau attendu, sur</span>
         <span className="eg-stat__number">
-          <Count value={seen ? 4 : 0} duration={1100} format={(n) => String(Math.round(n))} />
+          <Count value={seen ? LEVELS.length : 0} duration={1100} format={(n) => String(Math.round(n))} />
           <span className="eg-stat__unit">niveaux</span>
         </span>
-        <span className="eg-stat__label">{fr('junior, confirmé, senior, expert ou lead : lu dans la fiche, puis dans le CV.')}</span>
+        <span className="eg-stat__label">{fr(`${LEVELS.join(', ')} : lu dans la fiche, puis comparé au CV.`)}</span>
       </div>
     </article>
   );
@@ -222,23 +243,28 @@ export function BrandTile(): React.JSX.Element {
   );
 }
 
-/* ─── 4. Deux e-mails : le dossier part en deux brouillons ────────────── */
-type MailsS = { link: boolean; draft: boolean };
-const mailsInitial: MailsS = { link: false, draft: false };
-const mailsPoster: MailsS = { link: true, draft: true };
+/* ─── 4. Deux e-mails : l'analyse donne deux brouillons ────────────────── */
+/* L'étape « E-mails » du positionnement (PositioningStepper, étape 2, après
+ * « Analyse du matching ») : deux panneaux, « E-mail client » et « E-mail
+ * candidat » (EmailsGenerationStep), la pastille « En cours » pendant la
+ * rédaction. Rien n'est envoyé : l'app rédige, on retouche dans l'éditeur. */
+type MailsS = { link: boolean; busy: boolean };
+const mailsInitial: MailsS = { link: false, busy: false };
+const mailsPoster: MailsS = { link: true, busy: false };
 async function mailsScript(a: Act<MailsS>): Promise<void> {
   await a.wait(LEAD + 3 * STEP);
   a.mark('link');
-  a.put({ link: true });
-  await a.wait(1100);
-  a.mark('draft');
-  a.put({ draft: true });
+  a.put({ link: true, busy: true });
+  await a.wait(2200);
+  a.mark('drafted');
+  a.put({ busy: false });
   await a.wait(2600);
 }
-const MAILS: ReadonlyArray<{ id: string; to: string }> = [
-  { id: 'client', to: 'Client' },
-  { id: 'person', to: 'Consultante' },
+const MAILS: ReadonlyArray<{ id: string; title: string; description?: string }> = [
+  { id: 'client', title: 'E-mail client' },
+  { id: 'person', title: 'E-mail candidat', description: 'Proposition de la mission au candidat.' },
 ];
+const ANALYZED = positioningStatus('analyzed');
 
 export function MailsTile(): React.JSX.Element {
   return (
@@ -250,22 +276,32 @@ export function MailsTile(): React.JSX.Element {
             const from = { x: doc.x + doc.width, y: doc.y + doc.height / 2 };
             return (
               <div className="bt-mails">
-                <div className="bt-doc" data-target="doc">
-                  <FileText size={16} strokeWidth={2} aria-hidden />
-                  <span className="bt-doc__name">CV adapté</span>
-                  <Bar w={52} h={7} r={3.5} tone={2} />
+                <div className="bt-doc glass-card" data-target="doc">
+                  <span className="bt-doc__name">
+                    <Gauge className="size-4 text-muted-foreground" aria-hidden />
+                    Analyse
+                  </span>
+                  <StatusBadge tone={ANALYZED.tone}>{ANALYZED.label}</StatusBadge>
                 </div>
                 <div className="bt-mails__col">
                   {MAILS.map((m) => (
-                    <div key={m.id} className="bt-mail" data-target={m.id}>
-                      <Mail size={14} strokeWidth={2} aria-hidden />
-                      <span className="bt-mail__to">{m.to}</span>
-                      <span className="bt-mail__state" data-on={s.draft || undefined}>
-                        <Badge tone="neutral" dot>
-                          Brouillon
-                        </Badge>
-                      </span>
-                    </div>
+                    <Panel key={m.id} className="bt-panel bt-mail" data-target={m.id}>
+                      <PanelHeader
+                        icon={Mail}
+                        title={
+                          <span className="bt-mail__title">
+                            {m.title}
+                            <span className="bt-mail__state" data-on={s.busy || undefined}>
+                              <StatusBadge tone="info" pulse>
+                                En cours
+                              </StatusBadge>
+                            </span>
+                          </span>
+                        }
+                        description={m.description}
+                        as="h3"
+                      />
+                    </Panel>
                   ))}
                 </div>
                 {MAILS.map((m) => {
@@ -279,60 +315,69 @@ export function MailsTile(): React.JSX.Element {
         </Stage>
       </div>
     }>
-      Un pour le client, un pour la personne positionnée. Vous relisez, puis vous envoyez.
+      Un pour le client, un pour le candidat, rédigés depuis l’analyse. Vous les retouchez, puis vous les envoyez.
     </Tile>
   );
 }
 
-/* ─── 5. Suivi : l'étape en cours, en direct ──────────────────────────── */
-const STAGES = ['Extraction', 'Analyse', 'Rédaction'] as const;
-type TrackS = { done: number; ready: boolean };
-const trackInitial: TrackS = { done: 1, ready: false };
-const trackPoster: TrackS = { done: STAGES.length, ready: true };
+/* ─── 5. Suivi : la piste d'un CV, en direct ──────────────────────────── */
+/* La piste d'état des CV (components/cvs/cv-step-track.tsx, cvTrack de
+ * cv-status.ts) : Extraction → Relecture → Prêt, un StepDot par étape et son
+ * mot (STEP_DOT_WORD) ; en tête, la pastille du statut du CV (CV_STATUS). */
+const TRACK_STATUSES = ['extracting', 'reviewing', 'ready'] as const;
+type TrackS = { at: number };
+const trackInitial: TrackS = { at: 0 };
+const trackPoster: TrackS = { at: TRACK_STATUSES.length - 1 };
 async function trackScript(a: Act<TrackS>): Promise<void> {
   await a.wait(LEAD + 4 * STEP + 500);
-  a.mark('analyse');
-  a.put({ done: 2 });
-  await a.wait(1300);
-  a.mark('redaction');
-  a.put({ done: 3 });
-  await a.wait(450);
-  a.put({ ready: true });
+  a.mark('review');
+  a.put({ at: 1 });
+  await a.wait(1600);
+  a.mark('ready');
+  a.put({ at: 2 });
   await a.wait(2600);
 }
+const TRACK_NAME = 'Inès Moreau';
 
 export function TrackTile(): React.JSX.Element {
   return (
-    <Tile area="track" lead="Chaque traitement dit où il en est." picture={
+    <Tile area="track" lead="Chaque CV dit où il en est." picture={
       <div className="eg-tile__pic" aria-hidden>
         <Stage<TrackS> width={340} height={200} fluid initial={trackInitial} poster={trackPoster} script={trackScript} play="once" theme="dark" className="eg-ss bt">
-          {(s) => (
-            <div className="bt-track">
-              <div className="bt-track__head">
-                <span className="bt-track__who">Inès Moreau</span>
-                <Badge tone={s.ready ? 'success' : 'accent'} dot>
-                  <Roll>{s.ready ? 'Prêt à relire' : 'En cours'}</Roll>
-                </Badge>
-              </div>
-              {STAGES.map((name, i) => {
-                const done = s.done > i;
-                const now = !done && s.done === i;
-                return (
-                  <div key={name} className="bt-step" data-done={done || undefined} data-now={now || undefined}>
-                    <Check on={done} pending={now} size={16} />
-                    <span className="bt-step__name">{name}</span>
+          {(s) => {
+            const status = TRACK_STATUSES[s.at];
+            const meta = cvStatus(status);
+            const track = cvTrack(status);
+            return (
+              <div className="bt-track">
+                <div className="bt-track__head">
+                  <InitialsAvatar name={TRACK_NAME} size="sm" />
+                  <span className="bt-track__who">
+                    <span className="bt-track__name">{TRACK_NAME}</span>
+                    <span className="bt-track__hint">
+                      <Roll>{track.hint ?? 'Data engineer'}</Roll>
+                    </span>
+                  </span>
+                  <StatusBadge tone={meta.tone} pulse={meta.pulse}>
+                    <Roll>{meta.label}</Roll>
+                  </StatusBadge>
+                </div>
+                {track.steps.map((step) => (
+                  <div key={step.key} className="bt-step" data-state={step.state}>
+                    <StepDot state={step.state} />
+                    <span className="bt-step__name">{step.label}</span>
                     <span className="bt-step__meta">
-                      <Roll>{done ? 'Terminée' : now ? 'En cours' : 'À venir'}</Roll>
+                      <Roll>{STEP_DOT_WORD[step.state]}</Roll>
                     </span>
                   </div>
-                );
-              })}
-            </div>
-          )}
+                ))}
+              </div>
+            );
+          }}
         </Stage>
       </div>
     }>
-      Extraction, analyse, rédaction : l’étape en cours, en direct.
+      {'Extraction, relecture, prêt : l’étape de chaque CV, en direct.'}
     </Tile>
   );
 }

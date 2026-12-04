@@ -8,9 +8,6 @@
   --bt-swatch-2: oklch(72% 0.13 160);
   --bt-swatch-3: oklch(66% 0.12 200);
   --bt-swatch-4: oklch(74% 0.13 55);
-  --bt-mark-strong: var(--color-ok);
-  --bt-mark-partial: var(--color-warn);
-  --bt-mark-missing: var(--color-err);
   padding-block: clamp(5rem, 9vw, 8rem) 0;
 }
 .eg-bento__head .eg-sub {
@@ -96,7 +93,7 @@
 }
 @container tile (max-width: 479px) {
   .eg-tile--score .eg-tile__pic > .ss-fit {
-    height: 252px;
+    height: 312px;
   }
 }
 .eg-tile .eg-ss .ss-stage {
@@ -152,122 +149,101 @@
   line-height: 1.4;
   color: var(--ss-text);
 }
+/* Les composants de l'app (Panel, StatusBadge, ScoreGauge, StepDot) prennent
+ * les jetons de app/globals.css ; la landing redéfinit --color-muted (une
+ * encre) et --text-xs sous .eg, que Tailwind lit pour bg-muted et text-xs :
+ * on rend les siens à l'app dans les scènes. Posé sous .ss-stage, pour que les --ss-* du kit, résolus
+ * sur .ss-stage, gardent l'encre de la landing. */
+.bt-score,
+.bt-mails,
+.bt-track {
+  --color-muted: var(--muted);
+  /* La landing pose --text-xs à 13 px ; l'app est à 12 px (pastilles,
+   * compteur, « / 100 », descriptions). */
+  --text-xs: 0.75rem;
+}
+/* Le kit (stageshow/kit/stage.css) remet p, h3, ul, button… à l'agent
+ * utilisateur dans toute scène (`all: revert`, hors couche) : les classes
+ * Tailwind des composants de l'app y seraient ignorées (titre de panneau en
+ * h3 d'agent, description en p à marges). On rend ces éléments à leurs
+ * couches (base, puis les utilitaires de l'app) dans les scènes du bento. */
+.bt :is(p, h3, button) {
+  all: revert-layer;
+}
+/* Un panneau de l'app dans une scène : il file par le pied et par la droite,
+ * comme une capture ; pas de rayon en bas. */
+.bt-panel {
+  border-end-start-radius: 0;
+  border-end-end-radius: 0;
+}
+
 /* 1. Score */
 .bt-score {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-content: start;
-  gap: 24px;
+  grid-template-columns: minmax(0, 1fr) 220px;
+  align-items: start;
+  gap: 14px;
   height: 100%;
-  padding: 16px 20px 0 0;
+  padding: 14px 20px 0 0;
 }
-.bt-kp--filler {
-  opacity: 0.55;
+.bt-score__points,
+.bt-score__score {
+  height: 100%;
 }
-@container tile (max-width: 479px) {
-  .bt-score {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 12px;
-  }
-}
-.bt-score__title {
-  margin: 0 0 10px;
-  color: var(--ss-text-strong);
-  font-size: 13px;
-  font-weight: 600;
+.bt-kps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 .bt-kp {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto 12px;
+  grid-template-columns: minmax(0, 1fr) auto 84px;
   align-items: center;
-  gap: 12px;
-  padding: 9px 0;
-  border-top: 1px solid var(--ss-line-faint);
+  gap: 10px;
+  padding: 7px 16px;
+  border-top: 1px solid var(--border);
+  font-size: 13px;
   transition: opacity 0.3s ease;
 }
-.bt-kp:not([data-on]) {
-  opacity: 0.55;
+.bt-kp:first-child {
+  border-top: 0;
+}
+.bt-kp:not([data-on]):not(.bt-kp--filler) {
+  opacity: 0.6;
+}
+.bt-kp--filler {
+  grid-template-columns: minmax(0, 1fr) auto;
+  min-height: 38px;
+  opacity: 0.5;
 }
 .bt-kp__name {
-  color: var(--ss-text-strong);
+  color: var(--foreground);
   font-weight: 500;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.bt-kp__tier {
-  color: var(--ss-text-faint);
-  font-family: var(--ss-mono);
-  font-size: 11px;
-  letter-spacing: 0.02em;
-  white-space: nowrap;
-}
-/* Le statut : un carré qui s'allume dans la couleur du statut. */
-.bt-kp__mark {
-  width: 12px;
-  height: 12px;
-  border-radius: 3px;
-  background: var(--ss-line);
-  transform: scale(0.6);
+/* La pastille Fort / Partiel / Manquant se pose quand le point est lu. */
+.bt-kp__rel {
+  display: flex;
+  justify-content: flex-start;
   transition:
-    background-color 0.3s ease,
+    opacity 0.3s ease,
     transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
 }
-.bt-kp[data-on] .bt-kp__mark {
-  transform: none;
+.bt-kp:not([data-on]) .bt-kp__rel {
+  opacity: 0;
+  transform: translateY(4px);
 }
-.bt-kp[data-on][data-status='strong'] .bt-kp__mark { background: var(--bt-mark-strong); }
-.bt-kp[data-on][data-status='partial'] .bt-kp__mark { background: var(--bt-mark-partial); }
-.bt-kp[data-on][data-status='missing'] .bt-kp__mark { background: var(--bt-mark-missing); }
-.bt-score__num {
+.bt-score__body {
   display: flex;
   flex-direction: column;
-  align-items: flex-end;
-  gap: 8px;
-  padding-top: 2px;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 14px 16px 16px;
 }
-@container tile (max-width: 479px) {
-  .bt-score__num {
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-  }
-}
-.bt-score__value {
-  position: relative;
-  display: inline-flex;
-  align-items: baseline;
-  gap: 4px;
-  color: var(--ss-text-strong);
-  font-family: var(--ss-font);
-  font-size: 44px;
-  font-weight: 600;
-  line-height: 1;
-  letter-spacing: -0.03em;
-  font-variant-numeric: tabular-nums;
-}
-.bt-score__unit {
-  color: var(--ss-text-faint);
-  font-family: var(--ss-mono);
-  font-size: 13px;
-  letter-spacing: 0;
-}
-/* Un tiret tant que le score n'est pas calculé ; il sort avant que le chiffre roule. */
-.bt-score__pending,
-.bt-score__count {
-  transition: opacity var(--eg-ss-out, 0.14s) ease;
-}
-.bt-score__pending {
-  position: absolute;
-  left: 0;
-  top: 0;
-  color: var(--ss-text-faint);
-}
-.bt-score__value[data-known] .bt-score__pending {
-  opacity: 0;
-}
-.bt-score__value:not([data-known]) .bt-score__count {
-  opacity: 0;
+.bt-gauge.bt-gauge {
+  width: 156px;
 }
 .bt-score__conf {
   display: inline-block;
@@ -278,6 +254,59 @@
 .bt-score__conf:not([data-on]) {
   opacity: 0;
   transform: translateY(6px);
+}
+/* L'arc du score se trace, puis celui de la fiabilité (2/3 : moyenne). */
+@media (prefers-reduced-motion: no-preference) {
+  .bt-gauge path:nth-of-type(2) {
+    stroke-dasharray: 160;
+    animation: bt-arc 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .bt-gauge path:nth-of-type(3) {
+    stroke-dasharray: 200;
+    animation: bt-arc 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+@keyframes bt-arc {
+  from {
+    stroke-dashoffset: 160;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@container tile (max-width: 479px) {
+  .bt-score {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    gap: 10px;
+  }
+  .bt-score__points {
+    height: auto;
+  }
+  .bt-kp--filler {
+    display: none;
+  }
+  .bt-kp {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: 6px;
+    padding-inline: 12px;
+  }
+  .bt-kp__name {
+    white-space: normal;
+    line-height: 1.25;
+  }
+  .bt-score__head {
+    display: none;
+  }
+  .bt-score__body {
+    flex-direction: row;
+    align-items: flex-end;
+    gap: 14px;
+    padding: 12px 14px 14px;
+  }
+  .bt-gauge.bt-gauge {
+    width: 120px;
+  }
 }
 
 /* 3. Charte */
@@ -384,43 +413,55 @@
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
-  gap: 72px;
+  gap: 36px;
   height: 100%;
-  padding: 12px 20px 0 0;
-}
-.bt-doc,
-.bt-mail {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  box-sizing: border-box;
-  padding: 10px 12px;
-  border-radius: var(--ss-radius-md);
-  background: var(--ss-raised);
-  outline: 1px solid var(--ss-line);
-  outline-offset: -1px;
-  color: var(--ss-icon);
+  padding: 8px 0 0 0;
 }
 .bt-doc {
+  display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 6px;
-  padding: 12px 14px;
+  gap: 8px;
+  padding: 12px;
+  border-radius: var(--radius-xl, 12px);
 }
-.bt-doc__name,
-.bt-mail__to {
-  color: var(--ss-text-strong);
-  font-weight: 500;
+.bt-doc__name {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--foreground);
+  font-size: 13px;
+  font-weight: 600;
   white-space: nowrap;
 }
 .bt-mails__col {
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  max-width: 220px;
+  gap: 12px;
+  min-width: 260px;
+}
+.bt-mail.bt-mail {
+  border-radius: var(--radius-xl, 12px) 0 0 var(--radius-xl, 12px);
+}
+.bt-mail > header {
+  border-bottom: 0;
+  padding-block: 10px;
+}
+.bt-mail h3,
+.bt-mail p {
+  white-space: nowrap;
+}
+/* Dans l'app, « En cours » est dans les actions de l'en-tête, à droite ; le
+ * panneau file ici par la droite, la pastille suit donc le titre (le titre ne
+ * se coupe pas : cachée, elle ne casse rien). */
+.bt-mail__title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
 }
 .bt-mail__state {
-  margin-left: auto;
+  display: inline-flex;
+  font-weight: 500;
   transition:
     opacity 0.3s ease,
     transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
@@ -434,43 +475,55 @@
 .bt-track {
   display: flex;
   flex-direction: column;
-  width: min(100%, 320px);
+  width: min(100% - 24px, 320px);
   padding-top: 8px;
 }
 .bt-track__head {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   padding: 0 0 10px;
 }
 .bt-track__who {
-  color: var(--ss-text-strong);
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+.bt-track__name {
+  color: var(--foreground);
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.bt-track__hint {
+  color: var(--muted-foreground);
+  font-size: 12px;
+  white-space: nowrap;
 }
 .bt-step {
   display: grid;
-  grid-template-columns: 16px minmax(0, 1fr) auto;
+  grid-template-columns: 14px minmax(0, 1fr) auto;
   align-items: center;
   gap: 10px;
   padding: 10px 0;
-  border-top: 1px solid var(--ss-line-faint);
+  border-top: 1px solid var(--border);
 }
 .bt-step__name {
-  color: var(--ss-text-strong);
+  color: var(--foreground);
+  font-size: 13px;
   font-weight: 500;
 }
 .bt-step__meta {
-  color: var(--ss-text-faint);
-  font-family: var(--ss-mono);
-  font-size: 11px;
+  color: var(--muted-foreground);
+  font-size: 12px;
   transition: color 0.3s ease;
 }
-.bt-step[data-now] .bt-step__meta {
-  color: var(--ss-accent-text);
+.bt-step[data-state='now'] .bt-step__meta {
+  color: var(--primary);
 }
-.bt-step[data-done] .bt-step__meta {
-  color: var(--ss-success-text);
+.bt-step[data-state='done'] .bt-step__meta {
+  color: var(--success);
 }
 
 /* Lien direct ou rechargement avec la grille déjà à l'écran : la scène revient
