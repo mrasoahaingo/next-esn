@@ -20,9 +20,6 @@ import {
   ClaudeAsk,
   ClaudeMeteors,
   FactsBoard,
-  FinalAurora,
-  FinalButton,
-  FinalTitle,
   FooterDock,
   FooterSparkles,
   HeroBanner,
@@ -328,13 +325,12 @@ export function Landing(): React.JSX.Element {
 
         {/* ─── Action finale : verre teinté azur, la suite en clair ─────────── */}
         <section className="eg-final" aria-labelledby="eg-final-h">
-          {/* r29 : aurore pastel (aurora-background), cache animé (cover), bouton à bord mouvant (moving-border). */}
-          <FinalAurora>
+          {/* r30 : section finale sans effet (décision utilisateur), telle qu'en r28. */}
           <div className="eg-wrap">
             <div className="eg-glass eg-glass--azur eg-final__inner">
               <div className="eg-final__copy">
                 <h2 id="eg-final-h" className="eg-h2 eg-final__title">
-                  <FinalTitle />
+                  Essayez Esneo sur vos propres CV.
                 </h2>
                 <p className="eg-final__next">
                   {fr(
@@ -343,15 +339,29 @@ export function Landing(): React.JSX.Element {
                 </p>
               </div>
               <div className="eg-final__act">
-                <FinalButton />
-                <AuthSwitch signedOut={<p className="eg-final__fine">Sans carte bancaire.</p>} signedIn={null} />
+                <AuthSwitch
+                  signedOut={
+                    <>
+                      <Link href="/sign-up" className="eg-btn eg-btn--light eg-btn--lg">
+                        Créer un compte
+                        <ArrowRight aria-hidden />
+                      </Link>
+                      <p className="eg-final__fine">Sans carte bancaire.</p>
+                    </>
+                  }
+                  signedIn={
+                    <Link href="/dashboard" className="eg-btn eg-btn--light eg-btn--lg">
+                      Ouvrir l’app
+                      <ArrowRight aria-hidden />
+                    </Link>
+                  }
+                />
                 <p className="eg-final__fine">
                   {fr('Vos CV ne sont confiés à des modèles d’IA tiers que pour l’extraction, l’analyse et la rédaction.')}
                 </p>
               </div>
             </div>
           </div>
-          </FinalAurora>
         </section>
       </main>
 

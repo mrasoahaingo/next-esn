@@ -1,19 +1,15 @@
 'use client';
 
 import Image from 'next/image';
-import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { ArrowRight, Database, MessageCircleQuestion, ShieldCheck, Workflow } from 'lucide-react';
+import { Database, MessageCircleQuestion, ShieldCheck, Workflow } from 'lucide-react';
 import { fr } from '@/components/site/fr';
 import { PHOTOS } from '@/components/site/images';
-import { AuthSwitch } from '@/components/landing/auth-switch';
-import { AuroraBackground } from '@/components/ui/aurora-background';
 import { BackgroundGradient } from '@/components/ui/background-gradient';
 import { BentoGrid, BentoGridItem } from '@/components/ui/bento-grid';
 import { CardBody, CardContainer, CardItem } from '@/components/ui/3d-card';
 import { HoverEffect } from '@/components/ui/card-hover-effect';
 import { CardStack } from '@/components/ui/card-stack';
-import { Cover } from '@/components/ui/cover';
 import { EncryptedText } from '@/components/ui/encrypted-text';
 import { EvervaultCard } from '@/components/ui/evervault-card';
 import { FlipWords } from '@/components/ui/flip-words';
@@ -23,7 +19,6 @@ import { InfiniteMovingCards } from '@/components/ui/infinite-moving-cards';
 import { LiquidGlass } from '@/components/ui/liquid-glass';
 import { MagneticButton } from '@/components/ui/magnetic-button';
 import { Meteors } from '@/components/ui/meteors';
-import { Button as MovingBorderButton } from '@/components/ui/moving-border';
 import { SparklesCore } from '@/components/ui/sparkles';
 import { Spotlight } from '@/components/ui/spotlight';
 import { StickyBanner } from '@/components/ui/sticky-banner';
@@ -289,53 +284,6 @@ export function ClaudeAsk(): React.JSX.Element {
 /** Quelques météores azur traversent la carte (meteors). */
 export function ClaudeMeteors(): React.JSX.Element {
   return <Meteors number={9} className="eg-meteor" />;
-}
-
-/* ─── Action finale ───────────────────────────────────────────────────── */
-
-/** La section finale sous une aurore pastel (aurora-background). */
-export function FinalAurora({ children }: { children: ReactNode }): React.JSX.Element {
-  return (
-    <AuroraBackground className="eg-aurora block h-auto bg-transparent" showRadialGradient={false}>
-      {children}
-    </AuroraBackground>
-  );
-}
-
-/** « vos propres CV » sous un cache qui s'anime au survol (cover). */
-export function FinalTitle(): React.JSX.Element {
-  return (
-    <>
-      Essayez Esneo sur{' '}
-      <span className="eg-cover">
-        <Cover className="eg-cover__text">vos propres CV</Cover>
-      </span>
-      .
-    </>
-  );
-}
-
-/** Le bouton final, un point de lumière qui parcourt son bord (moving-border). */
-export function FinalButton(): React.JSX.Element {
-  const inner = 'eg-mb__in border-0 bg-transparent backdrop-blur-none text-base';
-  const outer = 'eg-mb h-12 w-auto p-[2px] text-base';
-  const dot = 'eg-mb__dot h-20 w-20 bg-[radial-gradient(var(--glow-azur)_40%,transparent_60%)]';
-  return (
-    <AuthSwitch
-      signedOut={
-        <MovingBorderButton as={Link} href="/sign-up" borderRadius="999px" duration={4000} containerClassName={outer} borderClassName={dot} className={inner}>
-          Créer un compte
-          <ArrowRight aria-hidden />
-        </MovingBorderButton>
-      }
-      signedIn={
-        <MovingBorderButton as={Link} href="/dashboard" borderRadius="999px" duration={4000} containerClassName={outer} borderClassName={dot} className={inner}>
-          Ouvrir l’app
-          <ArrowRight aria-hidden />
-        </MovingBorderButton>
-      }
-    />
-  );
 }
 
 /* ─── Pied de page ────────────────────────────────────────────────────── */

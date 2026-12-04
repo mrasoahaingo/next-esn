@@ -34,18 +34,6 @@
     opacity: 0;
   }
 }
-@keyframes aurora {
-  from {
-    background-position:
-      50% 50%,
-      50% 50%;
-  }
-  to {
-    background-position:
-      350% 50%,
-      350% 50%;
-  }
-}
 .eg .animate-spotlight {
   animation: spotlight 2s ease 0.75s 1 forwards;
 }
@@ -55,9 +43,6 @@
 .eg .animate-meteor-effect {
   animation: meteor 5s linear infinite;
 }
-.eg .after\:animate-aurora::after {
-  animation: aurora 60s linear infinite;
-}
 @media (prefers-reduced-motion: reduce) {
   .eg .animate-spotlight {
     animation: none;
@@ -65,8 +50,7 @@
     transform: translate(-50%, -40%);
   }
   .eg .animate-scroll,
-  .eg .animate-meteor-effect,
-  .eg .after\:animate-aurora::after {
+  .eg .animate-meteor-effect {
     animation: none;
   }
   .eg .animate-meteor-effect {
@@ -455,66 +439,6 @@
 }
 .eg-meteor::before {
   background-image: linear-gradient(90deg, var(--color-accent), transparent);
-}
-
-/* ─── Action finale ───────────────────────────────────────────────────── */
-/* aurora-background : la palette vient des jetons (le composant lit ces variables). */
-.eg-aurora {
-  --blue-300: var(--tint-azur);
-  --blue-400: var(--glow-azur);
-  --blue-500: var(--color-accent);
-  --indigo-300: var(--tint-lilas);
-  --violet-200: var(--tint-rose);
-  --black: var(--color-night);
-  --white: var(--color-paper-2);
-  color: inherit;
-}
-.eg-aurora > .eg-wrap {
-  position: relative;
-  z-index: 1;
-}
-/* cover : « vos propres CV ». */
-.eg-cover > div {
-  padding: 0 0.15em;
-  border-radius: 0.25em;
-  background: var(--color-accent-wash);
-}
-.eg-cover > div:hover {
-  background: var(--color-night);
-}
-.eg-cover .z-20 {
-  color: var(--color-ink);
-}
-.eg-cover > div:hover .z-20 {
-  color: var(--color-accent-ink);
-}
-.eg-cover .animate-pulse {
-  background: var(--color-accent);
-}
-/* moving-border : le bouton final. */
-.eg-mb {
-  display: inline-flex;
-  min-height: 3rem;
-  box-shadow:
-    0 0 0 3px var(--panel-ring),
-    0 12px 28px -12px var(--color-accent-glow);
-}
-.eg-mb__in {
-  gap: 0.5rem;
-  padding: 0 1.5rem;
-  background: var(--pill-dark);
-  color: var(--color-accent-ink);
-  font-family: var(--font-body);
-  font-size: 1rem;
-  font-weight: 500;
-  white-space: nowrap;
-}
-.eg-mb__in svg {
-  width: 1rem;
-  height: 1rem;
-}
-.eg-mb:hover .eg-mb__in {
-  background: var(--pill-dark-hover);
 }
 
 /* ─── Pied de page ────────────────────────────────────────────────────── */
