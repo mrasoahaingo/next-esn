@@ -1312,7 +1312,9 @@ html:has(.eg-landing) {
   flex: 1 1 0;
   display: grid;
   grid-template-rows: minmax(0, 1fr);
-  min-height: 15rem;
+  /* 2026-12-04 : la fenêtre est la vraie page de positionnement (en-tête,
+   * stepper, panneaux) ; 15rem n'en montraient que l'en-tête. */
+  min-height: min(30rem, 72svh);
   margin-top: 2rem;
   overflow: hidden;
   border-radius: var(--radius-window);
