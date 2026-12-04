@@ -5,7 +5,7 @@ milestone_name: Prospection
 status: parked
 stopped_at: Phase 9 arrêtée avant 09-04 — v1.3 parké (quick 261124-lfg)
 last_updated: "2026-12-04T00:00:00Z"
-last_activity: 2026-12-04 -- quick 261204-lof : l'établi (coque, panneaux, boutons, jetons) rejoint la direction « Verre doux » de la landing (r37)
+last_activity: 2026-12-04 -- quick 261204-mfq : la recette « Verre doux » sur les pages CVs, missions et positionnement (r38)
 progress:
   total_phases: 7
   completed_phases: 0
@@ -86,6 +86,7 @@ _To be updated after first plans complete._
 | 261204-inh | Analyse de mission : tableau des points clés à sa géométrie dès le départ, lignes qui montent en fondu par importance, pastille de palier différée, FLIP des groupes ; synthèse en sections squelettes (niveau, résumé, mots-clés, « ? » à clarifier) : visite 02 reportée dans l'établi (r35) | 2026-12-04 | bb925f4 | [261204-inh-analyse-mission-paliers](./quick/261204-inh-analyse-mission-paliers/) |
 | 261204-iy0 | Brouillons d'e-mail qui s'écrivent mot à mot à la géométrie de l'éditeur (EmailDraftStream, draftParagraphs testé), squelette qui sort avant le premier mot, éditeur préchargé : visite 04 reportée dans l'établi (r36), les six scènes sont reportées | 2026-12-04 | 6d98e1b | [261204-iy0-streaming-brouillons](./quick/261204-iy0-streaming-brouillons/) |
 | 261204-lof | L'établi rejoint « Verre doux » : jetons clair / sombre, panneau givré (glass-card), pilules (azur, sombre, givrée), toile à fuites pastel sous un volet et un en-tête translucides, thème clair par défaut, anciens utilitaires remappés (r37) | 2026-12-04 | fcbfcf9 | [261204-lof-dashboard-verre-doux](./quick/261204-lof-dashboard-verre-doux/) |
+| 261204-mfq | Recette « Verre doux » sur CVs, missions et positionnement : toile visible, alertes et colonnes givrées, champs et éditeurs en bg-field, puces de filtre et onglets en pilules, restes violets et ambre retirés (r38) | 2026-12-04 | fc4dda2 | [261204-mfq-pages-verre-doux](./quick/261204-mfq-pages-verre-doux/) |
 
 ## Session continuity
 
