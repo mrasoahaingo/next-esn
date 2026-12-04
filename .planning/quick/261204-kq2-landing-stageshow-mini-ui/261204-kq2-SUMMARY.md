@@ -7,7 +7,7 @@ date: 2026-12-04
 
 # Quick 261204-kq2 — Section finale sans effet, mini-interfaces en stageshow, plan de report
 
-Commits : ee9c59b (section finale), ee9c59b (scènes et corrections).
+Commits : ee9c59b (section finale), f406695 (scènes et corrections).
 
 ## Fait
 

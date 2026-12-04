@@ -78,7 +78,7 @@ _To be updated after first plans complete._
 | 261203-vjj | Landing « Verre doux » : thème clair lavande, azur primaire, foncé secondaire, panneaux translucides, pilules brillantes, héros centré, bento pastel, mot-symbole au pied (référence Dribbble) | 2026-12-03 | 53de6ae | [261203-vjj-landing-verre-clair](./quick/261203-vjj-landing-verre-clair/) |
 | 261204-93q | Landing r28 : quatre composants Aceternity (registre @aceternity via shadcn) réécrits sur les jetons « Verre doux » — lueur du bento, glint du CTA, wobble « Bientôt », cadre pointé du h2 ; clé du registre en variable d'environnement | 2026-12-04 | 30859b1 | [261204-93q-landing-aceternity-verre-doux](./quick/261204-93q-landing-aceternity-verre-doux/) |
 | 261204-b7x | Landing r29 : 25 composants Aceternity de plus (29 au total), assemblés dans components/landing/ace sur les jetons « Verre doux » | 2026-12-04 | 4c383ad | [261204-b7x-landing-aceternity-max](./quick/261204-b7x-landing-aceternity-max/) |
-| 261204-kq2 | Landing r30 : section finale sans effet ; mini-interfaces en stageshow (scènes « Bientôt », scènes existantes refilmées et corrigées) ; plan de report vers le tableau de bord CV et missions (DESIGN.md) | 2026-12-04 | ee9c59b | [261204-kq2-landing-stageshow-mini-ui](./quick/261204-kq2-landing-stageshow-mini-ui/) |
+| 261204-kq2 | Landing r30 : section finale sans effet ; mini-interfaces en stageshow (scènes « Bientôt », scènes existantes refilmées et corrigées) ; plan de report vers le tableau de bord CV et missions (DESIGN.md) | 2026-12-04 | f406695 | [261204-kq2-landing-stageshow-mini-ui](./quick/261204-kq2-landing-stageshow-mini-ui/) |
 
 ## Session continuity
 
