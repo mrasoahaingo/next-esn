@@ -1,152 +1,227 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { AlertTriangle, Check, RotateCcw } from 'lucide-react';
+import { ChevronRight, FileText, Plus, Square } from 'lucide-react';
+import { PanelHeader } from '@/components/app/panel';
+import { InitialsAvatar } from '@/components/app/initials-avatar';
+import { StatusBadge } from '@/components/app/status-badge';
+import { ScoreValue } from '@/components/app/score-value';
+import { Button } from '@/components/ui/button';
+import { CvStepTrack } from '@/components/cvs/cv-step-track';
+import { positioningStatus } from '@/components/cvs/cv-status';
+import { scoreToneText } from '@/lib/utils/score-tone';
+import { cn } from '@/lib/utils';
 import { fr } from '@/components/site/fr';
 
 /**
- * Fiabilité : le suivi de la semaine. Un traitement en cours bloque son bouton,
- * un échec affiche sa cause avec « Réessayer » (qui fonctionne ici), et rien ne
- * se génère avant relecture. Données fictives.
+ * Fiabilité : la liste des CVs de l'app (`app/cvs/page.tsx`, panneau
+ * « Candidats » de `components/cvs/cvs-table.tsx`, dans sa mise en page
+ * compacte), faite de ses composants : `CvStepTrack` (trois `StepDot`
+ * Extraction, Relecture, Prêt), `StatusBadge`, `ScoreValue`, `InitialsAvatar`,
+ * `Button`. Un traitement en cours se signale et s'annule, un échec dit son
+ * étape et sa cause avec « Réessayer » (qui fonctionne ici : nouvelle
+ * tentative, extraction, puis relecture). Données fictives.
  */
 
-type Retry = 'error' | 'retrying' | 'fixed';
+type Retry = 'error' | 'retrying' | 'extracting' | 'reviewing';
 
-/** Durée de la nouvelle tentative simulée (ms). */
-const RETRY_MS = 1800;
+/** Durées de la reprise simulée (ms) : la relance, puis l'extraction. */
+const RETRY_MS = 1200;
+const EXTRACT_MS = 2400;
+
+const ROW_STATUS: Record<Retry, string> = {
+  error: 'error',
+  retrying: 'error',
+  extracting: 'extracting',
+  reviewing: 'reviewing',
+};
+
+function Summary({ count, best }: { count: number; best?: number }): React.JSX.Element {
+  if (count === 0) return <span className="font-mono text-xs text-muted-foreground">—</span>;
+  return (
+    <span className="font-mono text-xs tabular-nums text-muted-foreground">
+      <span className="text-foreground">{count}</span>
+      {best != null ? (
+        <>
+          {' '}· meilleur <span className={cn('font-semibold', scoreToneText(best))}>{best}</span>
+        </>
+      ) : null}
+    </span>
+  );
+}
+
+function Row({
+  name,
+  title,
+  children,
+  meta,
+  aside,
+  sub,
+  className,
+}: {
+  name: string;
+  title: string;
+  children: React.ReactNode;
+  meta: React.ReactNode;
+  aside?: React.ReactNode;
+  sub?: React.ReactNode;
+  className?: string;
+}): React.JSX.Element {
+  return (
+    <li className={cn('px-4 py-3', className)}>
+      <div className="flex items-start gap-3">
+        <InitialsAvatar name={name} className="mt-0.5" />
+        <div className="min-w-0 flex-1">
+          <p className="block leading-5 font-medium text-foreground">
+            {name}
+            <span className="block truncate text-xs font-normal text-muted-foreground">{title}</span>
+          </p>
+          <div className="mt-1">{children}</div>
+          <div className="mt-1 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+            <span className="flex items-center gap-2 font-mono text-xs tabular-nums text-muted-foreground">{meta}</span>
+            {aside ? <span className="flex items-center gap-0.5">{aside}</span> : null}
+          </div>
+        </div>
+      </div>
+      {sub}
+    </li>
+  );
+}
 
 export function StatusWindow(): React.JSX.Element {
   const [retry, setRetry] = useState<Retry>('error');
-  const timer = useRef<{ id: number }>({ id: 0 });
-  const retryRef = useRef<HTMLButtonElement>(null);
-  const backRef = useRef<HTMLButtonElement>(null);
-  const focusNext = useRef<'back' | 'retry' | null>(null);
+  const [expanded, setExpanded] = useState(true);
+  const timers = useRef<number[]>([]);
 
   useEffect(() => {
-    const bag = timer.current;
-    return () => window.clearTimeout(bag.id);
+    const bag = timers.current;
+    return () => bag.forEach((id) => window.clearTimeout(id));
   }, []);
 
-  useEffect(() => {
-    if (focusNext.current === 'back' && retry === 'fixed') backRef.current?.focus();
-    if (focusNext.current === 'retry' && retry === 'error') retryRef.current?.focus();
-    focusNext.current = null;
-  }, [retry]);
-
-  const onRetry = () => {
+  const onRetry = (): void => {
     if (retry !== 'error') return;
     setRetry('retrying');
-    timer.current.id = window.setTimeout(() => {
-      if (document.activeElement === retryRef.current) focusNext.current = 'back';
-      setRetry('fixed');
-    }, RETRY_MS);
+    timers.current.push(
+      window.setTimeout(() => setRetry('extracting'), RETRY_MS),
+      window.setTimeout(() => setRetry('reviewing'), RETRY_MS + EXTRACT_MS),
+    );
   };
 
-  const onBack = () => {
-    focusNext.current = 'retry';
-    setRetry('error');
-  };
+  const analyzing = positioningStatus('analyzing');
 
   return (
-    <div className="eg-glass eg-glass--blur eg-win eg-board" role="group" aria-label="Exemple : suivi des traitements de la semaine">
-      <div className="eg-win__bar">
-        <p className="eg-win__crumb">Suivi de la semaine</p>
-        <span className="eg-count">4 consultants</span>
-      </div>
-      <ul className="eg-board__rows">
-        <li className="eg-line">
-          <span className="eg-line__who">
-            <span className="eg-line__name">Thomas Leroy</span>
-            <span className="eg-line__mission">DevOps Kubernetes · énergéticien</span>
-          </span>
-          <span className="eg-chip eg-chip--run">
-            <span className="eg-spin" aria-hidden />
-            Analyse 3/5
-          </span>
-          <span className="eg-line__act">
-            <button type="button" className="eg-ctl" disabled aria-describedby="eg-lock-hint">
-              <RotateCcw aria-hidden />
-              Relancer
-            </button>
-            <span id="eg-lock-hint" className="eg-line__hint">
-              Bloqué tant que l’analyse tourne
-            </span>
-          </span>
-        </li>
+    <div className="eg-glass eg-glass--blur eg-win eg-board eg-appui" role="group" aria-label="Exemple : la liste des CVs">
+      <PanelHeader icon={FileText} title="Candidats" count={4} />
+      <ul className="divide-y divide-border">
+        <Row
+          name="Thomas Leroy"
+          title="DevOps Kubernetes"
+          meta={
+            <>
+              <Summary count={1} />
+              <span aria-hidden>·</span>
+              <span>il y a 2 min</span>
+            </>
+          }
+          aside={
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              aria-expanded={expanded}
+              aria-label={`${expanded ? 'Replier' : 'Déplier'} les positionnements de Thomas Leroy`}
+              className="text-muted-foreground"
+              onClick={() => setExpanded((v) => !v)}
+            >
+              <ChevronRight
+                className={cn(
+                  'size-4 transition-transform duration-[120ms] ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none',
+                  expanded && 'rotate-90',
+                )}
+              />
+            </Button>
+          }
+          sub={
+            expanded ? <ul className="mt-2 ml-11 divide-y divide-border border-t border-border">
+              <li className="flex items-center gap-2 py-2">
+                <span className="flex min-h-9 min-w-0 flex-1 items-center gap-2 text-foreground">
+                  <ScoreValue score={null} className="w-7 shrink-0" />
+                  <span className="truncate text-sm">{fr('DevOps Kubernetes, Énergéticien')}</span>
+                </span>
+                <StatusBadge tone={analyzing.tone} pulse={analyzing.pulse}>
+                  {analyzing.label}
+                </StatusBadge>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-sm"
+                  aria-label={`Annuler ${analyzing.label.toLowerCase()}`}
+                  title={`Annuler ${analyzing.label.toLowerCase()}`}
+                  className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+                >
+                  <Square className="size-3.5" />
+                </Button>
+              </li>
+              <li className="py-2">
+                <span className="inline-flex min-h-9 items-center gap-1.5 text-xs text-muted-foreground">
+                  <Plus className="size-3.5" aria-hidden />
+                  Nouveau positionnement
+                </span>
+              </li>
+            </ul> : null
+          }
+        >
+          <CvStepTrack status="ready" />
+        </Row>
 
-        <li className="eg-line eg-line--focus" data-state={retry}>
-          <span className="eg-line__who">
-            <span className="eg-line__name">Sarah Cohen</span>
-            <span className="eg-line__mission">Développeuse React · mutuelle</span>
-          </span>
-          {retry === 'error' ? (
-            <span className="eg-chip eg-chip--err">
-              <AlertTriangle aria-hidden />
-              Échec
-            </span>
-          ) : retry === 'retrying' ? (
-            <span className="eg-chip eg-chip--run">
-              <span className="eg-spin" aria-hidden />
-              Extraction 2/5
-            </span>
-          ) : (
-            <span className="eg-chip eg-chip--ok">
-              <Check aria-hidden />
-              Fiche à relire
-            </span>
-          )}
-          <span className="eg-line__act">
-            {retry === 'fixed' ? (
-              <button ref={backRef} type="button" className="eg-ctl" onClick={onBack}>
-                Revoir l’échec
-              </button>
-            ) : (
-              <button
-                ref={retryRef}
-                type="button"
-                className="eg-ctl eg-ctl--accent"
-                aria-disabled={retry === 'retrying' || undefined}
-                data-loading={retry === 'retrying' || undefined}
-                onClick={onRetry}
-              >
-                {retry === 'retrying' ? <span className="eg-spin" aria-hidden /> : <RotateCcw aria-hidden />}
-                {retry === 'retrying' ? 'Nouvelle tentative…' : 'Réessayer'}
-              </button>
-            )}
-          </span>
-          <p className="eg-line__detail" aria-live="polite">
-            {retry === 'error'
-              ? fr('L’extraction a échoué sur la rubrique « Expériences » : délai dépassé. Le CV d’origine est intact.')
-              : retry === 'retrying'
-                ? fr('Nouvelle tentative en cours. Un seul lancement à la fois : le bouton reste bloqué jusqu’à la fin.')
-                : fr('Extraction terminée : 5 rubriques lues, la fiche attend votre relecture.')}
-          </p>
-        </li>
+        <Row
+          name="Sarah Cohen"
+          title="Développeuse React"
+          meta={
+            <>
+              <Summary count={0} />
+              <span aria-hidden>·</span>
+              <span>{retry === 'reviewing' ? 'à l’instant' : 'il y a 8 min'}</span>
+            </>
+          }
+        >
+          <div aria-live="polite">
+            <CvStepTrack
+              status={ROW_STATUS[retry]}
+              error={{ stepKey: 'experiences', message: fr('Délai dépassé. Le CV d’origine est intact.') }}
+              onRetry={onRetry}
+              retryPending={retry === 'retrying'}
+            />
+          </div>
+        </Row>
 
-        <li className="eg-line">
-          <span className="eg-line__who">
-            <span className="eg-line__name">Camille Durand</span>
-            <span className="eg-line__mission">Tech lead Java · assureur</span>
-          </span>
-          <span className="eg-chip eg-chip--warn">À valider</span>
-          <span className="eg-line__act">
-            <span className="eg-line__hint">{fr('Rien ne se génère avant votre relecture')}</span>
-          </span>
-        </li>
+        <Row
+          name="Camille Durand"
+          title="Tech lead Java"
+          meta={
+            <>
+              <Summary count={0} />
+              <span aria-hidden>·</span>
+              <span>il y a 1 h</span>
+            </>
+          }
+        >
+          <CvStepTrack status="reviewing" />
+        </Row>
 
-        <li className="eg-line">
-          <span className="eg-line__who">
-            <span className="eg-line__name">Léa Fontaine</span>
-            <span className="eg-line__mission">QA automatisation · opérateur télécom</span>
-          </span>
-          <span className="eg-chip eg-chip--ok">
-            <Check aria-hidden />
-            Validé
-          </span>
-          <span className="eg-line__act">
-            <span className="eg-line__hint">{fr('CV adapté prêt, e-mails à relire')}</span>
-          </span>
-        </li>
+        <Row
+          name="Léa Fontaine"
+          title="QA automatisation"
+          meta={
+            <>
+              <Summary count={2} best={77} />
+              <span aria-hidden>·</span>
+              <span>hier</span>
+            </>
+          }
+        >
+          <CvStepTrack status="ready" />
+        </Row>
       </ul>
     </div>
   );
