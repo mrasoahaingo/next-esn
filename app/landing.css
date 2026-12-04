@@ -1527,6 +1527,11 @@ html:has(.eg-landing) {
 .eg-appui {
   font-family: var(--font-ui);
   color: var(--foreground);
+  /* La landing pose ses propres tailles (--text-xs 13 px, --text-lg fluide) ;
+   * les utilitaires text-* de l'app lisent ces variables : on rend celles de
+   * Tailwind (12 px, 18 px) aux composants de l'app. */
+  --text-xs: 0.75rem;
+  --text-lg: 1.125rem;
 }
 /* 2026-12-04 (quick-261204-pej) : la fenêtre du héros est la page réelle d'un
  * positionnement, faite des composants de l'app (jetons de app/globals.css) :
