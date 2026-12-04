@@ -5,7 +5,7 @@ milestone_name: Prospection
 status: parked
 stopped_at: Phase 9 arrêtée avant 09-04 — v1.3 parké (quick 261124-lfg)
 last_updated: "2026-12-04T00:00:00Z"
-last_activity: 2026-12-04 -- quick 261204-p2v : relecture point par point du positionnement (SkillPoint), deuxième scène reportée dans l'établi
+last_activity: 2026-12-04 -- quick 261204-r6c : scores qui roulent et reclassement animé des missions, troisième scène reportée dans l'établi
 progress:
   total_phases: 7
   completed_phases: 0
@@ -81,6 +81,7 @@ _To be updated after first plans complete._
 | 261204-kq2 | Landing r30 : section finale sans effet ; mini-interfaces en stageshow (scènes « Bientôt », scènes existantes refilmées et corrigées) ; plan de report vers le tableau de bord CV et missions (DESIGN.md) | 2026-12-04 | f406695 | [261204-kq2-landing-stageshow-mini-ui](./quick/261204-kq2-landing-stageshow-mini-ui/) |
 | 261204-m8t | Colonne d'état des CV : piste à trois étapes nommées (CvStepTrack), cause et « Réessayer » sur la ligne, dans /cvs et « À reprendre » ; première scène reportée de la landing vers l'établi | 2026-12-04 | 8c4039f | [261204-m8t-colonne-etat-cv](./quick/261204-m8t-colonne-etat-cv/) |
 | 261204-p2v | Relecture point par point du positionnement : les compétences en points relus (pastille, citation du CV sur une ligne, ouverte avec fichier et note) ; deuxième scène reportée de la landing | 2026-12-04 | 9513ac5 | [261204-p2v-relecture-points-positionnement](./quick/261204-p2v-relecture-points-positionnement/) |
+| 261204-r6c | Scores et reclassement : cellule ScoreValue commune (roulement, fiabilité), lignes de la table d'une mission qui glissent vers leur rang (useFlipRows) ; troisième scène reportée de la landing | 2026-12-04 | 305fa26 | [261204-r6c-scores-reclassement-missions](./quick/261204-r6c-scores-reclassement-missions/) |
 
 ## Session continuity
 
