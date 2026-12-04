@@ -25,7 +25,7 @@ export function AppHeader(): React.JSX.Element {
   const crumbs = buildBreadcrumbs(pathname, params);
 
   return (
-    <header className="sticky top-0 z-30 flex h-12 shrink-0 items-center gap-2 border-b border-border bg-shell px-3 md:px-4">
+    <header className="sticky top-0 z-30 flex h-12 shrink-0 items-center gap-2 border-b border-(--glass-line) bg-bar px-3 shadow-[inset_0_1px_0_var(--panel-top)] backdrop-blur-xl md:px-4">
       <Tooltip>
         <TooltipTrigger render={<SidebarTrigger className="shrink-0 text-muted-foreground hover:text-foreground" aria-label="Afficher ou replier le menu" />} />
         <TooltipContent side="bottom">Menu (⌘B)</TooltipContent>
@@ -70,8 +70,8 @@ export function AppHeader(): React.JSX.Element {
             elements: {
               rootBox: 'flex shrink-0',
               organizationSwitcherTrigger: cn(
-                'h-8 rounded-lg border border-border bg-background px-2 text-xs text-foreground',
-                'shadow-none hover:bg-muted hover:text-foreground',
+                'h-8 rounded-full border border-(--glass-line) bg-field px-2.5 text-xs text-foreground',
+                'shadow-[inset_0_1px_0_var(--panel-top)] hover:bg-muted hover:text-foreground',
                 'max-w-[9rem] sm:max-w-[11rem] md:max-w-[14rem]',
               ),
               organizationSwitcherPopoverCard:

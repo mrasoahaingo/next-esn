@@ -3,20 +3,15 @@ import type { LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 /**
- * Panneau de l'UI produit (DESIGN.md § Révision v2) : la brique de toute page de l'app.
- * Un bloc de contenu = un panneau sur la toile (`bg-shell`), avec un en-tête sur une
- * ligne (icône, titre, compteur, action à droite) et un corps. Un seul niveau : pas
- * de panneau dans un panneau.
+ * Panneau de l'UI produit (DESIGN.md § Révision v2, r37) : la brique de toute page
+ * de l'app. Un bloc de contenu = un panneau givré sur la toile (`glass-card` : blanc
+ * translucide, fil blanc, sur-bordure, ombres courtes, la recette de la landing), avec
+ * un en-tête sur une ligne (icône, titre, compteur, action à droite) et un corps. Un
+ * seul niveau : pas de panneau dans un panneau.
  */
 export function Panel({ className, ...props }: ComponentProps<'section'>): React.JSX.Element {
   return (
-    <section
-      className={cn(
-        'flex min-w-0 flex-col rounded-xl border border-border bg-panel shadow-sm dark:shadow-none',
-        className,
-      )}
-      {...props}
-    />
+    <section className={cn('glass-card flex min-w-0 flex-col rounded-xl', className)} {...props} />
   );
 }
 
@@ -49,7 +44,7 @@ export function PanelHeader({
   return (
     <header
       className={cn(
-        'flex items-start justify-between gap-4 border-b border-border px-4 py-3',
+        'flex items-start justify-between gap-4 border-b border-(--glass-line) px-4 py-3',
         className,
       )}
     >
@@ -87,7 +82,7 @@ export function PanelFooter({ className, ...props }: ComponentProps<'div'>): Rea
   return (
     <div
       className={cn(
-        'flex items-center justify-between gap-4 border-t border-border px-4 py-2.5 text-xs text-muted-foreground',
+        'flex items-center justify-between gap-4 border-t border-(--glass-line) px-4 py-2.5 text-xs text-muted-foreground',
         className,
       )}
       {...props}

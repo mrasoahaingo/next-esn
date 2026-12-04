@@ -50,9 +50,10 @@ rounded:
 
 # Design System: Esneo — pages publiques
 
-Deux systèmes coexistent et restent séparés. **L’UI produit** (tout ce qui est derrière la connexion) a son
-propre système, « L’établi », décrit en seconde partie de ce document : jetons shadcn « Graphite Pro » de
-`app/globals.css`, sans verre ni halo. **Les pages publiques** (landing `/`,
+Deux systèmes coexistent, **sur la même direction depuis r37** (2026-12-04). **L’UI produit** (tout ce qui est
+derrière la connexion) a son propre système, « L’établi », décrit en seconde partie de ce document : jetons shadcn
+de `app/globals.css`, qui portent depuis r37 la palette, la recette de panneau givré et les pilules de « Verre
+doux » (les mêmes valeurs que `.eg`, sans partager une ligne de CSS). **Les pages publiques** (landing `/`,
 `/sign-in`, `/sign-up`, 404) suivent la direction ci-dessous, entièrement sous la classe `.eg`
 (`app/landing.css`). Rien n'en sort, sauf deux règles conditionnées par `:has(.eg)` (débordement horizontal coupé,
 défilement doux sur la landing). Seul **le logo** est commun aux deux mondes (voir « Logo »).
@@ -204,6 +205,20 @@ défilement doux sur la landing). Seul **le logo** est commun aux deux mondes (v
    bougent plus) ; la branche finie, l'éditeur TipTap reprend au même endroit, texte identique, préchargé pendant
    le flux. Jamais un fondu du texte complet. La photo du face-à-face et « Brouillon à relire » ne sont pas
    reportés : l'étape s'appelle déjà « E-mails à relire », et rien ne part seul.
+   **r37** (même jour, quick `261204-lof`, « adapte le design du dashboard avec le design de la landing page ») :
+   l'établi rejoint « Verre doux » par ses jetons, pas par ses compositions. `app/globals.css` : thème clair =
+   page gris lavande (`paper` 93,5 % / 295), encres violacées, azur 55 % / 264, surfaces d'interface teintées
+   (275), statuts de la landing, rayons 12 / 16 / 22 px ; thème sombre « Nuit » = la même recette sur la couleur
+   secondaire (teinte 285, panneaux en blanc très translucide, pilule secondaire inversée en clair) ; **thème clair
+   par défaut**. Trois briques : le panneau (`glass-card` = `--panel-shadow-sm` : fil blanc, bordure blanche
+   intérieure, filet, sur-bordure de 3 px, ombres courtes ; `Panel`, `KpiCard`, squelette, zone de dépôt, alerte,
+   et l'ancien `glass-panel` des pages réglages / admin remappé dessus), le bouton (`default` = pilule azur
+   brillante, `secondary` = pilule sombre brillante, `outline` = puce givrée, rayon pilule, un pixel de levée au
+   survol), la toile (`app-canvas` sur la coque : fond lavande et deux nappes pastel **bornées** qui ne défilent
+   pas ; volet et en-tête translucides, les deux seuls `backdrop-filter` de l'app, comme la pilule de nav de la
+   landing). Champs blancs translucides (`bg-field`), dialogues sur `popover` avec `--panel-shadow`, h1 de page en
+   Albert Sans (`font-display`). Les compositions (établi, diptyques, tableaux, scènes r31–r36) ne changent pas.
+   Contrôlé sur une page d'aperçu temporaire à 1440 et 390 px, clair et sombre.
 
 Entre 4 et 5, deux tours de maquettes GPT Image 2.6 (`docs/media/esneo/propositions/`, images dans
 `.media/esneo/propositions/`), sans code :
@@ -478,7 +493,7 @@ varient que par la composition de leur établi.
 
 Décision utilisateur du 2026-12-04 : les mini-interfaces animées de la landing (scènes stageshow) sont
 la référence visuelle que les écrans CV et missions du produit doivent rejoindre. Le passage se fait
-composant par composant, sous le système de l'établi (jetons shadcn, pas de verre), en reprenant la
+composant par composant, sous le système de l'établi (jetons shadcn ; le verre n'est venu qu'en r37, par les jetons), en reprenant la
 **composition, la hiérarchie et le mouvement** des scènes, pas leur décor :
 
 | Scène (landing) | Ce qu'elle montre | Écran du produit | Composant à faire évoluer |
@@ -543,13 +558,16 @@ Les jetons shadcn de `app/globals.css`, et rien d'autre : `background`, `card`, 
 
 | Rôle | Jeton | Règle |
 |---|---|---|
-| Papier, panneau, surface relevée | `bg-background`, `bg-card`, `bg-panel-soft` | l'élévation se dit par la clarté et un filet 1 px `border-border`, jamais par une ombre au repos (les `Dialog`, `Popover`, `Sheet` gardent l'ombre shadcn) |
+| Papier, panneau, surface relevée | `bg-background`, `glass-card`, `bg-panel-soft`, `bg-field` | r37 : la toile est gris lavande avec ses fuites pastel ; un panneau est blanc translucide sur la recette givrée (`glass-card` : le filet est dans l'ombre, la sur-bordure de 3 px et des ombres ≤ 24 px) ; un champ est blanc translucide (`bg-field`) ; les `Dialog` prennent `--panel-shadow` sur `popover` |
+| Boutons | `default` / `secondary` / `outline` / `ghost` | r37 : pilule azur brillante (une par écran), pilule sombre brillante, puce givrée, rien au repos ; rayon pilule sauf dans un `ButtonGroup` |
 | Action, sélection, focus, lien | `primary`, `ring` | l'azur est la seule couleur chromatique décorative ; ≤ 5 % de l'écran |
 | Statut | `success` / `warning` / `destructive` / `muted-foreground` | Validé, À relire ou partiel, Échec, neutre ; un score passe par `scoreTone()` (`lib/utils/score-tone.ts`) : ≥ 70 solide, ≥ 40 partiel, sinon faible, mêmes seuils partout |
 | Graphiques | `primary` + gris, et les trois statuts quand ils signifient quelque chose | une teinte par graphique ; les séries d'un même graphique se distinguent par la clarté (`primary`, `primary/60`, `primary/30`) |
 
-`--neon` et `--violet` restent pour la coque (barre latérale, en-tête) jusqu'à leur propre refonte ; **aucune page
-refaite ne les utilise**.
+`--neon` et `--violet` ne sont plus que des alias (azur, lilas) pour les pages pas encore refaites ; **aucune page
+refaite ne les utilise**. Depuis r37, `glass-panel`, `app-surface`, `title-gradient`, `neon-ring`, `violet-ring`,
+`grid-noise` et `animate-shimmer` sont remappés sur les recettes du jour (panneau givré, toile, titre en Albert
+Sans, rien) : les pages réglages, modèles et administration suivent sans être touchées, à refaire quand leur tour vient.
 
 ## Typographie
 
@@ -617,7 +635,7 @@ refaite ne les utilise**.
 | Ton d'un score | `lib/utils/score-tone.ts` | le tronc |
 | Étapes d'un workflow | `components/workflow/WorkflowStepList.tsx` | gelé ce tour ; propositions par message |
 | Mention IA | `components/ai/ai-generation-info.tsx` | gelé ce tour |
-| Coque | `components/unified-sidebar.tsx`, `components/app-header.tsx`, `components/authenticated-shell.tsx` | gelés ce tour (prochaine étape : retirer `app-surface` et les teintes neon/violet de la coque) |
+| Coque | `components/unified-sidebar.tsx`, `components/app-header.tsx`, `components/authenticated-shell.tsx` | r37 : toile `app-canvas`, volet et en-tête translucides (`--sidebar`, `--bar`) avec flou de fond |
 | Enveloppe de section (attente / en cours / fini) | `app/review/components/SectionShell.tsx` | l'écran CV ; le positionnement la consomme sans changer son API |
 | Aperçu PDF | `app/review/components/PdfPreview.tsx` | l'écran CV ; le positionnement **réutilise** ce composant au lieu de sa copie locale |
 | Primitives shadcn | `components/ui/*` | personne pendant la refonte |
@@ -650,9 +668,10 @@ reste (couleurs, typographie, état de l'IA, mouvement, interdits) tient toujour
 
 ### Toile et panneaux
 
-- Le `main` est une **toile** teintée : `bg-shell`. Plus aucun bloc de contenu n'est posé nu dessus.
+- La coque est une **toile** : `app-canvas` (r37 : gris lavande et deux nappes pastel bornées, le `main` défile
+  dessus, transparent). Plus aucun bloc de contenu n'est posé nu dessus.
 - Chaque bloc est un **panneau** : `components/app/panel.tsx` (`Panel`, `PanelHeader`, `PanelBody`,
-  `PanelFooter`) = `bg-panel border border-border rounded-xl shadow-sm` (sans ombre en sombre). L'en-tête tient
+  `PanelFooter`) = `glass-card rounded-xl` (r37 : la recette givrée de la landing, en clair comme en sombre). L'en-tête tient
   sur une ligne : icône lucide 16 px grise, titre 0.875 rem / 600, compteur en mono sur fond `muted`, action à
   droite (`Button` `ghost` ou `outline` `sm`, ou un lien). Corps `p-4`. Un seul niveau : pas de panneau dans un
   panneau. L'aperçu PDF et l'éditeur d'e-mail sont des panneaux comme les autres.

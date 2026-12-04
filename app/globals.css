@@ -31,15 +31,23 @@
   --color-warning: var(--warning);
   --color-warning-foreground: var(--warning-foreground);
 
-  /* Polices : Geist pour l’interface, Geist Mono pour les données (`font-mono`). */
+  /* Polices : Geist pour l’interface, Geist Mono pour les données (`font-mono`),
+     Albert Sans (`font-display`) pour la voix : le h1 d’une page, comme les
+     titres de la landing. */
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-display: var(--font-albert), 'Albert Sans', ui-sans-serif, system-ui, sans-serif;
 
-  /* Custom Esneo brand colors — resolved via CSS vars for theme switching */
+  /* Surfaces de la coque (r37, « Verre doux ») : la toile, le panneau, la
+     surface relevée, le filet, le champ, la barre et le volet translucides. */
   --color-shell: var(--shell);
   --color-panel: var(--panel);
   --color-panel-soft: var(--panel-soft);
   --color-line: var(--line);
+  --color-field: var(--field);
+  --color-bar: var(--bar);
+  --color-night: var(--night);
+  --color-night-foreground: var(--night-foreground);
   --color-neon: var(--neon);
   --color-violet: var(--violet);
 
@@ -49,148 +57,222 @@
   --color-scrim: var(--scrim);
 
   /* Sidebar — mapped to existing theme tokens */
-  --color-sidebar: var(--panel);
+  --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--foreground);
   --color-sidebar-primary: var(--primary);
   --color-sidebar-primary-foreground: var(--primary-foreground);
-  --color-sidebar-accent: var(--accent);
-  --color-sidebar-accent-foreground: var(--accent-foreground);
+  --color-sidebar-accent: var(--accent-soft);
+  --color-sidebar-accent-foreground: var(--foreground);
   --color-sidebar-border: var(--border);
   --color-sidebar-ring: var(--ring);
 
-  --radius-lg: var(--radius);
-  --radius-md: calc(var(--radius) - 2px);
+  /* Rayons de la landing : contrôle 12 px (`lg`), panneau 16 px (`xl`),
+     fenêtre 22 px (`2xl`), pilule 999. */
   --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 10px);
 }
 
 @layer base {
   :root {
-    /* Graphite Pro — light mode (neutral paper + azur accent, no neon/violet) */
-    --background: oklch(1 0 0);
-    --foreground: oklch(0.16 0.006 256);
-    --card: oklch(0.985 0.002 256);
-    --card-foreground: oklch(0.16 0.006 256);
-    --popover: oklch(1 0 0);
-    --popover-foreground: oklch(0.16 0.006 256);
-    --primary: oklch(0.52 0.16 256);
-    --primary-foreground: oklch(0.99 0.002 256);
-    --secondary: oklch(0.965 0.004 256);
-    --secondary-foreground: oklch(0.22 0.006 256);
-    --muted: oklch(0.96 0.004 256);
-    --muted-foreground: oklch(0.48 0.015 256);
-    --accent: oklch(0.52 0.16 256);
-    --accent-foreground: oklch(0.99 0.002 256);
-    --destructive: oklch(0.577 0.245 27.325);
-    --destructive-foreground: oklch(0.985 0 0);
-    --border: oklch(0.91 0.004 256);
-    --input: oklch(0.91 0.004 256);
-    --ring: oklch(0.52 0.16 256);
-    --success: oklch(0.52 0.14 158);
-    --success-foreground: oklch(0.99 0.002 158);
-    --warning: oklch(0.56 0.14 72);
-    --warning-foreground: oklch(0.99 0.002 72);
-    --radius: 0.625rem;
+    /* ── « Verre doux » (r37, la direction de la landing, DESIGN.md) ──
+       Page gris lavande, encres violacées (jamais du noir), azur d’action,
+       surfaces d’interface teintées azur-lavande (jamais un gris neutre). */
+    --background: oklch(93.5% 0.009 295);
+    --foreground: oklch(28% 0.05 290);
+    --card: oklch(100% 0 0 / 72%);
+    --card-foreground: oklch(28% 0.05 290);
+    --popover: oklch(99.2% 0.003 300);
+    --popover-foreground: oklch(28% 0.05 290);
+    --primary: oklch(55% 0.2 264);
+    --primary-foreground: oklch(98.5% 0.004 265);
+    --secondary: oklch(96.5% 0.012 275);
+    --secondary-foreground: oklch(28% 0.05 290);
+    --muted: oklch(96% 0.014 275);
+    --muted-foreground: oklch(48% 0.03 290);
+    --accent: oklch(55% 0.2 264);
+    --accent-foreground: oklch(98.5% 0.004 265);
+    --accent-soft: oklch(55% 0.2 264 / 9%);
+    --destructive: oklch(50% 0.2 25);
+    --destructive-foreground: oklch(98.5% 0.004 25);
+    --border: oklch(30% 0.05 290 / 9%);
+    --input: oklch(30% 0.05 290 / 14%);
+    --ring: oklch(55% 0.2 264);
+    --success: oklch(47% 0.15 158);
+    --success-foreground: oklch(98.5% 0.004 158);
+    --warning: oklch(50% 0.14 68);
+    --warning-foreground: oklch(98.5% 0.004 68);
+    --radius: 0.75rem;
 
-    /* Brand surfaces — light */
-    --shell: oklch(0.985 0.002 256);
-    --panel: oklch(1 0 0);
-    --panel-soft: oklch(0.975 0.003 256);
-    --line: oklch(0.91 0.004 256);
-    --neon: oklch(0.50 0.16 258);      /* primary accent (azur) */
-    --violet: oklch(0.60 0.14 256);    /* secondary accent (sky) */
+    /* Surfaces de la coque */
+    --shell: oklch(93.5% 0.009 295);
+    --panel: oklch(100% 0 0 / 72%);
+    --panel-soft: oklch(96.5% 0.012 275);
+    --line: oklch(30% 0.05 290 / 9%);
+    --field: oklch(100% 0 0 / 62%);
+    --bar: oklch(100% 0 0 / 55%);
+    --sidebar: oklch(100% 0 0 / 55%);
+    --night: oklch(20% 0.03 285);
+    --night-foreground: oklch(98.5% 0.004 265);
+    --neon: oklch(55% 0.2 264);        /* azur d’action (ancien nom, coque) */
+    --violet: oklch(60% 0.14 300);     /* lilas, seconde teinte des graphiques */
 
     /* Overlay: dark color in light mode for subtle layering */
-    --overlay: oklch(0.16 0.006 256);
-    --scrim: oklch(0.16 0.006 256 / 45%);
+    --overlay: oklch(28% 0.05 290);
+    --scrim: oklch(20% 0.03 285 / 45%);
 
-    /* Glass panel vars */
-    --glass-bg-from: oklch(0.985 0.002 256 / 88%);
-    --glass-bg-to: oklch(1 0 0 / 88%);
-    --glass-border: oklch(0.52 0.16 256 / 8%);
-    --glass-shadow: oklch(0.16 0.006 256 / 8%);
+    /* Fuites de lumière pastel (la landing, r23) : nappes bornées aux bords
+       de la toile, jamais une couche de la hauteur d’une page qui défile. */
+    --leak-azur: oklch(86% 0.09 262 / 0.7);
+    --leak-lilas: oklch(86% 0.09 300 / 0.65);
+    --leak-rose: oklch(89% 0.08 350 / 0.55);
+    --leak-peche: oklch(91% 0.08 60 / 0.55);
 
-    /* Glow effects (subtle azur) */
-    --neon-glow: oklch(0.52 0.16 256 / 12%);
-    --neon-glow-spread: oklch(0.52 0.16 256 / 8%);
-    --violet-glow: oklch(0.60 0.14 256 / 10%);
-    --violet-glow-spread: oklch(0.60 0.14 256 / 6%);
+    /* Recette du panneau givré (la landing, r24) : fil blanc en haut, bordure
+       blanche intérieure discrète, filet d’ombre d’un pixel, sur-bordure (anneau
+       blanc translucide), puis des ombres courtes et légères. */
+    --glass-top: oklch(100% 0 0 / 0.88);
+    --glass-fill: oklch(100% 0 0 / 0.7);
+    --glass-hover: oklch(100% 0 0 / 0.82);
+    --panel-top: oklch(100% 0 0 / 0.85);
+    --panel-inner: oklch(100% 0 0 / 0.45);
+    --panel-ring: oklch(100% 0 0 / 0.38);
+    --glass-line: oklch(30% 0.05 290 / 0.05);
+    --glass-line-strong: oklch(45% 0.08 280 / 0.14);
+    --glass-shade: oklch(30% 0.07 290 / 0.11);
+    --glass-shade-near: oklch(30% 0.07 290 / 0.03);
+    --panel-shadow:
+      inset 0 1px 0 var(--panel-top),
+      inset 0 0 0 1px var(--panel-inner),
+      0 0 0 1px var(--glass-line),
+      0 0 0 4px var(--panel-ring),
+      0 2px 6px -2px var(--glass-shade-near),
+      0 20px 48px -20px var(--glass-shade);
+    --panel-shadow-sm:
+      inset 0 1px 0 var(--panel-top),
+      inset 0 0 0 1px var(--panel-inner),
+      0 0 0 1px var(--glass-line),
+      0 0 0 3px var(--panel-ring),
+      0 1px 2px var(--glass-shade-near),
+      0 10px 24px -12px var(--glass-shade);
 
-    /* Surface gradients */
-    --surface-glow-1: oklch(0.52 0.16 256 / 5%);
-    --surface-glow-2: oklch(0.60 0.14 256 / 4%);
-    --surface-glow-3: oklch(0.52 0.16 256 / 5%);
-
-    /* Grid noise */
-    --grid-line: oklch(0.16 0.006 256 / 4%);
-
-    /* Title gradient */
-    --title-gradient-start: oklch(0.30 0.05 256);
-    --title-gradient-mid: oklch(0.50 0.16 258);
-    --title-gradient-end: oklch(0.60 0.14 256);
+    /* Pilules brillantes (la landing, r23) : azur = action principale,
+       sombre = secondaire, givrée = `outline`. */
+    --pill-azur: linear-gradient(180deg, oklch(60% 0.2 263), oklch(50% 0.22 266));
+    --pill-azur-hover: linear-gradient(180deg, oklch(67% 0.18 262), oklch(55% 0.21 266));
+    --pill-azur-press: linear-gradient(180deg, oklch(56% 0.21 264), oklch(48% 0.22 266));
+    --pill-azur-shadow:
+      inset 0 1px 0 oklch(100% 0 0 / 0.35),
+      inset 0 -1px 0 oklch(30% 0.15 266 / 0.3),
+      0 0 0 3px oklch(100% 0 0 / 0.3),
+      0 1px 2px oklch(30% 0.15 266 / 0.18),
+      0 12px 28px -12px oklch(55% 0.2 264 / 0.55);
+    --pill-dark: linear-gradient(180deg, oklch(36% 0.025 285), oklch(19% 0.03 285));
+    --pill-dark-hover: linear-gradient(180deg, oklch(40% 0.025 285), oklch(23% 0.03 285));
+    --pill-dark-shadow:
+      inset 0 1px 0 oklch(100% 0 0 / 0.16),
+      inset 0 -1px 0 oklch(0% 0 0 / 0.35),
+      0 0 0 3px oklch(100% 0 0 / 0.28),
+      0 1px 2px oklch(0% 0 0 / 0.18),
+      0 12px 28px -12px oklch(20% 0.03 285 / 0.45),
+      0 0 40px -8px oklch(55% 0.2 264 / 0.55);
+    --pill-quiet: linear-gradient(180deg, oklch(100% 0 0 / 0.92), oklch(100% 0 0 / 0.6));
+    --pill-quiet-hover: linear-gradient(180deg, oklch(100% 0 0 / 0.98), oklch(100% 0 0 / 0.86));
+    --pill-quiet-shadow:
+      inset 0 1px 0 var(--panel-top),
+      inset 0 0 0 1px var(--panel-inner),
+      0 0 0 1px var(--glass-line),
+      0 0 0 2px var(--panel-ring),
+      0 1px 2px var(--glass-shade-near);
   }
 
   .dark {
-    /* Graphite Pro — refined graphite dark, single azur accent (no neon/violet) */
-    --background: oklch(0.165 0.006 256);
-    --foreground: oklch(0.93 0.004 256);
-    --card: oklch(0.205 0.007 256);
-    --card-foreground: oklch(0.93 0.004 256);
-    --popover: oklch(0.205 0.007 256);
-    --popover-foreground: oklch(0.93 0.004 256);
-    --primary: oklch(0.62 0.15 256);
-    --primary-foreground: oklch(0.99 0.002 256);
-    --secondary: oklch(0.24 0.008 256);
-    --secondary-foreground: oklch(0.93 0.004 256);
-    --muted: oklch(0.24 0.008 256);
-    --muted-foreground: oklch(0.66 0.014 256);
-    --accent: oklch(0.62 0.15 256);
-    --accent-foreground: oklch(0.99 0.002 256);
-    --destructive: oklch(0.704 0.191 22.216);
-    --destructive-foreground: oklch(0.985 0 0);
-    --border: oklch(0.80 0.01 256 / 12%);
-    --input: oklch(0.80 0.01 256 / 15%);
-    --ring: oklch(0.70 0.13 258);
-    --success: oklch(0.78 0.14 158);
-    --success-foreground: oklch(0.16 0.006 158);
-    --warning: oklch(0.84 0.13 82);
-    --warning-foreground: oklch(0.18 0.01 82);
+    /* ── « Nuit » : la même recette sur la couleur secondaire de la landing
+       (teinte 285), panneaux en blanc très translucide, azur plus clair. */
+    --background: oklch(19% 0.03 285);
+    --foreground: oklch(94% 0.008 290);
+    --card: oklch(100% 0 0 / 6%);
+    --card-foreground: oklch(94% 0.008 290);
+    --popover: oklch(25% 0.03 285);
+    --popover-foreground: oklch(94% 0.008 290);
+    --primary: oklch(64% 0.17 262);
+    --primary-foreground: oklch(99% 0.003 265);
+    --secondary: oklch(100% 0 0 / 8%);
+    --secondary-foreground: oklch(94% 0.008 290);
+    --muted: oklch(100% 0 0 / 7%);
+    --muted-foreground: oklch(70% 0.02 290);
+    --accent: oklch(64% 0.17 262);
+    --accent-foreground: oklch(99% 0.003 265);
+    --accent-soft: oklch(70% 0.15 262 / 16%);
+    --destructive: oklch(70% 0.19 22);
+    --destructive-foreground: oklch(15% 0.02 25);
+    --border: oklch(95% 0.01 290 / 10%);
+    --input: oklch(95% 0.01 290 / 14%);
+    --ring: oklch(70% 0.14 260);
+    --success: oklch(78% 0.14 158);
+    --success-foreground: oklch(16% 0.02 158);
+    --warning: oklch(84% 0.13 82);
+    --warning-foreground: oklch(18% 0.01 82);
 
-    /* Brand surfaces — graphite dark */
-    --shell: #0b0d10;
-    --panel: #14171c;
-    --panel-soft: #1a1e24;
-    --line: #20242b;
-    --neon: oklch(0.72 0.12 258);      /* primary accent (light azur) */
-    --violet: oklch(0.80 0.10 256);    /* secondary accent (sky) */
+    --shell: oklch(19% 0.03 285);
+    --panel: oklch(100% 0 0 / 6%);
+    --panel-soft: oklch(100% 0 0 / 4%);
+    --line: oklch(95% 0.01 290 / 10%);
+    --field: oklch(100% 0 0 / 6%);
+    --bar: oklch(19% 0.03 285 / 72%);
+    --sidebar: oklch(19% 0.03 285 / 72%);
+    --night: oklch(96% 0.006 290);
+    --night-foreground: oklch(20% 0.03 285);
+    --neon: oklch(72% 0.13 260);
+    --violet: oklch(74% 0.1 300);
 
-    /* Overlay: white in dark mode for subtle layering */
-    --overlay: oklch(0.985 0 0);
-    --scrim: oklch(0.10 0.006 256 / 72%);
+    --overlay: oklch(98.5% 0 0);
+    --scrim: oklch(10% 0.02 285 / 72%);
 
-    /* Glass panel vars */
-    --glass-bg-from: rgba(26, 30, 36, 0.85);
-    --glass-bg-to: rgba(20, 23, 28, 0.85);
-    --glass-border: rgba(111, 161, 242, 0.10);
-    --glass-shadow: rgba(0, 0, 0, 0.5);
+    --leak-azur: oklch(55% 0.17 262 / 0.28);
+    --leak-lilas: oklch(55% 0.14 300 / 0.22);
+    --leak-rose: oklch(60% 0.12 350 / 0.14);
+    --leak-peche: oklch(70% 0.1 60 / 0.1);
 
-    /* Glow effects (subtle azur) */
-    --neon-glow: rgba(91, 141, 239, 0.20);
-    --neon-glow-spread: rgba(91, 141, 239, 0.14);
-    --violet-glow: rgba(143, 183, 255, 0.16);
-    --violet-glow-spread: rgba(143, 183, 255, 0.10);
+    --glass-top: oklch(100% 0 0 / 0.1);
+    --glass-fill: oklch(100% 0 0 / 0.05);
+    --glass-hover: oklch(100% 0 0 / 0.09);
+    --panel-top: oklch(100% 0 0 / 0.14);
+    --panel-inner: oklch(100% 0 0 / 0.06);
+    --panel-ring: oklch(100% 0 0 / 0.04);
+    --glass-line: oklch(0% 0 0 / 0.35);
+    --glass-line-strong: oklch(100% 0 0 / 0.16);
+    --glass-shade: oklch(0% 0 0 / 0.45);
+    --glass-shade-near: oklch(0% 0 0 / 0.2);
 
-    /* Surface gradients (very subtle) */
-    --surface-glow-1: rgba(91, 141, 239, 0.08);
-    --surface-glow-2: rgba(110, 160, 245, 0.05);
-    --surface-glow-3: rgba(60, 110, 210, 0.06);
-
-    /* Grid noise */
-    --grid-line: rgba(255, 255, 255, 0.03);
-
-    /* Title gradient */
-    --title-gradient-start: #e7eaee;
-    --title-gradient-mid: #6fa1f2;
-    --title-gradient-end: #8fb7ff;
+    --pill-azur: linear-gradient(180deg, oklch(66% 0.18 262), oklch(54% 0.21 266));
+    --pill-azur-hover: linear-gradient(180deg, oklch(71% 0.17 262), oklch(58% 0.2 266));
+    --pill-azur-press: linear-gradient(180deg, oklch(60% 0.2 264), oklch(50% 0.22 266));
+    --pill-azur-shadow:
+      inset 0 1px 0 oklch(100% 0 0 / 0.3),
+      inset 0 -1px 0 oklch(20% 0.12 266 / 0.4),
+      0 0 0 3px oklch(100% 0 0 / 0.06),
+      0 1px 2px oklch(0% 0 0 / 0.3),
+      0 12px 28px -12px oklch(60% 0.2 264 / 0.6);
+    /* En sombre, la pilule « secondaire » s’inverse : claire sur la nuit. */
+    --pill-dark: linear-gradient(180deg, oklch(99% 0.003 290), oklch(90% 0.01 290));
+    --pill-dark-hover: linear-gradient(180deg, oklch(100% 0 0), oklch(94% 0.008 290));
+    --pill-dark-shadow:
+      inset 0 1px 0 oklch(100% 0 0 / 0.9),
+      inset 0 -1px 0 oklch(0% 0 0 / 0.12),
+      0 0 0 3px oklch(100% 0 0 / 0.08),
+      0 1px 2px oklch(0% 0 0 / 0.3),
+      0 12px 28px -12px oklch(0% 0 0 / 0.5);
+    --pill-quiet: linear-gradient(180deg, oklch(100% 0 0 / 0.12), oklch(100% 0 0 / 0.06));
+    --pill-quiet-hover: linear-gradient(180deg, oklch(100% 0 0 / 0.18), oklch(100% 0 0 / 0.1));
+    --pill-quiet-shadow:
+      inset 0 1px 0 var(--panel-top),
+      inset 0 0 0 1px var(--panel-inner),
+      0 0 0 1px var(--glass-line),
+      0 0 0 2px var(--panel-ring),
+      0 1px 2px var(--glass-shade-near);
   }
 
   * {
@@ -206,53 +288,104 @@ body {
   font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
 }
 
+/* ─── Recettes de l’établi (r37) ─────────────────────────────────────── */
+
+/** Panneau givré : la brique de toute page (Panel, KpiCard, aperçu, graphique).
+ *  Le filet est dans l’ombre, pas dans la bordure : `border-0` implicite. */
+@utility glass-card {
+  border-color: transparent;
+  background: linear-gradient(180deg, var(--glass-top), var(--glass-fill));
+  box-shadow: var(--panel-shadow-sm);
+}
+
+/** La même recette, plus haute : une fenêtre (dialogue, aperçu PDF, éditeur). */
+@utility glass-window {
+  border-color: transparent;
+  background: linear-gradient(180deg, var(--glass-top), var(--glass-fill));
+  box-shadow: var(--panel-shadow);
+}
+
+/** Pilule azur brillante : l’action principale. */
+@utility pill-azur {
+  background-image: var(--pill-azur);
+  color: var(--primary-foreground);
+  box-shadow: var(--pill-azur-shadow);
+}
+
+/** Pilule sombre brillante : la couleur secondaire (claire en thème sombre). */
+@utility pill-dark {
+  background-image: var(--pill-dark);
+  color: var(--night-foreground);
+  box-shadow: var(--pill-dark-shadow);
+}
+
+/** Puce givrée : un bouton posé, `outline`. */
+@utility pill-quiet {
+  background-image: var(--pill-quiet);
+  color: var(--foreground);
+  box-shadow: var(--pill-quiet-shadow);
+}
+
+/** La toile de la coque : la page gris lavande et ses fuites de lumière, en
+ *  deux nappes absolues **bornées** (la landing, r23) sous les volets et les
+ *  panneaux ; la toile ne défile pas, ses nappes non plus. */
+@utility app-canvas {
+  position: relative;
+  isolation: isolate;
+  background-color: var(--background);
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    pointer-events: none;
+  }
+  &::before {
+    inset: 0 0 auto;
+    height: 36rem;
+    background:
+      radial-gradient(44rem 30rem at 12% -4rem, var(--leak-azur), transparent 70%),
+      radial-gradient(40rem 28rem at 92% 2rem, var(--leak-lilas), transparent 70%);
+  }
+  &::after {
+    inset: auto 0 0;
+    height: 30rem;
+    background:
+      radial-gradient(44rem 26rem at 100% 100%, var(--leak-rose), transparent 70%),
+      radial-gradient(40rem 24rem at 20% 110%, var(--leak-peche), transparent 70%);
+  }
+}
+
+/* Anciens noms (pages réglages, modèles et administration, pas encore
+   refaites) : remappés sur les recettes du jour pour qu’elles suivent. */
 @utility glass-panel {
-  background: linear-gradient(160deg, var(--glass-bg-from), var(--glass-bg-to));
-  border: 1px solid var(--glass-border);
-  box-shadow: 0 20px 60px var(--glass-shadow);
-  backdrop-filter: blur(14px);
+  border-color: transparent;
+  background: linear-gradient(180deg, var(--glass-top), var(--glass-fill));
+  box-shadow: var(--panel-shadow-sm);
 }
 
-@utility neon-ring {
-  box-shadow:
-    0 0 0 1px var(--neon-glow),
-    0 0 22px var(--neon-glow-spread);
-}
-
-@utility violet-ring {
-  box-shadow:
-    0 0 0 1px var(--violet-glow),
-    0 0 24px var(--violet-glow-spread);
-}
-
-/** Same colored radial “glow” backdrop as the main app (body uses this via layout). */
 @utility app-surface {
   background-color: var(--background);
-  background-image:
-    radial-gradient(circle at 15% 5%, var(--surface-glow-1), transparent 40%),
-    radial-gradient(circle at 85% 15%, var(--surface-glow-2), transparent 35%),
-    radial-gradient(circle at 50% 85%, var(--surface-glow-3), transparent 40%);
-}
-
-@utility grid-noise {
-  background-image:
-    linear-gradient(var(--grid-line) 1px, transparent 1px),
-    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
-  background-size: 28px 28px;
-}
-
-@utility animate-shimmer {
-  animation: shimmer 2s ease-in-out infinite;
 }
 
 @utility title-gradient {
-  background: linear-gradient(90deg, var(--title-gradient-start) 0%, var(--title-gradient-mid) 45%, var(--title-gradient-end) 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: var(--foreground);
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
 }
 
-@keyframes shimmer {
-  0% { transform: translateX(-100%); }
-  100% { transform: translateX(200%); }
+@utility neon-ring {
+  box-shadow: 0 0 0 1px var(--accent-soft);
+}
+
+@utility violet-ring {
+  box-shadow: 0 0 0 1px var(--accent-soft);
+}
+
+@utility grid-noise {
+  background-image: none;
+}
+
+@utility animate-shimmer {
+  animation: none;
 }

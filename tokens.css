@@ -1,18 +1,18 @@
-/* Hallmark · genre: modern-minimal · macrostructure: Marquee Hero
- * theme: Graphite Pro (graphite dark · single azur accent · no neon/violet)
- * enrichment: Tier-A pure CSS · nav: N5 floating pill · footer: Ft5 statement
- * pre-emit critique: P5 H5 E5 S5 R5 V4
+/* Hallmark · genre: modern-minimal · macrostructure: Workbench
+ * theme: « Verre doux » (r37, 2026-12-04 : lavender paper · azure action · dark glossy secondary · frosted panels)
+ * dark: « Nuit » (same recipe on the secondary colour, hue 285)
  *
  * Portable token export. Live values are wired through app/globals.css
- * (:root light + .dark). Colours catalogued here for portability; dark-mode
- * values shown in comments. Applies to the whole app (dashboard + landing).
+ * (:root light + .dark). Colours catalogued here for portability. Applies to
+ * the app behind sign-in; the public pages carry the same values under `.eg`
+ * (app/landing.css).
  */
 :root {
-  /* ── Colour (graphite + azur — see app/globals.css) ── */
-  --color-shell: var(--shell);          /* dark: #0b0d10 */
-  --color-panel: var(--panel);          /* dark: #14171c */
-  --color-panel-soft: var(--panel-soft);/* dark: #1a1e24 */
-  --color-line: var(--line);            /* dark: #20242b */
+  /* ── Colour (lavender paper + azur — see app/globals.css) ── */
+  --color-shell: var(--shell);          /* light: oklch(93.5% 0.009 295) · dark: oklch(19% 0.03 285) */
+  --color-panel: var(--panel);          /* white 72 % · dark: white 6 % (glass-card recipe) */
+  --color-panel-soft: var(--panel-soft);/* oklch(96.5% 0.012 275) · dark: white 4 % */
+  --color-line: var(--line);            /* ink 9 % · dark: white 10 % */
   --color-primary: var(--primary);      /* azur fill — white text */
   --color-accent: var(--neon);          /* light azur — accent text/icons */
   --color-accent-2: var(--violet);      /* sky — secondary accent */

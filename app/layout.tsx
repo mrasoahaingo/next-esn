@@ -96,7 +96,7 @@ export default function RootLayout({
         <AuthQuerySync />
         <ThemeProvider
           attribute="class"
-          defaultTheme="dark"
+          defaultTheme="light"
           enableSystem={false}
           disableTransitionOnChange
         >

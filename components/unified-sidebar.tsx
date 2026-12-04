@@ -208,7 +208,12 @@ export function UnifiedSidebar(): React.JSX.Element | null {
 
   return (
     <>
-      <Sidebar collapsible="icon" className="border-r border-border">
+      {/* Volet translucide sur la toile (r37) : comme la pilule de nav de la
+          landing, c'est l'un des deux seuls endroits de l'app avec un flou de fond. */}
+      <Sidebar
+        collapsible="icon"
+        className="border-r border-(--glass-line) [&_[data-slot=sidebar-inner]]:backdrop-blur-xl"
+      >
         <SidebarHeader className="gap-3 p-3 group-data-[collapsible=icon]:p-2">
           <Link
             href="/dashboard"
@@ -304,7 +309,7 @@ export function UnifiedSidebar(): React.JSX.Element | null {
             >
               <Search aria-hidden />
               <span className="flex-1 truncate text-left group-data-[collapsible=icon]:hidden">Rechercher…</span>
-              <kbd className="rounded-sm border border-border bg-muted px-1 font-mono text-xs text-muted-foreground group-data-[collapsible=icon]:hidden">
+              <kbd className="rounded-full border border-(--glass-line) bg-muted px-1.5 font-mono text-xs text-muted-foreground group-data-[collapsible=icon]:hidden">
                 ⌘K
               </kbd>
             </TooltipTrigger>

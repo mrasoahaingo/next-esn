@@ -84,7 +84,7 @@ export default function Dashboard(): React.JSX.Element {
       {isLoading ? (
         <DashboardSkeleton />
       ) : isError ? (
-        <Alert variant="destructive" className="border-destructive/40 bg-panel p-4">
+        <Alert variant="destructive" className="glass-card rounded-xl p-4">
           <AlertTriangle />
           <AlertTitle>Le tableau de bord n&rsquo;a pas pu être chargé.</AlertTitle>
           <AlertDescription className="flex flex-col gap-3">

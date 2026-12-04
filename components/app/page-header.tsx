@@ -4,8 +4,8 @@ import { cn } from '@/lib/utils';
 /**
  * En-tête de page de l'UI produit (voir DESIGN.md § « UI produit »).
  *
- * Un seul `h1` par page, en Geist 600, sans surtitre, sans icône lumineuse,
- * sans dégradé. Le fil d'Ariane de la coque (`AppHeader`) dit déjà où l'on est :
+ * Un seul `h1` par page, en Albert Sans 600 (la voix de la landing, r37), sans
+ * surtitre, sans icône lumineuse, sans dégradé. Le fil d'Ariane de la coque (`AppHeader`) dit déjà où l'on est :
  * l'en-tête de page dit *quoi* (le titre), *en un mot* (la description), et
  * *quoi faire* (les actions, une seule primaire). La zone `status` est l'endroit
  * fixe où l'état d'un travail de l'IA s'affiche (`WorkflowStepList`, `Alert`),
@@ -36,8 +36,9 @@ export function PageHeader({
   return (
     <header className={cn('flex flex-col gap-4', className)}>
       <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
-        <div className="min-w-0 flex-1">
-          <h1 className="truncate text-xl font-semibold tracking-[-0.01em] text-foreground">
+        {/* Le titre garde 14 rem avant que les actions ne passent à la ligne (téléphone). */}
+        <div className="min-w-0 flex-1 basis-56">
+          <h1 className="truncate font-display text-[1.375rem] font-semibold tracking-[-0.03em] text-foreground">
             {title}
           </h1>
           {description ? (

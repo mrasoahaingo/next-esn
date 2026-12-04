@@ -130,7 +130,7 @@ export function CvDropzone({
         aria-busy={busy || undefined}
         className={cn(
           buttonVariants({ variant: 'default', size: 'lg' }),
-          `relative cursor-pointer overflow-hidden hover:bg-primary/90 active:translate-y-px transition-[background-color,box-shadow] duration-[120ms] ${EASE} motion-reduce:transition-none`,
+          'relative cursor-pointer overflow-hidden',
           'has-[:focus-visible]:border-ring has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/50',
           'max-md:h-11 max-md:px-4',
           isDragging && 'ring-3 ring-ring/50',
@@ -164,7 +164,7 @@ export function CvDropzone({
   return (
     <Empty
       className={cn(
-        'items-start rounded-xl border border-solid border-border bg-panel p-6 text-left shadow-sm md:p-10 dark:shadow-none',
+        'glass-card items-start rounded-xl border border-solid p-6 text-left md:p-10',
         className,
       )}
     >

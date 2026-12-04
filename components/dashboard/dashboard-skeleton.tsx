@@ -5,7 +5,7 @@ const SKELETON = 'motion-reduce:animate-none';
 
 function PanelHeaderSkeleton({ titleWidth = 'w-40' }: { titleWidth?: string }): React.JSX.Element {
   return (
-    <div className="flex items-center gap-2.5 border-b border-border px-4 py-3">
+    <div className="flex items-center gap-2.5 border-b border-(--glass-line) px-4 py-3">
       <Skeleton className={`size-4 rounded-sm ${SKELETON}`} />
       <Skeleton className={`h-4 ${titleWidth} ${SKELETON}`} />
     </div>
@@ -22,7 +22,7 @@ export function DashboardSkeleton(): React.JSX.Element {
     <div className="flex flex-col gap-4" aria-busy="true" aria-label="Chargement du tableau de bord">
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         {Array.from({ length: 4 }, (_, i) => (
-          <div key={i} className="flex flex-col gap-2 rounded-xl border border-border bg-panel p-4 shadow-sm dark:shadow-none">
+          <div key={i} className="glass-card flex flex-col gap-2 rounded-xl p-4">
             <Skeleton className={`h-3 w-24 ${SKELETON}`} />
             <Skeleton className={`h-7 w-16 ${SKELETON}`} />
             <Skeleton className={`h-3 w-28 ${SKELETON}`} />

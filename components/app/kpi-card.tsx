@@ -27,7 +27,7 @@ export function KpiCard({
   return (
     <div
       className={cn(
-        'flex min-w-0 flex-col gap-1 rounded-xl border border-border bg-panel p-4 shadow-sm dark:shadow-none',
+        'glass-card flex min-w-0 flex-col gap-1 rounded-xl p-4',
         className,
       )}
     >
