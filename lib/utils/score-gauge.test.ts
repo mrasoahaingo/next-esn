@@ -47,8 +47,8 @@ describe('confidenceToPercent', () => {
 
 describe('scoreGaugeFill', () => {
   it('suit les seuils de scoreTone', () => {
-    expect(scoreGaugeFill(84)).toBe('var(--success)');
-    expect(scoreGaugeFill(50)).toBe('var(--warning)');
-    expect(scoreGaugeFill(12)).toBe('var(--destructive)');
+    expect(scoreGaugeFill(84)).toBe('var(--success-vivid)');
+    expect(scoreGaugeFill(50)).toBe('var(--warning-vivid)');
+    expect(scoreGaugeFill(12)).toBe('var(--destructive-vivid)');
   });
 });

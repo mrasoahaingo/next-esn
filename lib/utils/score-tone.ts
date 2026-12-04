@@ -30,16 +30,16 @@ export const SCORE_TONE_TEXT: Record<ScoreTone, string> = {
 
 /** Fond doux derrière un score (pastille, tuile), à combiner avec `SCORE_TONE_TEXT`. */
 export const SCORE_TONE_SOFT_BG: Record<ScoreTone, string> = {
-  strong: 'bg-success/12',
-  partial: 'bg-warning/12',
-  weak: 'bg-destructive/12',
+  strong: 'bg-success-soft',
+  partial: 'bg-warning-soft',
+  weak: 'bg-destructive-soft',
 };
 
 /** Couleur pleine (barre de progression, segment de graphique). */
 export const SCORE_TONE_FILL: Record<ScoreTone, string> = {
-  strong: 'bg-success',
-  partial: 'bg-warning',
-  weak: 'bg-destructive',
+  strong: 'bg-success-vivid',
+  partial: 'bg-warning-vivid',
+  weak: 'bg-destructive-vivid',
 };
 
 /** Libellé court, en français, pour une légende ou un titre accessible. */

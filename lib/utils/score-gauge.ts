@@ -58,9 +58,9 @@ export function confidenceToPercent(
 }
 
 const SCORE_GAUGE_FILL: Record<ScoreTone, string> = {
-  strong: 'var(--success)',
-  partial: 'var(--warning)',
-  weak: 'var(--destructive)',
+  strong: 'var(--success-vivid)',
+  partial: 'var(--warning-vivid)',
+  weak: 'var(--destructive-vivid)',
 };
 
 /** Couleur de la progression (jeton CSS), mêmes seuils que `scoreTone`. */

@@ -158,14 +158,20 @@ html:has(.eg-landing) {
   --glow-peche: oklch(78% 0.14 60);
   --glow-menthe: oklch(70% 0.14 160);
   /* Statuts */
-  --color-ok: oklch(47% 0.15 158);
-  --color-ok-wash: oklch(93% 0.075 158);
-  --color-ok-edge: oklch(50% 0.14 158 / 0.4);
-  --color-warn: oklch(50% 0.14 68);
-  --color-warn-wash: oklch(94% 0.09 85);
-  --color-err: oklch(50% 0.2 25);
-  --color-err-wash: oklch(94% 0.05 25);
-  --color-err-tint: oklch(52% 0.19 25 / 0.07);
+  /* Même palette tonale que l'app (app/globals.css, 2026-12-04) : jade,
+   * ambre, framboise ; texte foncé sur fond pastel. */
+  --color-ok: oklch(47% 0.11 165);
+  --color-ok-wash: oklch(95.5% 0.04 165);
+  --color-ok-edge: oklch(66% 0.15 160 / 0.4);
+  --color-warn: oklch(50% 0.12 55);
+  --color-warn-wash: oklch(96% 0.045 75);
+  --color-err: oklch(50% 0.17 18);
+  --color-err-wash: oklch(95.5% 0.03 15);
+  --color-err-tint: oklch(52% 0.17 18 / 0.07);
+  /* Tons vifs : points, jauges, barres (jamais du texte). */
+  --color-ok-vivid: oklch(66% 0.15 160);
+  --color-warn-vivid: oklch(74% 0.16 65);
+  --color-err-vivid: oklch(62% 0.2 20);
   --color-info: oklch(44% 0.16 262);
   --color-info-wash: oklch(93% 0.055 262);
   /* Feuilles : du vrai papier blanc */

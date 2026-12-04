@@ -297,6 +297,13 @@ C'est le contrat produit en un geste : l'IA propose, vous validez, pas de doublo
 > `.eg-trust`, `.eg-glass--azur` et `.eg-tile--levels` avec un jeu complet de jetons sombres. Chaque bloc scopé
 > redéclare `color: var(--color-ink)` : la couleur héritée est une valeur calculée. Pages connexion / inscription /
 > 404 : même base, vitre blanche sur la photo, palette Clerk en sRGB clair (`components/auth/auth-screen.tsx`).
+>
+> **Palette tonale des statuts (2026-12-04, app et landing) :** jade (texte `47% 0.11 165`), ambre (texte
+> `50% 0.12 55`), framboise (texte `50% 0.17 18`) ; l'azur reste l'info. Chaque couleur a quatre tons : texte (le
+> jeton nu, ≥ 5,4:1 sur son fond), vif (`-vivid` / `-vivid` landing : point, jauge, barre ; jamais du texte), fond
+> pastel (`-soft` / `-wash`) et filet (`-edge`). `StatusBadge` = texte + fond pastel + filet + point vif. L'ancien
+> fond « /10 » du ton de texte tirait au gris-beige et l'orange (teinte 68, 50 %) au brun. Les pages `.eg`
+> gardent les jetons clairs de l'app même sous `html.dark` (thème « Nuit » choisi dans l'app).
 
 
 Graphite bleuté, élévation par la clarté (jamais par l'ombre seule). L'azur est à la fois la couleur d'action et
@@ -310,7 +317,7 @@ la couleur de la lumière (halos, verre teinté de l'action finale). Les jetons 
 | `rule` / `rule-2` | 30 % / 38 % L | filets, bordures des champs |
 | `accent` / `-hover` / `-press` | `oklch(55% 0.2 264)` / 50 % / 46 % | boutons pleins (texte blanc ≥ 4,8:1) |
 | `accent-text`, `focus` | 79 % / 80 % L | liens azur sur fond sombre, anneau de focus |
-| `ok` / `warn` / `err` / `info` (+ `-wash`) | vert 158, ambre 82, rouge 25, bleu 262 | statuts Validé, À valider, Échec, À clarifier |
+| `ok` / `warn` / `err` / `info` (+ `-wash`, `-vivid`) | jade 165, ambre 55, framboise 18, bleu 262 (2026-12-04) | statuts Validé, À valider, Échec, À clarifier |
 | `sheet`, `sheet-ink` | 62 % / 24 % L | papier sous le verre, éteint pour ne pas éblouir |
 | `band`, `azur-1` / `azur-2` | 22 % L teinté ; 42 % → 27 % L | bande éclairée de la fiabilité ; verre azur de l'action finale |
 | `halo-1` / `halo-2` | azur à 32 % / 22 % d'opacité | deux halos, ancrés au héros et à la bande éclairée |

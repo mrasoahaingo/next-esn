@@ -4,17 +4,17 @@ import { cn } from '@/lib/utils';
 export type StatusTone = 'ok' | 'warn' | 'err' | 'info' | 'neutral';
 
 const TONE_CLASS: Record<StatusTone, string> = {
-  ok: 'border-success/30 bg-success/10 text-success',
-  warn: 'border-warning/30 bg-warning/10 text-warning',
-  err: 'border-destructive/30 bg-destructive/10 text-destructive',
+  ok: 'border-success-edge bg-success-soft text-success',
+  warn: 'border-warning-edge bg-warning-soft text-warning',
+  err: 'border-destructive-edge bg-destructive-soft text-destructive',
   info: 'border-primary/30 bg-primary/10 text-primary',
   neutral: 'border-border bg-muted text-muted-foreground',
 };
 
 const DOT_CLASS: Record<StatusTone, string> = {
-  ok: 'bg-success',
-  warn: 'bg-warning',
-  err: 'bg-destructive',
+  ok: 'bg-success-vivid',
+  warn: 'bg-warning-vivid',
+  err: 'bg-destructive-vivid',
   info: 'bg-primary',
   neutral: 'bg-muted-foreground',
 };

@@ -30,6 +30,19 @@
   --color-success-foreground: var(--success-foreground);
   --color-warning: var(--warning);
   --color-warning-foreground: var(--warning-foreground);
+  /* Palette tonale (2026-12-04) : chaque couleur d'état a un ton de texte
+     (le jeton nu, lisible sur clair), un ton vif (`-vivid` : point, jauge,
+     barre), un fond pastel (`-soft`) et un filet (`-edge`). Un fond « /10 » du
+     ton de texte tirait au gris-beige ; le pastel garde la teinte. */
+  --color-success-vivid: var(--success-vivid);
+  --color-success-soft: var(--success-soft);
+  --color-success-edge: var(--success-edge);
+  --color-warning-vivid: var(--warning-vivid);
+  --color-warning-soft: var(--warning-soft);
+  --color-warning-edge: var(--warning-edge);
+  --color-destructive-vivid: var(--destructive-vivid);
+  --color-destructive-soft: var(--destructive-soft);
+  --color-destructive-edge: var(--destructive-edge);
 
   /* Polices : Geist pour l’interface, Geist Mono pour les données (`font-mono`),
      Albert Sans (`font-display`) pour la voix : le h1 d’une page, comme les
@@ -101,15 +114,27 @@
     --accent: oklch(55% 0.2 264);
     --accent-foreground: oklch(98.5% 0.004 265);
     --accent-soft: oklch(55% 0.2 264 / 9%);
-    --destructive: oklch(50% 0.2 25);
-    --destructive-foreground: oklch(98.5% 0.004 25);
+    /* Framboise (teinte 18, vers le rose de la landing), plutôt qu'un rouge vif. */
+    --destructive: oklch(50% 0.17 18);
+    --destructive-foreground: oklch(98.5% 0.004 18);
+    --destructive-vivid: oklch(62% 0.2 20);
+    --destructive-soft: oklch(95.5% 0.03 15);
+    --destructive-edge: oklch(85% 0.07 15);
     --border: oklch(30% 0.05 290 / 9%);
     --input: oklch(30% 0.05 290 / 14%);
     --ring: oklch(55% 0.2 264);
-    --success: oklch(47% 0.15 158);
-    --success-foreground: oklch(98.5% 0.004 158);
-    --warning: oklch(50% 0.14 68);
-    --warning-foreground: oklch(98.5% 0.004 68);
+    /* Jade (165, voisin de la menthe) et ambre (texte 55, point 65) : l'ancien
+       orange à 50 % et teinte 68 virait au brun. Textes ≥ 5,4:1 sur leur fond. */
+    --success: oklch(47% 0.11 165);
+    --success-foreground: oklch(98.5% 0.004 165);
+    --success-vivid: oklch(66% 0.15 160);
+    --success-soft: oklch(95.5% 0.04 165);
+    --success-edge: oklch(82% 0.08 165);
+    --warning: oklch(50% 0.12 55);
+    --warning-foreground: oklch(98.5% 0.004 55);
+    --warning-vivid: oklch(74% 0.16 65);
+    --warning-soft: oklch(96% 0.045 75);
+    --warning-edge: oklch(85% 0.08 70);
     --radius: 0.75rem;
 
     /* Surfaces de la coque */
@@ -217,15 +242,24 @@
     --accent: oklch(64% 0.17 262);
     --accent-foreground: oklch(99% 0.003 265);
     --accent-soft: oklch(70% 0.15 262 / 16%);
-    --destructive: oklch(70% 0.19 22);
-    --destructive-foreground: oklch(15% 0.02 25);
+    --destructive: oklch(72% 0.16 18);
+    --destructive-foreground: oklch(15% 0.02 18);
+    --destructive-vivid: oklch(68% 0.19 20);
+    --destructive-soft: oklch(68% 0.19 20 / 16%);
+    --destructive-edge: oklch(68% 0.19 20 / 34%);
     --border: oklch(95% 0.01 290 / 10%);
     --input: oklch(95% 0.01 290 / 14%);
     --ring: oklch(70% 0.14 260);
-    --success: oklch(78% 0.14 158);
-    --success-foreground: oklch(16% 0.02 158);
-    --warning: oklch(84% 0.13 82);
-    --warning-foreground: oklch(18% 0.01 82);
+    --success: oklch(80% 0.12 165);
+    --success-foreground: oklch(16% 0.02 165);
+    --success-vivid: oklch(72% 0.15 160);
+    --success-soft: oklch(72% 0.15 160 / 14%);
+    --success-edge: oklch(72% 0.15 160 / 32%);
+    --warning: oklch(84% 0.12 75);
+    --warning-foreground: oklch(18% 0.01 75);
+    --warning-vivid: oklch(80% 0.15 70);
+    --warning-soft: oklch(80% 0.15 70 / 14%);
+    --warning-edge: oklch(80% 0.15 70 / 32%);
 
     --shell: oklch(19% 0.03 285);
     --panel: oklch(100% 0 0 / 6%);

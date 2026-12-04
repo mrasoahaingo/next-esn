@@ -19,13 +19,13 @@
   --ss-accent-2: var(--color-accent-hover);
   --ss-accent-soft: var(--color-accent-wash);
   --ss-accent-text: var(--color-accent-text);
-  --ss-success: var(--color-ok);
+  --ss-success: var(--color-ok-vivid);
   --ss-success-soft: var(--color-ok-wash);
   --ss-success-text: var(--color-ok);
-  --ss-warning: var(--color-warn);
+  --ss-warning: var(--color-warn-vivid);
   --ss-warning-soft: var(--color-warn-wash);
   --ss-warning-text: var(--color-warn);
-  --ss-danger: var(--color-err);
+  --ss-danger: var(--color-err-vivid);
   --ss-danger-soft: var(--color-err-wash);
   --ss-danger-text: var(--color-err);
   --ss-font: var(--font-ui);
