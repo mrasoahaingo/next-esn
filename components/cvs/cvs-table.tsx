@@ -11,6 +11,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { PanelEmpty } from '@/components/dashboard/panel-empty';
 import { formatRelativeDate } from '@/components/dashboard/dashboard-format';
 import { scoreToneText } from '@/lib/utils/score-tone';
+import { ScoreValue } from '@/components/app/score-value';
 import { cn } from '@/lib/utils';
 import { isCvWorkflowRunning, isPositioningWorkflowRunning, positioningStatus } from './cv-status';
 import { CvStepTrack } from './cv-step-track';
@@ -266,16 +267,8 @@ function DesktopTable({
                             {pStatus.label}
                           </StatusBadge>
                         </TableCell>
-                        <TableCell className="py-2 font-mono text-xs tabular-nums">
-                          {score != null ? (
-                            <span className={cn('font-semibold', scoreToneText(score))}>
-                              <span className="sr-only">Score </span>
-                              {score}
-                              <span className="sr-only"> sur 100</span>
-                            </span>
-                          ) : (
-                            <span className="text-muted-foreground">—</span>
-                          )}
+                        <TableCell className="py-2">
+                          <ScoreValue score={score} size="xs" />
                         </TableCell>
                         <TableCell className="py-2 font-mono text-xs tabular-nums text-muted-foreground">
                           <time dateTime={p.created_at}>{formatRelativeDate(p.created_at)}</time>
@@ -377,13 +370,7 @@ function MobileList({
                   return (
                     <li key={p.id} className="flex items-center gap-2 py-2">
                       <Link href={`/review/${c.id}/positioning/${p.id}`} className={cn(SUB_LINK, 'min-h-9 flex-1')}>
-                        {score != null ? (
-                          <span className={cn('w-7 shrink-0 font-mono text-sm font-semibold tabular-nums', scoreToneText(score))}>
-                            {score}
-                          </span>
-                        ) : (
-                          <span className="w-7 shrink-0 font-mono text-sm text-muted-foreground">—</span>
-                        )}
+                        <ScoreValue score={score} className="w-7 shrink-0" />
                         <span className="truncate text-sm">{positioningLabel(p)}</span>
                       </Link>
                       <StatusBadge tone={pStatus.tone} pulse={pStatus.pulse}>

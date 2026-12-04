@@ -56,3 +56,19 @@ export function scoreToneText(score: number): string {
 export function scoreToneSoftBg(score: number): string {
   return SCORE_TONE_SOFT_BG[scoreTone(score)];
 }
+
+// ─── Fiabilité du score (r33) ─────────────────────────────────────────────────
+export type ScoreConfidence = 'low' | 'medium' | 'high';
+
+/** Mot court sous un score (« fiabilité élevée »), même vocabulaire que l'analyse. */
+export const SCORE_CONFIDENCE_LABEL: Record<ScoreConfidence, string> = {
+  high: 'fiabilité élevée',
+  medium: 'fiabilité moyenne',
+  low: 'fiabilité faible',
+};
+
+/** Le libellé d'une fiabilité connue, `null` sinon (analyses anciennes sans ce champ). */
+export function scoreConfidenceLabel(confidence: string | null | undefined): string | null {
+  if (confidence === 'high' || confidence === 'medium' || confidence === 'low') return SCORE_CONFIDENCE_LABEL[confidence];
+  return null;
+}

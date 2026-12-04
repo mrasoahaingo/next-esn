@@ -164,6 +164,13 @@ défilement doux sur la landing). Seul **le logo** est commun aux deux mondes (v
    le fichier d'origine et la note. Sans preuve (`NO_EVIDENCE`), le point le dit. Les décisions « Valider /
    Écarter » du héros ne sont pas reportées : elles seraient une fonctionnalité nouvelle (un modèle de décisions
    qui pèse sur la génération), hors du périmètre « fiabilisation » du projet ; à décider à part.
+   **r33** (même jour, « continue avec les scores et le reclassement des missions ») : troisième scène reportée,
+   la tuile « Score » et la scène 03 : une cellule de score commune (`components/app/score-value.tsx`, chiffre en
+   mono coloré par `scoreTone()`, qui roule depuis 0 quand un score arrive et de l'ancien au nouveau quand il
+   change, la fiabilité en un mot dessous quand on la connaît) dans la table des positionnements d'une mission, la
+   liste des CV et le tableau de bord ; et dans la table d'une mission, les lignes glissent vers leur nouveau
+   rang quand l'ordre change (`lib/hooks/useFlipRows.ts`, FLIP en `transform` seul, 220 ms). Rien en mouvement
+   réduit ; pas de soulèvement ni d'ombre (l'établi n'en a pas).
 
 Entre 4 et 5, deux tours de maquettes GPT Image 2.6 (`docs/media/esneo/propositions/`, images dans
 `.media/esneo/propositions/`), sans code :
@@ -453,7 +460,10 @@ composant par composant, sous le système de l'établi (jetons shadcn, pas de ve
 | Bientôt « Prospection », « Assistant » | liste de prospects, fil d'assistant | hors périmètre (chantiers « Bientôt ») | aucun |
 
 Fait : la colonne d'état des CV (r31, `CvStepTrack`) ; les points de l'analyse du positionnement (r32,
-`SkillPoint`, sans les décisions Valider / Écarter : voir r31–r32 dans l'historique). Règles du report : les pièces du kit stageshow (`components/stageshow/kit`) ne vont **pas** dans l'app
+`SkillPoint`, sans les décisions Valider / Écarter : voir r31–r32 dans l'historique) ; les scores et le
+reclassement (r33, `ScoreValue`, `useRollingNumber`, `useFlipRows`). Reste : la zone de dépôt et le squelette de
+la fiche (visite 01), l'analyse de la mission en paliers (visite 02), le streaming des brouillons (visite 04).
+Règles du report : les pièces du kit stageshow (`components/stageshow/kit`) ne vont **pas** dans l'app
 (elles sont des illustrations) ; on reprend leurs recettes avec les composants shadcn de l'établi (`Collapse`
 → `Collapsible`, `Count`/`Roll` → une petite animation de texte maison en transform/opacity, `Check` →
 l'icône d'état existante). Les mots, les paliers et les statuts viennent déjà du code (`lib/schema.ts`) :
@@ -628,6 +638,12 @@ reste (couleurs, typographie, état de l'IA, mouvement, interdits) tient toujour
   pastilles de statut à point coloré (`components/app/status-badge.tsx` : `ok` / `warn` / `err` / `info` /
   `neutral`, `pulse` pour un travail en cours) ; compteurs à côté des titres et dans le menu ; dates relatives
   courtes (« il y a 2 h », « hier », « 21 mars »).
+- **Score dans une liste** (r33, `components/app/score-value.tsx`, la tuile « Score » de la landing) : le chiffre
+  en mono coloré par `scoreTone()`, « — » sans score ; il roule depuis 0 quand un score arrive après le montage et
+  de l'ancien au nouveau quand il change (`useRollingNumber`, 500 ms, courbe de l'établi, saut en mouvement
+  réduit) ; sous le chiffre, la fiabilité en un mot (`scoreConfidenceLabel`) quand elle est connue et demandée.
+  Même cellule dans la table d'une mission, la liste des CV et le tableau de bord. Dans la table d'une mission,
+  les lignes classées par score glissent vers leur rang quand l'ordre change (`useFlipRows`, scène 03).
 - **Piste d'état d'un CV** (r31, `components/cvs/cv-step-track.tsx`, première scène reportée de la landing :
   la tuile « Suivi » et la fenêtre de suivi) : trois points pour trois étapes nommées, Extraction → Relecture →
   Prêt (à venir : vide ; en cours : anneau `primary` et point ; faite : coche `success` ; en échec : croix

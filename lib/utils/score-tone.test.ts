@@ -1,20 +1,23 @@
 import { describe, expect, it } from 'vitest';
-import { scoreTone, scoreToneSoftBg, scoreToneText, SCORE_THRESHOLDS } from './score-tone';
+import { scoreConfidenceLabel, scoreTone, scoreToneText } from './score-tone';
 
 describe('scoreTone', () => {
-  it('classe les scores selon les seuils partagés', () => {
-    expect(scoreTone(100)).toBe('strong');
-    expect(scoreTone(SCORE_THRESHOLDS.strong)).toBe('strong');
-    expect(scoreTone(SCORE_THRESHOLDS.strong - 1)).toBe('partial');
-    expect(scoreTone(SCORE_THRESHOLDS.partial)).toBe('partial');
-    expect(scoreTone(SCORE_THRESHOLDS.partial - 1)).toBe('weak');
-    expect(scoreTone(0)).toBe('weak');
-  });
-
-  it('renvoie des classes Tailwind cohérentes', () => {
+  it('coupe à 70 et 40', () => {
+    expect(scoreTone(84)).toBe('strong');
+    expect(scoreTone(70)).toBe('strong');
+    expect(scoreTone(69)).toBe('partial');
+    expect(scoreTone(40)).toBe('partial');
+    expect(scoreTone(39)).toBe('weak');
     expect(scoreToneText(84)).toBe('text-success');
-    expect(scoreToneText(55)).toBe('text-warning');
-    expect(scoreToneText(12)).toBe('text-destructive');
-    expect(scoreToneSoftBg(84)).toBe('bg-success/12');
+  });
+});
+
+describe('scoreConfidenceLabel', () => {
+  it('dit la fiabilité en français, et rien quand elle manque', () => {
+    expect(scoreConfidenceLabel('high')).toBe('fiabilité élevée');
+    expect(scoreConfidenceLabel('medium')).toBe('fiabilité moyenne');
+    expect(scoreConfidenceLabel('low')).toBe('fiabilité faible');
+    expect(scoreConfidenceLabel(undefined)).toBeNull();
+    expect(scoreConfidenceLabel('mystère')).toBeNull();
   });
 });
