@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Mail } from 'lucide-react';
 import type { PositioningGenerateStreamMeta } from '@/lib/types/positioning-generate-stream';
 import { usePositioningStore } from '@/lib/stores/positioning.store';
@@ -11,6 +11,7 @@ import { Panel, PanelBody, PanelHeader } from '@/components/app/panel';
 import { StatusBadge } from '@/components/app/status-badge';
 import dynamic from 'next/dynamic';
 import { AiGenerationInfoIcon } from '@/components/ai/ai-generation-info';
+import { EmailDraftStream } from './EmailDraftStream';
 
 function EmailSkeleton({ label }: { label: string }) {
   return (
@@ -45,8 +46,9 @@ interface EmailsGenerationStepProps {
 /**
  * Étape 2 : deux panneaux côte à côte, « E-mail client » (trois variantes en liens-onglets
  * sur une bande sous l'en-tête) et « E-mail candidat ». Pendant la génération, une
- * pastille « En cours » dans l'en-tête et des squelettes dans le corps ; l'état du flux
- * est dans la zone `status` de l'en-tête de page, pas ici.
+ * pastille « En cours » dans l'en-tête et, dans le corps, le brouillon qui s'écrit mot à
+ * mot à la géométrie de l'éditeur (r36, `EmailDraftStream`, la visite 04 de la landing) ;
+ * l'état du flux est dans la zone `status` de l'en-tête de page, pas ici.
  */
 export function EmailsGenerationStep({
   isStreaming,
@@ -77,8 +79,13 @@ export function EmailsGenerationStep({
   const cvOnlyRun = isStreaming && generateMode === 'cv';
 
   const busy = (branch: EmailBranch) => emailsRun && activeBranches.includes(branch);
-  /** Un e-mail attendu par l'exécution en cours et pas encore arrivé : squelette. */
-  const awaiting = (value: unknown) => emailsRun && !value;
+  /** Un e-mail que l'exécution en cours écrit (branche active) ou attend encore : le brouillon qui s'écrit. */
+  const drafting = (branch: EmailBranch, value: unknown) => emailsRun && (busy(branch) || !value);
+
+  // L'éditeur se charge pendant le flux : à la fin de la branche, il prend la place du brouillon sans attente.
+  useEffect(() => {
+    if (emailsRun) void import('./EmailEditor');
+  }, [emailsRun]);
 
   const regenLabel =
     positioningStatus === 'error' ? 'Relancer la génération' : hasEmails ? 'Régénérer' : 'Générer';
@@ -156,11 +163,11 @@ export function EmailsGenerationStep({
             </div>
             <PanelBody>
               {(Object.keys(variantContent) as EmailVariant[]).map((variant) => {
-                const { value, set, title } = variantContent[variant];
+                const { branch, value, set, title } = variantContent[variant];
                 return (
                   <TabsContent key={variant} value={variant} className="focus-visible:outline-none">
-                    {awaiting(value) ? (
-                      <EmailSkeleton label={`Génération : ${title}`} />
+                    {drafting(branch, value) ? (
+                      <EmailDraftStream email={value} title={`Génération : ${title}`} />
                     ) : (
                       <EmailEditor email={value} onChange={set} readOnly={isStreaming} title={title} />
                     )}
@@ -187,8 +194,8 @@ export function EmailsGenerationStep({
             }
           />
           <PanelBody>
-            {awaiting(candidateEmail) ? (
-              <EmailSkeleton label="Génération : e-mail candidat" />
+            {drafting('candidateEmail', candidateEmail) ? (
+              <EmailDraftStream email={candidateEmail} title="Génération : e-mail candidat" />
             ) : (
               <EmailEditor
                 email={candidateEmail}

@@ -195,6 +195,15 @@ défilement doux sur la landing). Seul **le logo** est commun aux deux mondes (v
    pendant le flux (`use-mission-job-analysis.ts`). `RISE` et `Resolved` sont partagés
    (`components/app/resolved.tsx`). La demande du client annotée et sa ligne ne sont pas reportées : la fiche de
    poste est déjà à côté, en entier.
+   **r36** (même jour, « continue avec le streaming des brouillons (visite 04) ») : sixième et dernière scène
+   reportée, la visite 04 (gold `ai-chat`, `Stream`). Sur le positionnement, pendant la génération des e-mails,
+   chaque brouillon en cours d'écriture (`EmailDraftStream`) a la géométrie de son éditeur : l'objet dans son
+   champ, le corps dans sa boîte de 300 px ; « Rédaction du brouillon… » et trois lignes tiennent la boîte puis
+   sortent entièrement (220 ms) avant le premier mot ; chaque mot entre en fondu à sa place (opacité, 350 ms,
+   `draftParagraphs` ramène le HTML partiel à des paragraphes de mots clés par index : les mots déjà là ne
+   bougent plus) ; la branche finie, l'éditeur TipTap reprend au même endroit, texte identique, préchargé pendant
+   le flux. Jamais un fondu du texte complet. La photo du face-à-face et « Brouillon à relire » ne sont pas
+   reportés : l'étape s'appelle déjà « E-mails à relire », et rien ne part seul.
 
 Entre 4 et 5, deux tours de maquettes GPT Image 2.6 (`docs/media/esneo/propositions/`, images dans
 `.media/esneo/propositions/`), sans code :
@@ -465,7 +474,7 @@ macrostructure **Workbench** pour les pages de l'app. Les trois premiers écrans
 de Hallmark est **inversée** ici : les pages d'une même app partagent tout (thème, type, voix des boutons) et ne
 varient que par la composition de leur établi.
 
-## Des scènes à l'établi (r30, à faire)
+## Des scènes à l'établi (r30, fait en r31–r36)
 
 Décision utilisateur du 2026-12-04 : les mini-interfaces animées de la landing (scènes stageshow) sont
 la référence visuelle que les écrans CV et missions du produit doivent rejoindre. Le passage se fait
@@ -488,7 +497,9 @@ Fait : la colonne d'état des CV (r31, `CvStepTrack`) ; les points de l'analyse 
 reclassement (r33, `ScoreValue`, `useRollingNumber`, `useFlipRows`) ; la zone de dépôt et le squelette de la
 fiche (r34, `CvDropzone`, `CvSectionSkeleton`, `StepDot`, `useUploadCv` avec progression) ; l'analyse de la
 mission en paliers (r35, `KeyPointsSkeleton`, pastille de palier différée, `useFlipRows` sur les points,
-sections de la synthèse à leur géométrie). Reste : le streaming des brouillons (visite 04).
+sections de la synthèse à leur géométrie) ; le streaming des brouillons (r36, `EmailDraftStream`,
+`draftParagraphs`). Les six scènes sont reportées ; restent les écarts notés scène par scène dans l'historique
+(décisions Valider / Écarter, vol du fichier, demande annotée, photo du face-à-face).
 Règles du report : les pièces du kit stageshow (`components/stageshow/kit`) ne vont **pas** dans l'app
 (elles sont des illustrations) ; on reprend leurs recettes avec les composants shadcn de l'établi (`Collapse`
 → `Collapsible`, `Count`/`Roll` → une petite animation de texte maison en transform/opacity, `Check` →
@@ -701,6 +712,11 @@ reste (couleurs, typographie, état de l'IA, mouvement, interdits) tient toujour
   et glissent quand l'ordre change. Dans la synthèse, les sections sont là dès le départ, en squelettes à la
   géométrie du contenu (pastille et ligne du niveau, lignes du résumé, puces des mots-clés, lignes « ? » des
   questions) ; une section résolue monte en fondu à sa place. Jamais de repli de texte pendant le flux.
+- **Brouillon d'e-mail qui s'écrit** (r36, `app/review/[id]/positioning/[positioningId]/components/EmailDraftStream.tsx`,
+  la visite 04 de la landing) : à la place de l'éditeur, la même géométrie (objet, boîte du corps) ; le squelette
+  « Rédaction du brouillon… » posé sur la boîte sort en 220 ms au premier mot ; chaque mot entre en fondu seul
+  (350 ms, opacité) à sa place, les paragraphes et les listes de l'e-mail respectés (`draftParagraphs`, pur et
+  testé) ; l'éditeur reprend la place à la fin de la branche. Rien en mouvement réduit.
 - Les icônes **guident** : en-têtes de panneau, entrées du menu, actions. Jamais en fond, jamais dans un carré
   coloré lumineux (interdit v1 maintenu).
 
