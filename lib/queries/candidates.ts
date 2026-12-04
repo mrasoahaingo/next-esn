@@ -112,3 +112,33 @@ export function useUploadCv() {
     },
   });
 }
+
+/**
+ * Relance l'extraction d'un CV depuis une liste (r31, colonne d'état) : le
+ * même `/api/extract` que la fiche, sans lire le flux (la liste se rafraîchit
+ * tant qu'un CV est en extraction) ; le corps de la réponse est vidé en arrière-plan
+ * pour ne pas couper le flux côté serveur.
+ */
+export function useRetryExtraction() {
+  const queryClient = useQueryClient();
+  const { orgId } = useAuth();
+
+  return useMutation({
+    mutationFn: async (candidateId: string) => {
+      const res = await fetch('/api/extract', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ candidateId }),
+      });
+      if (!res.ok) throw new Error('Impossible de relancer l’extraction');
+      void res.text().catch(() => undefined);
+      return res.headers.get('x-workflow-run-id');
+    },
+    onSettled: (_data, _error, candidateId) => {
+      const oid = orgId ?? '';
+      queryClient.invalidateQueries({ queryKey: queryKeys.candidates.detail(oid, candidateId) });
+      queryClient.invalidateQueries({ queryKey: queryKeys.candidates.list(oid) });
+      queryClient.invalidateQueries({ queryKey: queryKeys.dashboard.all(oid) });
+    },
+  });
+}

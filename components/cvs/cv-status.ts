@@ -57,3 +57,53 @@ export function isPositioningWorkflowRunning(status: string): boolean {
 export function positioningResetStatus(status: string): 'draft' | 'analyzed' {
   return status === 'analyzing' ? 'draft' : 'analyzed';
 }
+
+// ─── Piste d'état d'un CV (r31, « des scènes à l'établi ») ───────────────────
+/**
+ * Les trois étapes nommées qu'un CV traverse, comme la tuile « Suivi » et la
+ * fenêtre de suivi de la landing : Extraction → Relecture → Prêt. Chaque
+ * statut donne l'état de chaque étape (à venir, en cours, faite, en échec),
+ * un libellé, un ton et, quand il y a quelque chose à faire, une indication.
+ * Fonction pure, testée dans `cv-status.test.ts`.
+ */
+export type CvStepState = 'todo' | 'now' | 'done' | 'failed';
+export type CvStepKey = 'extraction' | 'review' | 'ready';
+
+export interface CvStep {
+  key: CvStepKey;
+  label: string;
+  state: CvStepState;
+}
+
+export interface CvTrack {
+  steps: readonly CvStep[];
+  /** Le mot de l'étape en cours, celui que l'on lit à côté des points. */
+  label: string;
+  tone: StatusTone;
+  /** Ce qu'il reste à faire, quand quelqu'un doit agir. */
+  hint?: string;
+}
+
+const STEP_LABELS: Record<CvStepKey, string> = { extraction: 'Extraction', review: 'Relecture', ready: 'Prêt' };
+
+function steps(a: CvStepState, b: CvStepState, c: CvStepState): CvStep[] {
+  return [
+    { key: 'extraction', label: STEP_LABELS.extraction, state: a },
+    { key: 'review', label: STEP_LABELS.review, state: b },
+    { key: 'ready', label: STEP_LABELS.ready, state: c },
+  ];
+}
+
+const CV_TRACK: Record<string, CvTrack> = {
+  uploaded: { steps: steps('todo', 'todo', 'todo'), label: 'Importé', tone: 'neutral', hint: 'Extraction à lancer' },
+  extracting: { steps: steps('now', 'todo', 'todo'), label: 'Extraction en cours', tone: 'info' },
+  reviewing: { steps: steps('done', 'now', 'todo'), label: 'En relecture', tone: 'warn', hint: 'Fiche à relire' },
+  ready: { steps: steps('done', 'done', 'done'), label: 'Prêt', tone: 'ok' },
+  generated: { steps: steps('done', 'done', 'done'), label: 'Généré', tone: 'ok' },
+  error: { steps: steps('failed', 'todo', 'todo'), label: 'Échec de l’extraction', tone: 'err' },
+};
+
+/** Piste d'un statut de CV ; un statut inconnu est traité comme « Importé ». */
+export function cvTrack(status: string): CvTrack {
+  return CV_TRACK[status] ?? CV_TRACK.uploaded;
+}

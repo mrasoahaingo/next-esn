@@ -155,6 +155,8 @@ défilement doux sur la landing). Seul **le logo** est commun aux deux mondes (v
    scènes de la page (héros, bento, visite, Bientôt) refilmées avec la gate de stageshow et corrigées (couches,
    filet plein du bouton inactif, hydratation d'EncryptedText). Prochaine étape demandée : **répercuter ces
    mini-interfaces dans le tableau de bord des CV et des missions** (voir « Des scènes à l'établi », plus bas).
+   **r31** (même jour, « commence par la colonne d'état des CV ») : première scène reportée dans l'établi, la
+   piste d'état des CV (`components/cvs/cv-step-track.tsx`, voir « Signes de vie » dans la seconde partie).
 
 Entre 4 et 5, deux tours de maquettes GPT Image 2.6 (`docs/media/esneo/propositions/`, images dans
 `.media/esneo/propositions/`), sans code :
@@ -443,7 +445,7 @@ composant par composant, sous le système de l'établi (jetons shadcn, pas de ve
 | Visite 04 (`email-stage.tsx`) | l'e-mail qui s'écrit mot à mot, « Brouillon à relire » | `/review/[id]/positioning/[positioningId]` (e-mails) | le streaming des brouillons (`Stream`), jamais un fondu de texte complet |
 | Bientôt « Prospection », « Assistant » | liste de prospects, fil d'assistant | hors périmètre (chantiers « Bientôt ») | aucun |
 
-Règles du report : les pièces du kit stageshow (`components/stageshow/kit`) ne vont **pas** dans l'app
+Fait : la colonne d'état des CV (r31, `CvStepTrack`). Règles du report : les pièces du kit stageshow (`components/stageshow/kit`) ne vont **pas** dans l'app
 (elles sont des illustrations) ; on reprend leurs recettes avec les composants shadcn de l'établi (`Collapse`
 → `Collapsible`, `Count`/`Roll` → une petite animation de texte maison en transform/opacity, `Check` →
 l'icône d'état existante). Les mots, les paliers et les statuts viennent déjà du code (`lib/schema.ts`) :
@@ -618,6 +620,14 @@ reste (couleurs, typographie, état de l'IA, mouvement, interdits) tient toujour
   pastilles de statut à point coloré (`components/app/status-badge.tsx` : `ok` / `warn` / `err` / `info` /
   `neutral`, `pulse` pour un travail en cours) ; compteurs à côté des titres et dans le menu ; dates relatives
   courtes (« il y a 2 h », « hier », « 21 mars »).
+- **Piste d'état d'un CV** (r31, `components/cvs/cv-step-track.tsx`, première scène reportée de la landing :
+  la tuile « Suivi » et la fenêtre de suivi) : trois points pour trois étapes nommées, Extraction → Relecture →
+  Prêt (à venir : vide ; en cours : anneau `primary` et point ; faite : coche `success` ; en échec : croix
+  `destructive`), le mot de l'étape à côté (`cvTrack()` dans `cv-status.ts`), qui monte en fondu en 220 ms quand
+  il change ; en échec, l'étape fautive (`getFrenchStepShortLabel`) et la cause sur la ligne du dessous, et
+  « Réessayer » sur la ligne (`useRetryExtraction`, le même `/api/extract` que la fiche). Elle remplace la
+  pastille pour les CV dans la liste `/cvs` (tableau et cartes) et dans « À reprendre » (compacte, sans bouton :
+  la ligne est un lien) ; la pastille reste pour les positionnements et le pipeline. Pas de pulsation.
 - Les icônes **guident** : en-têtes de panneau, entrées du menu, actions. Jamais en fond, jamais dans un carré
   coloré lumineux (interdit v1 maintenu).
 

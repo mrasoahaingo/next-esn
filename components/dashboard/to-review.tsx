@@ -3,6 +3,7 @@ import { CircleAlert, FileText } from 'lucide-react';
 import { InitialsAvatar } from '@/components/app/initials-avatar';
 import { Panel, PanelBody, PanelHeader } from '@/components/app/panel';
 import { StatusBadge } from '@/components/app/status-badge';
+import { CvStepTrack } from '@/components/cvs/cv-step-track';
 import { formatRelativeDate } from './dashboard-format';
 import type { ToReviewItem } from './dashboard-stats';
 
@@ -55,9 +56,12 @@ export function ToReview({ items }: { items: ToReviewItem[] }): React.JSX.Elemen
                         {item.reason} · {formatRelativeDate(item.created_at)}
                       </span>
                     </span>
-                    <StatusBadge tone={isError ? 'err' : 'warn'} pulse={!isError && item.reason === 'Extraction en cours'}>
-                      {isError ? 'Échec' : 'En cours'}
-                    </StatusBadge>
+                    {item.kind === 'cv' && item.status ? (
+                      /* r31 : la même piste d'état que la liste des CV (sans bouton : la ligne est un lien). */
+                      <CvStepTrack status={item.status} compact className="shrink-0" />
+                    ) : (
+                      <StatusBadge tone={isError ? 'err' : 'warn'}>{isError ? 'Échec' : 'En cours'}</StatusBadge>
+                    )}
                   </Link>
                 </li>
               );
