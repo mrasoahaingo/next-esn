@@ -52,6 +52,17 @@
   mask-image: linear-gradient(to bottom, #000 calc(100% - var(--eg-ss-fade)), transparent);
 }
 
+/* Les composants de l'app dans une scène (quick-261204-pej) : le kit remet
+ * les éléments à zéro hors couche (`:where(.ss-stage) :is(p, h3, ol, li,
+ * input…) { all: revert }`, kit/stage.css), la page aussi (`.eg :where(p…)`,
+ * `:where(.eg) button`, app/landing.css) ; les deux battent les classes
+ * Tailwind, qui sont en couche. Sous `.eg-app`, ces éléments rendent la main
+ * à la cascade en couches : les composants de l'app s'y dessinent comme dans
+ * l'app. */
+.eg-ss .eg-app :is(p, h1, h2, h3, h4, ol, ul, li, a, button, input, label, table, th, td) {
+  all: revert-layer;
+}
+
 /* Rejouer : sur la ligne de la légende, à droite, hors de l'interface ; une
  * cible de 44 px. Monté après l'hydratation (sans script, rien à rejouer),
  * absent quand le mouvement est réduit (la scène reste sur son poster). */
@@ -200,11 +211,13 @@
   margin: 0;
 }
 
-/* ─── Écran 1 : le CV se dépose, la fiche se remplit ───────────────────── */
-/* Gold « overlap » : la fenêtre en retrait en haut (la gouttière, 24 px) et
- * dans une colonne large à gauche (120 px), qui file à droite et en bas ; le
- * CV devant, à la gouttière, s'arrête à 24 px de la ligne de la barre
- * latérale (120 + 148) : il ne couvre que du remplissage. */
+/* ─── Écran 1 : le CV se dépose, la fiche s'extrait ─────────────────────── */
+/* Gold « overlap » : la coque en retrait en haut (la gouttière, 24 px) et
+ * dans une colonne large à gauche (120 px), qui file en bas ; le CV devant, à
+ * la gouttière, s'arrête à 24 px de la ligne de la barre latérale (120 +
+ * 128) : il ne couvre que du remplissage. Les couleurs de l'interface sont
+ * celles des composants de l'app (classes Tailwind dans le TSX) ; ce fichier
+ * ne pose que la géométrie et le mouvement. */
 .esx .ss-window {
   --eg-ss-bleed: 0px;
   top: 24px;
@@ -214,30 +227,28 @@
 }
 .esx-app {
   display: grid;
-  grid-template-columns: 148px minmax(0, 1fr);
+  grid-template-columns: 128px minmax(0, 1fr);
   min-height: 600px;
 }
 .esx-side__gap {
   height: 10px;
 }
-/* Ses lignes commencent sous le haut du CV et finissent avant son pied : la
- * carte les couvre toutes, aucun reste ne dépasse. */
 .esx-side {
   display: grid;
   align-content: start;
   gap: 12px;
-  padding: 52px 16px 18px;
+  padding: 36px 16px 18px;
   border-right: 1px solid var(--ss-line-faint);
   background: var(--ss-well);
 }
 .esx-cv {
   top: 104px;
   left: 24px;
-  width: 220px;
+  width: 200px;
   padding: 16px 16px 14px;
+  transition: opacity 0.3s ease;
 }
-/* Soulevé : une ombre plus forte en fondu, sans déplacer la feuille (le
- * fichier qui en part garde sa position de départ). */
+/* Soulevé : une ombre plus forte en fondu, sans déplacer la feuille. */
 .esx-cv::after {
   content: '';
   position: absolute;
@@ -282,21 +293,30 @@
 .esx-cv[data-fly] .esx-cv__file .esx-file__id {
   opacity: 0.4;
 }
-.esx-head {
-  justify-content: flex-start;
-  gap: 10px;
-}
-/* La carte du fichier a sa taille dès le départ. Vide, c'est la zone de
- * dépôt : son contour pointillé est un calque à sa taille finale, qui ne fait
- * que s'effacer ; le fichier qui approche l'allume (calque azur) et fait
- * sortir le libellé ; posé, il devient la ligne du fichier. */
-.esx-file {
-  position: relative;
+/* Deux pages dans la même coque : le tableau de bord sort, puis la fiche
+ * entre (sortie avant l'entrée). */
+.esx-pages {
   display: grid;
-  min-height: 60px;
-  padding: 12px;
-  border-radius: var(--ss-radius-lg);
+  align-content: start;
 }
+.esx-page {
+  grid-area: 1 / 1;
+  min-width: 0;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.18s ease,
+    visibility 0s linear 0.18s;
+}
+.esx-page[data-on] {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.32s ease 0.18s;
+}
+/* La zone de dépôt a sa taille dès le départ : son contour pointillé
+ * s'efface, l'allumage du survol, puis le remplissage du fichier posé (trois
+ * calques à sa taille) ; le libellé et la ligne du fichier partagent la même
+ * cellule. */
 .esx-file > .esx-file__edge,
 .esx-file > .esx-file__glow,
 .esx-file > .esx-file__fill {
@@ -306,29 +326,15 @@
   pointer-events: none;
   transition: opacity 0.26s ease;
 }
-.esx-file__edge {
-  outline: 1px dashed var(--ss-line);
-  outline-offset: -1px;
-}
-.esx-file__glow {
-  background: var(--ss-accent-soft);
-  outline: 1px dashed var(--ss-accent);
-  outline-offset: -1px;
-  opacity: 0;
-}
+.esx-file__glow,
 .esx-file__fill {
-  background: var(--ss-raised);
   opacity: 0;
 }
-.esx-file[data-over] .esx-file__edge {
-  opacity: 0;
-}
-.esx-file[data-over]:not([data-file]) .esx-file__glow {
-  opacity: 1;
-}
+.esx-file[data-over] .esx-file__edge,
 .esx-file[data-file] .esx-file__edge {
   opacity: 0;
 }
+.esx-file[data-over]:not([data-file]) .esx-file__glow,
 .esx-file[data-file] .esx-file__fill {
   opacity: 1;
 }
@@ -336,20 +342,10 @@
 .esx-file > .esx-file__row {
   position: relative;
   grid-area: 1 / 1;
+  min-width: 0;
 }
-/* L'icône de dépôt à la place de celle du fichier (centre à 18 px), sur un
- * pixel entier. */
 .esx-drop {
-  display: flex;
-  align-items: center;
-  gap: 18px;
-  color: var(--ss-text-faint);
-  font-size: 12px;
   transition: opacity 0.18s ease;
-}
-.esx-drop svg {
-  flex: none;
-  margin-left: 8px;
 }
 .esx-file[data-over] .esx-drop,
 .esx-file[data-file] .esx-drop {
@@ -362,52 +358,15 @@
 .esx-file:not([data-file]) .esx-file__row {
   visibility: hidden;
 }
-.esx-file__row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  min-width: 0;
-}
 /* L'identité du fichier est posée par le vol (même géométrie) : elle
  * apparaît d'un coup, quand le fichier qui vole disparaît. */
-.esx-file__id {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-  height: 32px;
-  font-size: 13px;
-  line-height: 1.4;
-}
 .esx-file__row .esx-file__id {
   opacity: 0;
 }
 .esx-file[data-file] .esx-file__row .esx-file__id {
   opacity: 1;
 }
-.esx-file__icon {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  border-radius: var(--ss-radius-md);
-  background: var(--ss-accent-soft);
-  color: var(--ss-accent-text);
-}
-.esx-file__name {
-  color: var(--ss-text-strong);
-  font-weight: 500;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
 .esx-file__meta {
-  color: var(--ss-text-faint);
-  font-size: 12px;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
   opacity: 0;
   transition: opacity 0.3s ease 0.12s;
 }
@@ -415,20 +374,17 @@
   opacity: 1;
 }
 .esx-file__meter {
-  position: absolute;
-  right: 12px;
-  bottom: 10px;
-  left: 54px;
-  height: 4px;
   opacity: 0;
-  transition: opacity 0.3s ease;
+  transition: opacity 0.22s ease;
 }
-.esx-file[data-file]:not([data-sent]) .esx-file__meter {
+.esx-file__meter[data-on] {
   opacity: 1;
 }
-/* Le fichier qui vole : sur le papier, une étiquette sombre pour se lire ;
- * pendant le dernier tiers du vol, il prend l'allure de la ligne où il se
- * pose (pas de changement d'allure à l'atterrissage). */
+.esx-file__gauge {
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+/* Le fichier qui vole : sur le papier, une étiquette pour se lire ; pendant
+ * le dernier tiers du vol, il prend l'allure de la ligne où il se pose. */
 .esx-ghost {
   position: relative;
   display: flex;
@@ -454,20 +410,66 @@
   overflow: visible;
   text-overflow: clip;
 }
-.esx-list {
-  margin-top: 18px;
+/* La fiche : le titre de page (22 px dans l'app, 18 dans la scène). */
+.esx-h1 {
+  height: 32px;
+  font-size: 18px;
 }
-.esx-row {
-  display: grid;
-  grid-template-columns: 100px minmax(0, 1fr) 16px;
-  align-items: center;
-  gap: 12px;
-  min-height: 40px;
-  border-top: 1px solid var(--ss-line-faint);
+/* L'avatar entre devant le nom, dès l'identité extraite. */
+.esx-avatar {
+  display: inline-flex;
+  width: 0;
+  margin-right: -10px;
+  overflow: hidden;
+  opacity: 0;
+  transition:
+    width 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    margin 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.24s ease 0.08s;
 }
-.esx-row__label {
-  color: var(--ss-text-faint);
-  font-size: 12px;
+.esx-avatar[data-on] {
+  width: 32px;
+  margin-right: 0;
+  opacity: 1;
+}
+.esx-saved,
+.esx-validate {
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+.esx-saved[data-on],
+.esx-validate[data-on] {
+  opacity: 1;
+}
+.esx-page--review {
+  position: relative;
+}
+.esx-validate {
+  position: absolute;
+  top: 0;
+  right: 0;
+}
+/* Les onglets défilent dans l'app sous md : ici ils filent sous le bord. */
+.esx-tabs {
+  overflow: hidden;
+}
+.esx-summary {
+  white-space: nowrap;
+}
+/* Les champs de l'identité : le squelette sort, puis la valeur. */
+.esx-fields .esx-sk {
+  transition: opacity var(--eg-ss-out) ease;
+}
+.esx-fields .esx-input {
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+.esx-fields[data-ready] .esx-sk {
+  opacity: 0;
+}
+.esx-fields[data-ready] .esx-input {
+  opacity: 1;
+  transition-delay: var(--eg-ss-out);
 }
 .esx-slot {
   position: relative;
@@ -506,35 +508,40 @@
   transition-delay: calc(var(--eg-ss-out) + var(--d, 0ms));
 }
 
-/* ─── Écran 2 : la fiche de mission, points clés classés ────────────────── */
+/* ─── Écran 2 : la page mission, l'analyse de la fiche ─────────────────── */
 /* Gold « panel-annotation » : le produit épinglé en haut à gauche (gouttière
- * 24 px), qui file par le bas, avec une marge droite de 44 px ; le panneau
- * de la demande, devant, à cheval sur ce bord droit, au-dessus de la marge
+ * 24 px), qui file par le bas, avec une marge droite de 88 px ; le papier de
+ * la demande, devant, à cheval sur ce bord droit, au-dessus de la marge
  * seulement, à la gouttière de droite. */
 .esm .ss-window {
   top: 24px;
   right: auto;
   bottom: -60px;
   left: 24px;
-  width: 400px;
+  width: 408px;
 }
 .esm .ss-window .eg-ss-body {
-  padding: 18px 96px 0 20px;
-}
-.esm .eg-ss-sub {
-  display: none;
-}
-.esm .eg-ss-head {
-  margin-bottom: 12px;
-}
-.esm .esm-point {
-  min-height: 36px;
+  padding: 16px 88px 0 16px;
 }
 .esm .ss-stage {
   --eg-ss-fade: 40px;
 }
+.esm-h1 {
+  font-size: 16px;
+  line-height: 24px;
+}
+.esm-ph {
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+.esm-point {
+  min-height: 36px;
+}
+.esm-relaunch {
+  white-space: nowrap;
+}
 .esm-mail {
-  top: 80px;
+  top: 92px;
   right: 24px;
   width: 184px;
   padding: 14px 16px 16px;
@@ -553,29 +560,6 @@
 }
 .esm-mail__body {
   margin-top: 8px !important;
-}
-/* La puce de la demande (compact seulement) : une ligne, même matière que
- * les documents, padding égal (11 px) sur les quatre côtés, à la hauteur de
- * la barre de titre. */
-.esm-chip {
-  position: absolute;
-  z-index: 3;
-  display: none;
-  align-items: center;
-  gap: 8px;
-  height: 38px;
-  margin: 0;
-  padding: 11px;
-  border-radius: 999px;
-  background: var(--ss-raised);
-  box-shadow: var(--ss-shadow-satellite);
-  color: var(--ss-text);
-  font-size: 11px;
-  line-height: 16px;
-  white-space: nowrap;
-}
-.esm-chip__kind {
-  color: var(--ss-text-faint);
 }
 /* Le passage d'où sort un point clé se marque quand le point arrive. */
 .esm-mail__src {
@@ -604,37 +588,7 @@
 .esm .ss-connector {
   --ss-accent: var(--ss-text-faint);
 }
-.esm-level {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  margin-bottom: 12px;
-  color: var(--ss-text-faint);
-  font-size: 12px;
-}
-.esm-level__value {
-  color: var(--ss-text-strong);
-  font-weight: 500;
-}
-.esm-label {
-  margin: 4px 0 2px;
-  color: var(--ss-text-faint);
-  font-size: 12px;
-}
-.esm-point {
-  display: grid;
-  grid-template-columns: 20px minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 10px;
-  min-height: 40px;
-  border-top: 1px solid var(--ss-line-faint);
-}
-.esm-point__rank {
-  color: var(--ss-text-faint);
-  font-family: var(--ss-mono);
-  font-size: 12px;
-}
-/* Le niveau : la pastille vide sort, puis le badge se pose. */
+/* Le palier : la pastille vide sort, puis la pastille de l'app se pose. */
 .esm-tier {
   display: grid;
   justify-items: end;
@@ -647,6 +601,7 @@
   transition: opacity var(--eg-ss-out) ease var(--d, 0ms);
 }
 .esm-tier__badge {
+  display: flex;
   opacity: 0;
   transition: opacity 0.28s ease;
 }
@@ -657,32 +612,42 @@
   opacity: 1;
   transition-delay: calc(var(--eg-ss-out) + var(--d, 0ms));
 }
-/* Bonus : le niveau le plus bas, en contour seulement. */
-.esm-tier[data-low] .ss-badge {
-  background: transparent;
-  box-shadow: inset 0 0 0 1px var(--ss-line);
-  color: var(--ss-text);
+/* Une section de la synthèse : son squelette sort, puis son contenu monte. */
+.esm-resolve {
+  display: grid;
+  align-items: center;
+  justify-items: start;
 }
-.esr-conf {
+.esm-resolve > * {
+  grid-area: 1 / 1;
+}
+.esm-resolve__sk {
+  transition: opacity var(--eg-ss-out) ease;
+}
+.esm-resolve__on {
   opacity: 0;
-  transition: opacity 0.28s ease;
+  translate: 0 3px;
+  transition:
+    opacity 0.3s ease,
+    translate 0.36s cubic-bezier(0.22, 1, 0.36, 1);
 }
-.esr-conf[data-on] {
+.esm-resolve[data-ready] > .esm-resolve__sk {
+  opacity: 0;
+}
+.esm-resolve[data-ready] > .esm-resolve__on {
   opacity: 1;
-}
-.esm-label--clarify {
-  margin-top: 16px;
+  translate: none;
+  transition-delay: var(--eg-ss-out);
 }
 
-/* ─── Écran 3 : trois profils classés par score ────────────────────────── */
-/* Gold « close-up » : la fenêtre, chrome compris, agrandie (--esr-k), à la
+/* ─── Écran 3 : la table des positionnements, triée par score ───────────── */
+/* Gold « close-up » : la coque, en-tête compris, agrandie (--esr-k), à la
  * gouttière en haut et à gauche (24 px, celle des écrans 1 et 2) ; la scène la
  * coupe à droite dans sa marge vide (--esr-cut) et au pied, à travers une
  * quatrième ligne de remplissage : on sent le zoom, rien d'utile n'est coupé. */
 .esr {
-  --esr-h: 56px;
-  --esr-cite: 24px;
-  --esr-k: 1.4;
+  --esr-h: 52px;
+  --esr-k: 1.2;
   --esr-in: 24px;
   --esr-cut: 40px;
 }
@@ -701,35 +666,35 @@
 }
 /* Le contenu s'arrête à 20 px (à l'échelle) du bord visible de la scène. */
 .esr .ss-window .eg-ss-body {
-  padding: 16px calc(20px + var(--esr-cut) / var(--esr-k)) 0 20px;
-}
-.esr .eg-ss-head {
-  margin-bottom: 10px;
+  padding: 16px calc(20px + var(--esr-cut) / var(--esr-k)) 0 16px;
 }
 .esr .ss-stage {
   --eg-ss-fade: 32px;
 }
+.esr-ph {
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
+/* Les colonnes de la table de l'app : Candidat, Score, Statut, Ajouté. */
+.esr-cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 112px 116px 92px;
+  gap: 12px;
+}
 .esr-list {
   position: relative;
-  height: calc(4 * var(--esr-h) + var(--esr-cite));
+  height: calc(4 * var(--esr-h));
 }
 /* Gold « reorder » : chaque ligne tient sa place par un transform. Celle qui
  * fait de la place part tout de suite et plus vite que la ligne soulevée :
- * elles se croisent en un éclair, jamais l'une cachée sous l'autre. Sous la
- * première place, la citation : les lignes suivantes descendent d'autant. */
+ * elles se croisent en un éclair, jamais l'une cachée sous l'autre. */
 .esr-slot {
   position: absolute;
   inset: 0 0 auto;
   z-index: 0;
-  /* Sur un calque pour de bon : le texte ne saute pas d'une fraction de pixel
-   * à l'arrivée du glissement. */
   will-change: transform;
-  transform: translateY(calc(var(--slot) * var(--esr-h) + var(--past, 0) * var(--esr-cite)));
+  transform: translateY(calc(var(--slot) * var(--esr-h)));
   transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
-}
-/* Place faite à la citation : un glissement plus lent, sans départ sec. */
-.esr-slot[data-past] {
-  transition: transform 0.5s cubic-bezier(0.65, 0, 0.35, 1);
 }
 .esr-slot[data-lifted] {
   z-index: 2;
@@ -737,23 +702,18 @@
 }
 .esr-row {
   position: relative;
-  display: grid;
-  grid-template-columns: 32px 128px minmax(0, 1fr) 40px;
-  align-items: center;
-  gap: 12px;
-  height: calc(var(--esr-h) - 4px);
-  padding: 0 12px;
-  border-radius: var(--ss-radius-lg);
+  height: var(--esr-h);
+  border-bottom: 1px solid var(--ss-line-faint);
   transition: scale 0.26s cubic-bezier(0.22, 1, 0.36, 1);
 }
-/* Fond et ombre de levée : deux calques en opacité. */
+/* La ligne déplacée se soulève : fond et ombre, deux calques en opacité. */
 .esr-row::before,
 .esr-row::after {
   content: '';
   position: absolute;
   inset: 0;
   z-index: -1;
-  border-radius: inherit;
+  border-radius: var(--ss-radius-md);
   opacity: 0;
   transition: opacity 0.26s ease;
 }
@@ -763,16 +723,12 @@
 .esr-row::after {
   box-shadow: var(--panel-lift);
 }
-.esr-row[data-top]::before,
 .esr-slot[data-lifted] .esr-row::before,
 .esr-slot[data-lifted] .esr-row::after {
   opacity: 1;
 }
 .esr-slot[data-lifted] .esr-row {
   scale: 1.02;
-}
-.esr-row {
-  will-change: transform;
 }
 .esr-row > * {
   position: relative;
@@ -784,98 +740,14 @@
 .esr-slot--filler .ss-bar:not(.esr-filler__sub) {
   display: block;
 }
-/* La citation : une ligne, alignée sur les noms, sous la première place. */
-.esr-cite {
-  position: absolute;
-  top: calc(var(--esr-h) - 4px);
-  right: 12px;
-  left: 56px;
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  margin: 0;
-  padding-left: 10px;
-  border-left: 2px solid var(--ss-accent);
-  font-size: 12px;
-  line-height: 1.5;
-  white-space: nowrap;
-  overflow: hidden;
-  opacity: 0;
-  transition: opacity 0.3s ease 0.12s;
-}
-.esr-cite[data-on] {
-  opacity: 1;
-}
-.esr-cite__label {
-  flex: none;
-  color: var(--ss-text-faint);
-}
-.esr-cite__text {
-  min-width: 0;
-  overflow: hidden;
-  color: var(--ss-text);
-  text-overflow: ellipsis;
-}
-/* Initiales sombres sur les pastilles du kit (7:1 au moins). */
-.esr-row .ss-avatar__initial {
-  color: var(--color-paper);
-}
-.esr-row__name {
-  color: var(--ss-text-strong);
-  font-weight: 500;
-  white-space: nowrap;
-}
-.esr-row__kind {
-  margin-top: 2px;
-  color: var(--ss-text-faint);
-  font-size: 12px;
-  white-space: nowrap;
-}
-.esr-row__meter {
-  display: block;
-  width: 100%;
-}
-/* La barre suit le chiffre : même durée, même courbe que Count. */
-.esr-row__meter .ss-meter__fill {
-  transition-duration: 0.7s;
-  transition-timing-function: cubic-bezier(0.3, 0.75, 0.1, 1);
-}
-.esr-row__score {
-  display: grid;
-  justify-items: end;
-  color: var(--ss-text-strong);
-  font-family: var(--ss-mono);
-  font-size: 15px;
-}
-.esr-row[data-top] .esr-row__score {
-  font-weight: 600;
-}
-.esr-row__score > * {
-  grid-area: 1 / 1;
-}
-/* Le tiret et le chiffre se croisent en fondu : la case n'est jamais vide. */
-.esr-row__pending {
-  color: var(--ss-text-faint);
-  transition: opacity 0.2s ease;
-}
-.esr-row__value {
-  opacity: 0;
-  transition: opacity 0.2s ease;
-}
-.esr-row__score[data-known] .esr-row__pending {
-  opacity: 0;
-}
-.esr-row__score[data-known] .esr-row__value {
-  opacity: 1;
-}
 
-/* ─── Écran 4 : l'e-mail au consultant s'écrit ─────────────────────────── */
+/* ─── Écran 4 : l'e-mail candidat s'écrit ───────────────────────────────── */
 /* Gold « stacked-cards » : une colonne à la gouttière de la série (24 px en
  * haut et sur les côtés), deux cartes à la même largeur, 12 px d'écart. Le
- * brouillon devant et en haut, le plus grand : c'est l'histoire. La photo,
- * une bande basse plus courte que lui, entière, cadrée sur les deux visages ;
- * sa mention passe dessous, hors de l'image : elle ne couvre aucun visage.
- * Rien ne file : la scène n'a pas de fondu. */
+ * panneau « E-mail candidat » devant et en haut, le plus grand : c'est
+ * l'histoire. La photo, une bande basse, entière, cadrée sur les deux
+ * visages ; sa mention passe dessous, hors de l'image. Rien ne file : la
+ * scène n'a pas de fondu. */
 .ese .ss-stage {
   mask-image: none;
 }
@@ -887,27 +759,9 @@
   display: grid;
   gap: 12px;
 }
-.ese-card {
-  position: relative;
-  padding: 14px 20px 18px;
-  border-radius: var(--ss-radius-lg);
-  background: var(--ss-surface);
-  box-shadow: var(--ss-shadow-card), inset 0 0 0 1px var(--ss-line);
-}
-.ese .ese-card__kind {
-  margin: 0;
-  padding: 0;
-  color: var(--ss-text-faint);
-  font-size: 12px;
-}
-.ese .eg-ss-body {
-  min-height: 0;
-  padding: 0;
-  background: transparent;
-}
 .ese-photo {
   position: relative;
-  height: 172px;
+  height: 160px;
   margin: 0;
   border-radius: var(--ss-radius-lg);
   background: var(--color-paper-2);
@@ -922,8 +776,6 @@
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  /* r26 : plus de voile laiteux sur toute la photo ; un fondu vers le papier
-   * au pied seulement. */
   background: linear-gradient(180deg, transparent 55%, var(--color-veil-mid) 100%);
 }
 .ese-photo .eg-credit {
@@ -934,83 +786,81 @@
   background: none;
   color: var(--color-muted);
 }
-.ese-field {
+.ese-busy {
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+.ese-busy[data-on] {
+  opacity: 1;
+}
+/* L'objet : le squelette sort, puis le champ. */
+.ese-subject {
   display: grid;
-  grid-template-columns: 52px minmax(0, 1fr);
-  gap: 8px;
-  align-items: baseline;
-  padding: 10px 0;
-  border-bottom: 1px solid var(--ss-line-faint);
 }
-.ese-field__label {
-  color: var(--ss-text-faint);
-  font-size: 12px;
+.ese-subject > * {
+  grid-area: 1 / 1;
 }
-.ese-field__value {
-  color: var(--ss-text-strong);
+.ese-subject__sk {
+  transition: opacity var(--eg-ss-out) ease;
+}
+.ese-subject__sk[data-off] {
+  opacity: 0;
+}
+.ese-subject__in {
+  visibility: hidden;
+}
+.ese-subject__in[data-on] {
+  visibility: visible;
+  animation: eg-ss-in 0.3s ease var(--eg-ss-out) both;
+}
+/* La barre de mise en forme s'ouvre (0fr → 1fr) quand l'éditeur remplace le brouillon. */
+.ese-tools {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.24s ease 0.08s;
+}
+.ese-tools[data-on] {
+  grid-template-rows: 1fr;
+  opacity: 1;
 }
 .ese-text {
   display: block;
-  padding-top: 14px;
-  color: var(--ss-text-strong);
-  font-size: 13px;
+  min-height: 96px;
   line-height: 1.55;
 }
-.ese-draft {
-  position: relative;
-}
 /* « Rédaction du brouillon… » et son squelette sortent entièrement avant le
- * premier mot (gold « ai-chat » : Thinking a disparu quand la réponse
- * arrive). */
+ * premier mot (gold « ai-chat »). */
 .ese-drafting {
-  position: absolute;
-  inset: 14px 0 auto;
-  display: grid;
-  gap: 10px;
-  color: var(--ss-text-faint);
   transition: opacity 0.22s ease;
 }
 .ese-draft[data-cleared] .ese-drafting {
   opacity: 0;
 }
-/* Les mots arrivent en fondu seul (le flou du kit retiré : opacité et
- * transform uniquement sur la landing). */
+/* Les mots arrivent en fondu seul (le flou du kit retiré). */
 .ese-text .ss-stream__w {
   filter: none;
 }
-.ese-foot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-top: 16px;
-  opacity: 0;
-  transition: opacity 0.3s ease;
-}
-.ese-foot[data-on] {
-  opacity: 1;
-}
 
 /* ─── Tailles : la scène prend la largeur de la colonne (Stage fluid) et une
- * hauteur fixe, la même au rendu serveur et après hydratation (CLS 0) ; les
- * écrans 1 et 2 y ajoutent la bande de leur feuille à partir de 40rem. Sous
+ * hauteur fixe, la même au rendu serveur et après hydratation (CLS 0). Sous
  * 30rem de colonne (téléphone, colonnes étroites à 1024), le dessin compact :
- * marges serrées, libellés plus courts, jauges retirées, hauteur propre. */
+ * marges serrées, colonnes secondaires retirées, hauteur propre. */
 .ss-fit.esx {
   height: 440px;
 }
 .ss-fit.esm {
-  height: 424px;
+  height: 576px;
 }
 .ss-fit.esr {
-  height: 456px;
+  height: 400px;
 }
 .ss-fit.ese {
-  height: 500px;
+  height: 520px;
 }
 @container tour (max-width: 30rem) {
-  /* Une fenêtre de bureau se lit en paysage : la part visible reste au moins
-   * aussi large que haute (hauteurs ≤ 352 pour une colonne ≥ 358). */
   .eg-ss .ss-stage {
     --eg-ss-fade: 32px;
   }
@@ -1020,90 +870,45 @@
   .eg-ss-body {
     padding: 14px calc(16px + var(--eg-ss-bleed)) 0 16px;
   }
-  .eg-ss-head {
-    margin-bottom: 10px;
-  }
-  .esm .eg-ss-sub,
-  .esr .eg-ss-sub,
-  .esm-label--clarify {
-    display: none;
-  }
-  .esx-file {
-    min-height: 52px;
-    padding: 8px;
-  }
-  .esx-file__meter {
-    right: 8px;
-    bottom: 8px;
-    left: 56px;
-  }
-  .esx-list {
-    margin-top: 12px;
-  }
-  .esx-row {
-    grid-template-columns: 92px minmax(0, 1fr) 16px;
-    min-height: 34px;
-  }
-  .esm-point {
-    min-height: 34px;
-  }
-  .esm-point--clarify {
-    margin-top: 8px;
-  }
-  .esr-row {
-    grid-template-columns: 32px minmax(0, 1fr) 40px;
-  }
-  .esr-row__meter {
-    display: none;
-  }
-  /* Écran 2 compact : la demande réduite à une puce (gold « corner-chip »)
-   * posée sur la barre de titre, chrome seul, à la gouttière en haut et à
-   * droite ; son premier passage se marque comme au bureau. La fenêtre garde
-   * ses coins et file par le bas ; le titre de la barre s'efface sous la puce. */
+  /* Écran 2 compact : la page seule, pleine largeur, ses coins gardés, qui
+   * file par le bas ; le papier de la demande est retiré (il couvrirait le
+   * fil d'Ariane). */
   .esm-mail {
     display: none;
   }
-  .esm-chip {
-    display: flex;
-    top: 22px;
-    right: 22px;
-  }
   .esm .ss-window {
     --eg-ss-bleed: 0px;
-    top: 22px;
+    top: 16px;
     right: 0;
     bottom: -40px;
     left: 0;
     width: auto;
   }
-  .esm .ss-window__title {
-    visibility: hidden;
-  }
   .esm .ss-window .eg-ss-body {
     padding: 14px 16px 0;
   }
-  /* Écran 3 compact : le même gros plan, un rien moins fort (1,25), à 12 px
-   * en haut et à gauche, coupé à droite et au pied. */
+  .esm-tabs {
+    gap: 16px;
+  }
+  /* Écran 3 compact : le même gros plan, un rien moins fort, à 12 px en haut
+   * et à gauche ; la table garde Candidat et Score (Statut et Ajouté
+   * disparaissent sous md dans l'app aussi). */
   .esr {
-    --esr-h: 52px;
-    --esr-cite: 22px;
-    --esr-k: 1.2;
+    --esr-k: 1.05;
     --esr-in: 12px;
-    --esr-cut: 28px;
+    --esr-cut: 24px;
   }
   .esr .ss-window .eg-ss-body {
     padding: 12px calc(12px + var(--esr-cut) / var(--esr-k)) 0 12px;
   }
-  .esr .eg-ss-title {
-    white-space: nowrap;
-  }
   .esr .ss-stage {
     --eg-ss-fade: 24px;
   }
-  .esr-cite {
-    left: 12px;
-    gap: 6px;
-    font-size: 10.5px;
+  .esr-cols {
+    grid-template-columns: minmax(0, 1fr) 112px;
+  }
+  .esr-wide {
+    display: none;
   }
   /* Écran 4 compact : la colonne à 16 px des bords, la bande plus basse. */
   .ese-stack {
@@ -1112,41 +917,33 @@
     left: 16px;
   }
   .ese-photo {
-    height: 136px;
+    height: 128px;
   }
   .ese-photo img {
     object-position: 42% 25%;
   }
-  .ese-card {
-    padding: 12px 16px 16px;
-  }
-  .ese .eg-ss-body {
-    padding: 0;
-  }
   .ss-fit.esm {
-    height: 372px;
+    height: 560px;
   }
   .ss-fit.esr {
-    height: 356px;
+    height: 330px;
   }
   .ss-fit.ese {
-    height: 496px;
+    height: 580px;
   }
 }
-/* Écran 1 compact (colonne sous 37,5rem : 1024, téléphone) : la fenêtre
- * pleine largeur, ses coins gardés, sans barre latérale, qui file par le bas ;
- * le CV réduit à sa puce de fichier (gold « corner-chip »), à cheval sur la
- * barre de titre, chrome seul : le fichier en part et vole jusqu'à la zone. */
+/* Écran 1 compact (colonne sous 37,5rem : 1024, téléphone) : la coque pleine
+ * largeur, ses coins gardés, sans barre latérale, qui file par le bas ; le CV
+ * réduit à sa puce de fichier (gold « corner-chip »), posée à droite de
+ * l'en-tête : le fichier en part et vole jusqu'à la zone ; quand la fiche
+ * s'ouvre, la puce s'efface (elle couvrirait le fil d'Ariane). */
 @container tour (max-width: 37.5rem) {
   .esx .ss-window {
     --eg-ss-bleed: 0px;
-    top: 22px;
+    top: 16px;
     right: 0;
     bottom: -40px;
     left: 0;
-  }
-  .esx .ss-window__title {
-    visibility: hidden;
   }
   .esx-app {
     grid-template-columns: minmax(0, 1fr);
@@ -1156,11 +953,14 @@
   }
   .esx-cv {
     top: 22px;
-    right: 22px;
+    right: 8px;
     left: auto;
     width: auto;
-    padding: 3px 12px 3px 3px;
+    padding: 2px 12px 2px 4px;
     border-radius: 999px;
+  }
+  .esx-cv[data-gone] {
+    opacity: 0;
   }
   .esx-cv__name,
   .esx-cv__role,
@@ -1175,29 +975,13 @@
   .esx .eg-ss-body {
     padding: 14px 16px 0;
   }
-  .esx .eg-ss-head {
-    margin-bottom: 10px;
-  }
-  .esx-row {
-    grid-template-columns: 92px minmax(0, 1fr) 16px;
-    min-height: 34px;
-  }
-  .esx-file {
-    min-height: 52px;
-    padding: 8px;
-  }
-  .esx-file__meter {
-    right: 8px;
-    bottom: 8px;
-    left: 50px;
-  }
-  .esx-list {
-    margin-top: 12px;
+  .esx-browse {
+    display: none;
   }
   .eg-ss .ss-stage {
     --eg-ss-fade: 32px;
   }
   .ss-fit.esx {
-    height: 368px;
+    height: 420px;
   }
 }

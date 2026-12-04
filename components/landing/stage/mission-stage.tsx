@@ -1,40 +1,51 @@
 'use client';
 
-import { MoreHorizontal } from 'lucide-react';
-import { Badge, Bar, Connector, Roll, Stage, Window, type Act } from '@/components/landing/stage/kit';
+import { ListChecks, RotateCcw, Sparkles } from 'lucide-react';
+import { Bar, Connector, Roll, Stage, type Act } from '@/components/landing/stage/kit';
+import { AppWindow } from '@/components/landing/stage/app-window';
+import { Panel, PanelHeader } from '@/components/app/panel';
+import { StatusBadge, type StatusTone } from '@/components/app/status-badge';
+import { Button } from '@/components/ui/button';
+import {
+  EXPERTISE_BAND_LABEL,
+  REQUIREMENT_TIER_LABEL,
+  REQUIREMENT_TIER_TONE,
+  missionHeaderDescription,
+  missionPageTitle,
+} from '@/components/missions/mission-format';
+import type { JobPostingRequirementTier } from '@/lib/schema';
 import { fr } from '@/components/site/fr';
 
 /**
- * Écran 2, composition « panneau sur le produit » (gold `panel-annotation`) :
- * la fiche de mission est le produit, épinglée en haut à gauche ; la demande
- * du client est l'outil, un panneau de papier plus petit, devant, à cheval
- * sur le bord droit de la fenêtre, au-dessus de sa marge (jamais de la
- * liste). Mouvement (golds « choreography » et « loading ») : le niveau roule,
- * les deux indispensables se résolvent ensemble (60 ms), puis le souhaité,
- * puis le bonus ; à chaque point, le passage de la demande d'où il sort se
- * marque. Une seule ligne, après coup, en encre neutre : du passage cité au
- * point qu'il a produit, par le sol vide. Le point à clarifier, en squelette
- * dès le départ, se résout en dernier. Compact : la demande réduite à une
- * puce posée sur la barre de titre, son premier passage marqué, sans ligne.
+ * Écran 2 (quick-261204-pej : fidèle à l'app). Composition « panneau sur le
+ * produit » (gold `panel-annotation`) : la page mission de l'app
+ * (`/positions/[id]`, onglet « Fiche et analyse ») épinglée en haut à gauche ;
+ * la demande du client, un papier plus petit, devant, à cheval sur sa marge
+ * droite. Mouvement : l'analyse de la fiche tourne (« En cours ») ; les points
+ * clés arrivent dans le panneau « Points clés et barème », chacun avec son
+ * palier (Bloquant, Indispensable, Important, Souhaitable : les tons de
+ * `mission-format.ts`), et le passage de la demande d'où il sort se marque ;
+ * une ligne, en encre neutre, relie le dernier passage à son palier. Puis la
+ * « Synthèse » : niveau attendu (« Senior », « 8 ans min. selon la fiche ») et
+ * « À clarifier avec le client ». Fin : l'en-tête dit le niveau, « Réanalyser
+ * la fiche ». Compact : la page seule. Poster = l'analyse terminée.
  */
-const POINTS: ReadonlyArray<{ text: string; tier: string; tone: 'accent' | 'neutral'; low?: boolean; sk: number }> = [
-  { text: 'Java et Spring Boot', tier: 'Indispensable', tone: 'accent', sk: 118 },
-  { text: 'Encadrement d’équipe', tier: 'Indispensable', tone: 'accent', sk: 132 },
-  { text: 'Kafka, événementiel', tier: 'Souhaité', tone: 'neutral', sk: 110 },
-  { text: 'Culture assurance', tier: 'Bonus', tone: 'neutral', low: true, sk: 104 },
+const MISSION = { title: 'Tech lead Java', company: 'Assureur IARD' };
+const POINTS: ReadonlyArray<{ text: string; tier: JobPostingRequirementTier; sk: number }> = [
+  { text: 'Java et Spring Boot', tier: 'hard_constraint', sk: 118 },
+  { text: 'Encadrement', tier: 'must_have', sk: 96 },
+  { text: 'Kafka, événementiel', tier: 'should_have', sk: 110 },
+  { text: 'Culture assurance', tier: 'nice_to_have', sk: 104 },
 ];
 
-type S = { level: boolean; points: number; tiers: number; link: boolean; clarify: boolean };
-const initial: S = { level: false, points: 0, tiers: 0, link: false, clarify: false };
-const poster: S = { level: true, points: POINTS.length, tiers: POINTS.length, link: true, clarify: true };
+type S = { points: number; tiers: number; link: boolean; level: boolean; clarify: boolean; done: boolean };
+const initial: S = { points: 0, tiers: 0, link: false, level: false, clarify: false, done: false };
+const poster: S = { points: POINTS.length, tiers: POINTS.length, link: true, level: true, clarify: true, done: true };
 
 async function script(a: Act<S>): Promise<void> {
-  await a.wait(700);
-  a.mark('level');
-  a.put({ level: true });
-  await a.wait(650);
+  await a.wait(800);
   a.mark('points');
-  // Les deux indispensables ensemble (le décalage de 60 ms est dans le CSS)
+  // Les deux premiers ensemble (le décalage de 60 ms est dans le CSS)
   a.put({ points: 2 });
   await a.wait(380);
   a.put({ tiers: 2 });
@@ -44,23 +55,30 @@ async function script(a: Act<S>): Promise<void> {
   a.put({ tiers: 3 });
   await a.wait(420);
   // Le dernier point et sa ligne ensemble : le passage s'allume, la ligne en
-  // part pendant que le point entre (la cause, puis l'effet, sans retard).
+  // part pendant que le point entre.
   a.mark('link');
   a.put({ points: 4, link: true });
   await a.wait(320);
   a.put({ tiers: 4 });
-  await a.wait(700);
+  await a.wait(600);
+  a.mark('level');
+  a.put({ level: true });
+  await a.wait(600);
   a.mark('clarify');
   a.put({ clarify: true });
-  await a.wait(2800);
+  await a.wait(600);
+  a.mark('done');
+  a.put({ done: true });
+  await a.wait(2600);
 }
 
-function Tier({ on, tone, low, children }: { on: boolean; tone: 'accent' | 'neutral' | 'warning'; low?: boolean; children: string }): React.JSX.Element {
+/** Le palier d'un point : la pastille vide sort, puis la pastille de l'app se pose. */
+function Tier({ on, tone, children }: { on: boolean; tone: StatusTone; children: string }): React.JSX.Element {
   return (
-    <span className="esm-tier" data-on={on || undefined} data-low={low || undefined}>
-      <Bar w={children.length * 6.4 + 18} h={20} r={10} tone={1} className="esm-tier__sk" />
+    <span className="esm-tier" data-on={on || undefined}>
+      <Bar w={children.length * 6.2 + 26} h={24} r={12} tone={1} className="esm-tier__sk" />
       <span className="esm-tier__badge">
-        <Badge tone={tone}>{children}</Badge>
+        <StatusBadge tone={tone}>{children}</StatusBadge>
       </span>
     </span>
   );
@@ -75,11 +93,21 @@ function Src({ on, target, children }: { on: boolean; target?: string; children:
   );
 }
 
+/** Une section du panneau « Synthèse » (`Section` de `mission-synthesis-panel.tsx`). */
+function Section({ title, children }: { title: string; children: React.ReactNode }): React.JSX.Element {
+  return (
+    <div className="flex flex-col gap-1.5 py-3">
+      <span className="text-xs font-semibold text-foreground">{title}</span>
+      {children}
+    </div>
+  );
+}
+
 export function MissionStage({ autoplay = false }: { autoplay?: boolean }): React.JSX.Element {
   return (
     <Stage<S>
       width={560}
-      height={424}
+      height={576}
       fluid
       initial={initial}
       poster={poster}
@@ -93,64 +121,127 @@ export function MissionStage({ autoplay = false }: { autoplay?: boolean }): Reac
         const panel = rect('mail');
         const src = rect('src-4');
         const tier = rect('tier-4');
-        // Compact : le panneau est en haut de la scène, et il n'y a pas de ligne.
-        const wide = panel.width > 0 && panel.y > 60;
+        // Compact : la demande est masquée, il n'y a pas de ligne.
+        const wide = panel.width > 0;
+        const running = !s.done;
         return (
           <>
-            <Window title="Fiche de mission" className="esm-win" toolbar={<MoreHorizontal size={16} aria-hidden />}>
+            <AppWindow path="/positions/mission" params={{ id: 'mission' }} className="esm-win">
               <div className="eg-ss-body">
-                <div className="eg-ss-head">
-                  <div>
-                    <div className="eg-ss-title">Tech lead Java</div>
-                    <div className="eg-ss-sub">Assureur IARD, La Défense · démarrage 6 janvier</div>
-                  </div>
+                <div className="esm-h1 font-display font-semibold tracking-[-0.03em] text-foreground">
+                  {missionPageTitle(MISSION)}
                 </div>
-                <div className="esm-level">
-                  <span>Niveau attendu</span>
-                  <span className="esm-level__value" data-on={s.level || undefined}>
-                    <Roll>{s.level ? 'Senior, 8 ans et plus' : 'Analyse en cours'}</Roll>
+                <div className="mt-0.5 text-sm text-muted-foreground">
+                  <Roll>
+                    {missionHeaderDescription({ phase: s.done ? 'done' : 'running', band: 'senior', statedLevel: null })}
+                  </Roll>
+                </div>
+
+                {/* Les onglets de la page mission (`TabsList variant="line"` dans un panneau). */}
+                <Panel className="esm-tabs mt-3 flex-row gap-5 px-4">
+                  <span className="relative inline-flex h-10 items-center text-sm font-medium text-foreground">
+                    Fiche et analyse
+                    <span className="absolute inset-x-0 bottom-0 h-0.5 bg-primary" aria-hidden />
                   </span>
-                </div>
-                <div className="esm-label">Points clés, par importance</div>
-                {POINTS.map((p, i) => (
-                  <div
-                    key={p.text}
-                    className="esm-point"
-                    data-ready={s.points > i || undefined}
-                    style={{ ['--d' as string]: `${i === 1 ? 60 : 0}ms` }}
-                  >
-                    <span className="esm-point__rank">{i + 1}</span>
-                    <span className="esx-slot">
-                      <Bar w={p.sk} h={8} r={4} tone={2} className="esx-sk" />
-                      <span className="esm-point__text">{p.text}</span>
-                    </span>
-                    <span data-target={`tier-${i + 1}`}>
-                      <Tier on={s.tiers > i} tone={p.tone} low={p.low}>
-                        {p.tier}
-                      </Tier>
-                    </span>
-                  </div>
-                ))}
-                {/* Le point à clarifier a sa place dès le départ, en squelette. */}
-                <div className="esm-label esm-label--clarify">À clarifier avant de répondre</div>
-                <div className="esm-point esm-point--clarify" data-ready={s.clarify || undefined}>
-                  <span className="esm-point__rank">?</span>
-                  <span className="esx-slot">
-                    <Bar w={140} h={8} r={4} tone={2} className="esx-sk" />
-                    <span className="esm-point__text">{fr('Télétravail : non précisé')}</span>
+                  <span className="inline-flex h-10 items-center gap-1.5 text-sm font-medium text-foreground/60">
+                    Positionnements
+                    <span className="rounded-md bg-muted px-1.5 py-0.5 font-mono text-xs tabular-nums text-muted-foreground">0</span>
                   </span>
-                  <Tier on={s.clarify} tone="warning">
-                    À clarifier
-                  </Tier>
-                </div>
+                </Panel>
+
+                <Panel className="mt-3">
+                  <PanelHeader
+                    as="h3"
+                    icon={ListChecks}
+                    title="Points clés et barème"
+                    count={s.points > 0 ? s.points : undefined}
+                    className="esm-ph"
+                    actions={
+                      running ? (
+                        <StatusBadge tone="info" pulse>
+                          En cours
+                        </StatusBadge>
+                      ) : undefined
+                    }
+                  />
+                  <div className="divide-y divide-border">
+                    {POINTS.map((p, i) => (
+                      <div
+                        key={p.text}
+                        className="esm-point flex items-center gap-2 px-4"
+                        data-ready={s.points > i || undefined}
+                        style={{ ['--d' as string]: `${i === 1 ? 60 : 0}ms` }}
+                      >
+                        <span className="esx-slot min-w-0 flex-1">
+                          <Bar w={p.sk} h={8} r={4} tone={2} className="esx-sk" />
+                          <span className="esm-point__text text-sm font-medium text-foreground">{p.text}</span>
+                        </span>
+                        <span className="font-mono text-xs tabular-nums text-muted-foreground">#{i + 1}</span>
+                        <span data-target={`tier-${i + 1}`}>
+                          <Tier on={s.tiers > i} tone={REQUIREMENT_TIER_TONE[p.tier]}>
+                            {REQUIREMENT_TIER_LABEL[p.tier]}
+                          </Tier>
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </Panel>
+
+                <Panel className="mt-3">
+                  <PanelHeader
+                    as="h3"
+                    icon={Sparkles}
+                    title="Synthèse"
+                    className="esm-ph"
+                    actions={
+                      running ? (
+                        <StatusBadge tone="info" pulse>
+                          En cours
+                        </StatusBadge>
+                      ) : (
+                        <Button variant="outline" size="sm" nativeButton={false} render={<span />} className="esm-relaunch pointer-events-none">
+                          <RotateCcw data-icon="inline-start" />
+                          Réanalyser la fiche
+                        </Button>
+                      )
+                    }
+                  />
+                  <div className="divide-y divide-border px-4">
+                    <Section title="Niveau attendu">
+                      <span className="esm-resolve" data-ready={s.level || undefined}>
+                        <span className="esm-resolve__sk flex items-center gap-1.5" aria-hidden>
+                          <Bar w={64} h={20} r={10} tone={1} />
+                          <Bar w={120} h={10} r={5} tone={2} />
+                        </span>
+                        <span className="esm-resolve__on flex items-center gap-1.5">
+                          <StatusBadge tone="info">{EXPERTISE_BAND_LABEL.senior}</StatusBadge>
+                          <span className="font-mono text-xs tabular-nums text-muted-foreground">{fr('8 ans min. selon la fiche')}</span>
+                        </span>
+                      </span>
+                    </Section>
+                    <Section title="À clarifier avec le client">
+                      <span className="flex gap-2 text-sm text-foreground">
+                        <span className="w-3 shrink-0 font-mono text-xs leading-5 text-muted-foreground" aria-hidden>
+                          ?
+                        </span>
+                        <span className="esm-resolve min-w-0" data-ready={s.clarify || undefined}>
+                          <span className="esm-resolve__sk flex items-center" aria-hidden>
+                            <Bar w={150} h={10} r={5} tone={2} />
+                          </span>
+                          <span className="esm-resolve__on min-w-0">{fr('Télétravail : non précisé')}</span>
+                        </span>
+                      </span>
+                    </Section>
+                  </div>
+                </Panel>
               </div>
-            </Window>
+            </AppWindow>
             {/* La demande du client : du papier, devant, sur la marge droite. */}
             <section className="esm-mail" data-target="mail" aria-hidden>
               <p className="esm-mail__kind">Demande du client</p>
               <p className="esm-mail__subject">{fr('Objet : Tech lead Java H/F, démarrage le 6 janvier')}</p>
               <p className="esm-mail__body">
-                <Src on={s.points > 0}>Java et Spring Boot</Src>
+                <Src on={s.points > 0}>Java et Spring Boot exigés</Src>
                 {', pour '}
                 <Src on={s.points > 1}>encadrer une équipe</Src>
                 {' de 5. '}
@@ -162,12 +253,6 @@ export function MissionStage({ autoplay = false }: { autoplay?: boolean }): Reac
                 {' en plus.'}
               </p>
             </section>
-            {/* Compact : la demande réduite à une puce posée sur la barre de titre
-                (chrome seul) ; son premier passage se marque comme au bureau. */}
-            <p className="esm-chip" aria-hidden>
-              <span className="esm-chip__kind">Demande du client</span>
-              <Src on={s.points > 0}>Java et Spring Boot</Src>
-            </p>
             {wide && tier.width > 0 && (
               <Connector
                 show={s.link}
