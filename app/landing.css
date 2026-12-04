@@ -583,8 +583,17 @@ html:has(.eg-landing) {
 /* Inactif : une surface calme et lisible, pas un bouton azur délavé. */
 .eg-btn--primary[aria-disabled='true']:not([data-loading='true']) {
   background: oklch(100% 0 0 / 0.6);
-  border: 1px dashed var(--color-accent-edge);
+  /* r30 (stageshow, « dashed edge resizes ») : un filet plein, le pointillé
+   * rampait quand le compteur changeait la largeur du bouton. */
+  border: 1px solid var(--color-accent-edge);
   color: var(--color-accent-text);
+}
+/* r30 (stageshow, « steps in its box ») : ce que la citation dépliée déplace
+ * par la mise en page garde une couche, le texte ne saute plus au pixel. */
+.eg-hero__window .eg-chip,
+.eg-hero__window .eg-ctl,
+.eg-review__foot .eg-btn {
+  will-change: transform;
 }
 .eg-btn__count {
   display: none;
@@ -593,6 +602,7 @@ html:has(.eg-landing) {
   border-left: 1px solid var(--glass-line-strong);
   font-family: var(--font-mono);
   font-size: var(--text-2xs);
+  line-height: 1.35;
   font-variant-numeric: tabular-nums;
 }
 @media (min-width: 23rem) {
@@ -3000,6 +3010,16 @@ html:has(.eg-landing) {
   opacity: 0.45;
   -webkit-mask-image: var(--mask-fade-top);
   mask-image: var(--mask-fade-top);
+}
+/* r30 : la mini-interface est une scène stageshow (prospects, assistant) :
+ * posée en haut de la carte, lisible, fondue à son propre pied. */
+.eg-frost__ui--scene {
+  display: block;
+  align-content: start;
+  margin: 1rem 1rem 0;
+  opacity: 1;
+  -webkit-mask-image: none;
+  mask-image: none;
 }
 /* Plus de givre : la vitre ne recouvre rien d'utile ici. */
 .eg-frost__pane {

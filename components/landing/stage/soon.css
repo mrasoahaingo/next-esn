@@ -1,0 +1,186 @@
+/* Les deux scènes des cartes « Bientôt » (r30, stageshow) : prospects (.esp)
+ * et assistant (.esa). Même matière que les tuiles du bento : la scène est
+ * fluide, la carte donne la largeur, la hauteur est fixe ici (CLS 0), le
+ * contenu se fond au pied (fondu de la scène, stage.css). Rien hors des
+ * jetons du kit ; les pièces du kit gardent leur géométrie. */
+.eg-frost__ui > .ss-fit {
+  display: block;
+  width: 100%;
+  height: 300px;
+}
+.eg-frost--prospect .eg-frost__ui > .ss-fit {
+  height: 248px;
+}
+.eg-frost .eg-ss .ss-stage {
+  --eg-ss-fade: 40px;
+}
+
+/* ─── Prospects ───────────────────────────────────────────────────────── */
+.esp-list {
+  display: flex;
+  flex-direction: column;
+  padding: 4px 12px 0;
+}
+.esp-item {
+  display: flex;
+  flex-direction: column;
+}
+.esp-item + .esp-item {
+  margin-top: 4px;
+}
+.esp-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px 2px 8px;
+}
+.esp-head__title {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--ss-text-strong);
+}
+.esp-row {
+  border-radius: var(--ss-radius-md);
+  background: var(--ss-surface);
+  box-shadow: var(--ss-shadow-card);
+}
+.esp-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 16px;
+  font-size: 11px;
+  line-height: 16px;
+  color: var(--ss-text);
+  white-space: nowrap;
+}
+.esp-state[data-ready] {
+  color: var(--ss-success-text);
+}
+/* Le brouillon sous la première ligne : la même carte, en retrait de l'avatar. */
+.esp-draft {
+  display: grid;
+  gap: 2px;
+  margin: 2px 0 2px 48px;
+  padding: 8px 10px;
+  border-radius: var(--ss-radius-sm);
+  background: var(--ss-accent-soft);
+}
+.esp-draft__kind {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--ss-accent-text);
+}
+.esp-draft__text {
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--ss-text-strong);
+}
+
+/* ─── Assistant ───────────────────────────────────────────────────────── */
+.esa-body {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  height: 100%;
+  gap: 8px;
+  padding: 4px 0 0;
+}
+.esa-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px 12px 0;
+}
+.esa-head__app {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--ss-text-strong);
+}
+.esa-head__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.esa-head__mcp {
+  padding: 1px 6px;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1px var(--ss-line);
+  font-family: var(--ss-mono);
+  font-size: 9.5px;
+  color: var(--ss-text-faint);
+}
+/* Le fil : une colonne, le plus récent en bas (gold ai-chat). */
+.esa-thread {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 10px;
+  min-height: 0;
+  padding: 0 12px;
+  overflow: hidden;
+  font-size: 12px;
+}
+.esa-past {
+  display: grid;
+  gap: 6px;
+}
+.esa-past__q {
+  justify-self: end;
+  margin-bottom: 4px;
+}
+/* La question de la personne : une bulle calme à droite, teinte azur-lavande. */
+.esa-q {
+  justify-self: end;
+  align-self: flex-end;
+  max-width: 86%;
+  margin-left: auto;
+  padding: 6px 11px;
+  border-radius: 14px;
+  background: var(--color-paper-4);
+  color: var(--ss-text-strong);
+  line-height: 1.45;
+}
+.esa-thinking {
+  display: block;
+  padding: 4px 0;
+  font-size: 11.5px;
+  color: var(--ss-text-faint);
+}
+.esa-a {
+  display: grid;
+  gap: 8px;
+  padding: 4px 0 6px;
+}
+.esa-stream {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--ss-text-strong);
+}
+.esa-sources {
+  display: flex;
+  will-change: transform;
+  opacity: 0;
+  transform: translateY(4px);
+  transition:
+    opacity 0.3s ease,
+    transform 0.3s ease;
+}
+.esa-sources[data-on] {
+  opacity: 1;
+  transform: none;
+}
+.esa-source {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--ss-raised);
+  box-shadow: inset 0 0 0 1px var(--ss-line-faint);
+  font-size: 10.5px;
+  color: var(--ss-text);
+}
+.esa-composer {
+  margin: 0 12px 12px;
+}

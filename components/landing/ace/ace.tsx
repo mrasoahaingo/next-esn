@@ -9,7 +9,6 @@ import { BackgroundGradient } from '@/components/ui/background-gradient';
 import { BentoGrid, BentoGridItem } from '@/components/ui/bento-grid';
 import { CardBody, CardContainer, CardItem } from '@/components/ui/3d-card';
 import { HoverEffect } from '@/components/ui/card-hover-effect';
-import { CardStack } from '@/components/ui/card-stack';
 import { EncryptedText } from '@/components/ui/encrypted-text';
 import { EvervaultCard } from '@/components/ui/evervault-card';
 import { FlipWords } from '@/components/ui/flip-words';
@@ -18,14 +17,12 @@ import { Highlight } from '@/components/ui/hero-highlight';
 import { InfiniteMovingCards } from '@/components/ui/infinite-moving-cards';
 import { LiquidGlass } from '@/components/ui/liquid-glass';
 import { MagneticButton } from '@/components/ui/magnetic-button';
-import { Meteors } from '@/components/ui/meteors';
 import { SparklesCore } from '@/components/ui/sparkles';
 import { Spotlight } from '@/components/ui/spotlight';
 import { StickyBanner } from '@/components/ui/sticky-banner';
 import { TextGenerateEffect } from '@/components/ui/text-generate-effect';
 import { Tooltip } from '@/components/ui/tooltip-card';
 import { TracingBeam } from '@/components/ui/tracing-beam';
-import { TypewriterEffectSmooth } from '@/components/ui/typewriter-effect';
 import WorldMap from '@/components/ui/world-map';
 import './ace.css';
 
@@ -249,41 +246,6 @@ export function FactsBoard(): React.JSX.Element {
       </BentoGrid>
     </TracingBeam>
   );
-}
-
-/* ─── Bientôt ─────────────────────────────────────────────────────────── */
-
-const PROSPECTS = [
-  { id: 0, name: 'Directrice des achats IT', designation: 'Assureur, La Défense', content: <span className="eg-mini-chip">À contacter</span> },
-  { id: 1, name: 'Responsable delivery', designation: 'Banque de détail, Lyon', content: <span className="eg-mini-chip">Message prêt</span> },
-  { id: 2, name: 'CTO', designation: 'Éditeur SaaS, Nantes', content: <span className="eg-mini-chip">À relire</span> },
-];
-
-/** Les prospects fictifs en pile qui tourne (card-stack). */
-export function ProspectStack(): React.JSX.Element {
-  return (
-    <div className="eg-prospects" aria-hidden>
-      <CardStack items={PROSPECTS.map((p) => ({ ...p, designation: fr(p.designation) }))} offset={8} scaleFactor={0.05} />
-    </div>
-  );
-}
-
-/** La question à l'assistant se tape sous les yeux (typewriter-effect). */
-export function ClaudeAsk(): React.JSX.Element {
-  return (
-    <span className="eg-chat eg-chat--ask eg-chat--type">
-      <TypewriterEffectSmooth
-        words={[{ text: 'Positionnements' }, { text: 'de' }, { text: fr('Camille ?') }]}
-        className="eg-type"
-        cursorClassName="eg-type__cursor"
-      />
-    </span>
-  );
-}
-
-/** Quelques météores azur traversent la carte (meteors). */
-export function ClaudeMeteors(): React.JSX.Element {
-  return <Meteors number={9} className="eg-meteor" />;
 }
 
 /* ─── Pied de page ────────────────────────────────────────────────────── */

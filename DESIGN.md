@@ -147,6 +147,14 @@ défilement doux sur la landing). Seul **le logo** est commun aux deux mondes (v
    fenêtre), un backdrop-filter sur la puce du héros (liquid-glass, Chromium ; verre simple ailleurs), quelques
    jumeaux hex des jetons là où un `var()` est impossible (SVG en data-URI, canvas, dotted-map). tsparticles en
    v3 (API attendue par sparkles/cover). Le héros sous 64rem grandit avec son contenu (un écran au moins).
+   **r30** (même jour, « enlève tous les effets sur la section finale, et travaille les mini-interfaces animées
+   avec stageshow ») : la section finale revient à r28 (aurora, cover, moving-border retirés) ; les deux cartes
+   « Bientôt » deviennent des scènes stageshow (`components/landing/stage/prospect-stage.tsx`,
+   `assistant-stage.tsx`, `soon.css`, note dans `stage/REHEARSAL.md`), à la place des pièces Aceternity
+   card-stack, typewriter et meteors : la mini-interface d'une carte est une scène, pas un effet ; toutes les
+   scènes de la page (héros, bento, visite, Bientôt) refilmées avec la gate de stageshow et corrigées (couches,
+   filet plein du bouton inactif, hydratation d'EncryptedText). Prochaine étape demandée : **répercuter ces
+   mini-interfaces dans le tableau de bord des CV et des missions** (voir « Des scènes à l'établi », plus bas).
 
 Entre 4 et 5, deux tours de maquettes GPT Image 2.6 (`docs/media/esneo/propositions/`, images dans
 `.media/esneo/propositions/`), sans code :
@@ -416,6 +424,31 @@ macrostructure **Workbench** pour les pages de l'app. Les trois premiers écrans
 `/review/[id]`, `/review/[id]/positioning` et `/review/[id]/positioning/[positioningId]`. La règle de diversification
 de Hallmark est **inversée** ici : les pages d'une même app partagent tout (thème, type, voix des boutons) et ne
 varient que par la composition de leur établi.
+
+## Des scènes à l'établi (r30, à faire)
+
+Décision utilisateur du 2026-12-04 : les mini-interfaces animées de la landing (scènes stageshow) sont
+la référence visuelle que les écrans CV et missions du produit doivent rejoindre. Le passage se fait
+composant par composant, sous le système de l'établi (jetons shadcn, pas de verre), en reprenant la
+**composition, la hiérarchie et le mouvement** des scènes, pas leur décor :
+
+| Scène (landing) | Ce qu'elle montre | Écran du produit | Composant à faire évoluer |
+|---|---|---|---|
+| Héros (`hero-review.tsx`) | la relecture point par point : puce de statut, citation du CV dépliable, Valider / Écarter, compteur « n/3 relus », bouton verrouillé tant que tout n'est pas relu | `/review/[id]/positioning/[positioningId]` | la liste des points du positionnement (`components/positioning/*`) : mêmes puces, même citation dépliée (`Collapse`), même pied avec compteur et bouton |
+| Bento « Score » | points clés par palier (indispensable, attendu, souhaité), statut fort / partiel / manquant, score qui roule, confiance | tableau de bord `/dashboard` (ScoreDistributionChart, RecentPositionings) et `/positions/[id]` (MissionPositioningsTable) | une cellule « score + confiance » commune, le chiffre qui roule (`Count`) à l'arrivée des données |
+| Bento « Suivi » et fenêtre de suivi (`status-window.tsx`) | Extraction, Analyse, Rédaction avec `Check` pending → fait, le libellé qui roule, « Réessayer » sur la ligne en échec | `/cvs` (CvsTable, CvPipeline) et `/dashboard` (ToReview) | la colonne d'état des CV : mêmes trois étapes nommées, même coche, le bouton Réessayer sur la ligne |
+| Visite 01 (`extract-stage.tsx`) | le fichier déposé qui vole vers la zone, les rubriques qui se résolvent de haut en bas | `/cvs` (CvDropzone), `/review/[id]` | la zone de dépôt et le squelette de la fiche à la géométrie du contenu (gold `loading`) |
+| Visite 02 (`mission-stage.tsx`) | niveau attendu dans sa case, points clés classés par importance, « À clarifier » | `/positions/[id]` (MissionJobAnalysis, JobDescriptionPanel) | l'analyse de la mission : paliers en pastilles, points qui se résolvent par importance |
+| Visite 03 (`ranking-stage.tsx`) | profils reclassés une ligne à la fois, score roulant, citation sous la première place | `/positions/[id]` (MissionPositioningsTable) | le reclassement animé par transform au changement des scores |
+| Visite 04 (`email-stage.tsx`) | l'e-mail qui s'écrit mot à mot, « Brouillon à relire » | `/review/[id]/positioning/[positioningId]` (e-mails) | le streaming des brouillons (`Stream`), jamais un fondu de texte complet |
+| Bientôt « Prospection », « Assistant » | liste de prospects, fil d'assistant | hors périmètre (chantiers « Bientôt ») | aucun |
+
+Règles du report : les pièces du kit stageshow (`components/stageshow/kit`) ne vont **pas** dans l'app
+(elles sont des illustrations) ; on reprend leurs recettes avec les composants shadcn de l'établi (`Collapse`
+→ `Collapsible`, `Count`/`Roll` → une petite animation de texte maison en transform/opacity, `Check` →
+l'icône d'état existante). Les mots, les paliers et les statuts viennent déjà du code (`lib/schema.ts`) :
+rien à inventer. Ordre proposé : la colonne d'état des CV (le cœur de la valeur « feedback fiable »), puis
+la relecture point par point, puis les scores et le reclassement des missions.
 
 ## Thèse
 

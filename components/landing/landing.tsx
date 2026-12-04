@@ -16,9 +16,9 @@ import { HoverBorderGradient } from '@/components/ui/hover-border-gradient';
 import { PointerHighlight } from '@/components/ui/pointer-highlight';
 import { WobbleCard } from '@/components/ui/wobble-card';
 import { HeroHighlight } from '@/components/ui/hero-highlight';
+import { ProspectStage } from '@/components/landing/stage/prospect-stage';
+import { AssistantStage } from '@/components/landing/stage/assistant-stage';
 import {
-  ClaudeAsk,
-  ClaudeMeteors,
   FactsBoard,
   FooterDock,
   FooterSparkles,
@@ -28,7 +28,6 @@ import {
   HeroQuiet,
   HeroSpot,
   HeroTitle,
-  ProspectStack,
   RubricMarquee,
   StatusHalo,
   TrustClaims,
@@ -269,9 +268,9 @@ export function Landing(): React.JSX.Element {
             <div className="eg-soon__grid">
               {/* r28 : les deux cartes suivent le pointeur, leur contenu part en sens inverse (Aceternity wobble-card). */}
               <WobbleCard as="article" containerClassName="eg-frost eg-frost--prospect" className="eg-frost__inner" aria-labelledby="eg-soon-1">
-                <div className="eg-frost__ui" aria-hidden>
-                  {/* r29 : les prospects en pile qui tourne (card-stack). */}
-                  <ProspectStack />
+                <div className="eg-frost__ui eg-frost__ui--scene" aria-hidden>
+                  {/* r30 : scène stageshow (components/landing/stage/prospect-stage.tsx). */}
+                  <ProspectStage />
                 </div>
                 <div className="eg-frost__pane" aria-hidden />
                 <div className="eg-frost__body">
@@ -288,18 +287,11 @@ export function Landing(): React.JSX.Element {
               </WobbleCard>
 
               <WobbleCard as="article" containerClassName="eg-frost eg-frost--claude" className="eg-frost__inner" aria-labelledby="eg-soon-2">
-                <div className="eg-frost__ui eg-frost__ui--link" aria-hidden>
-                  <span className="eg-link-node">Claude</span>
-                  <span className="eg-link-line">
-                    <span className="eg-link-label">MCP</span>
-                  </span>
-                  <span className="eg-link-node eg-link-node--esneo">esneo</span>
-                  {/* r29 : la question se tape (typewriter-effect). */}
-                  <ClaudeAsk />
-                  <span className="eg-chat">{fr('Un en cours : Tech lead Java, 84/100, CV adapté à relire.')}</span>
+                <div className="eg-frost__ui eg-frost__ui--scene" aria-hidden>
+                  {/* r30 : scène stageshow (components/landing/stage/assistant-stage.tsx). */}
+                  <AssistantStage />
                 </div>
                 <div className="eg-frost__pane" aria-hidden />
-                <ClaudeMeteors />
                 <div className="eg-frost__body">
                   <span className="eg-soon-tag">Bientôt</span>
                   <h3 id="eg-soon-2" className="eg-h3">

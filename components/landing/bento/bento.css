@@ -481,3 +481,13 @@
 .bt .ss-stage[data-rewind] > * {
   opacity: 0;
 }
+
+/* r30 (stageshow, « steps in its box », « lands on a transform ») : les objets
+ * que le retour au départ ou un Roll déplacent gardent une couche. */
+.bt-step,
+.bt-sheet__band,
+.bt-mail,
+.bt-mail__state,
+.bt-score__conf {
+  will-change: transform;
+}

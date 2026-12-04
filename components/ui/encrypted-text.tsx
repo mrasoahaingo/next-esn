@@ -1,6 +1,8 @@
 /* eslint-disable react-hooks/refs -- composant Aceternity (registre @aceternity), gardé proche de l'original ; voir DESIGN.md r29 */
 "use client";
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState, useSyncExternalStore } from "react";
+
+const noop = (): (() => void) => () => {};
 import { motion, useInView } from "motion/react";
 import { cn } from "@/lib/utils";
 
@@ -125,6 +127,10 @@ export const EncryptedText: React.FC<EncryptedTextProps> = ({
     };
   }, [isInView, text, revealDelayMs, charset, flipDelayMs]);
 
+  // Esneo : avant l'hydratation, le texte en clair (le brouillage tiré au sort
+  // ne peut pas coïncider entre le serveur et le client).
+  const hydrated = useSyncExternalStore(noop, () => true, () => false);
+
   if (!text) return null;
 
   return (
@@ -135,7 +141,7 @@ export const EncryptedText: React.FC<EncryptedTextProps> = ({
       role="text"
     >
       {text.split("").map((char, index) => {
-        const isRevealed = index < revealCount;
+        const isRevealed = !hydrated || index < revealCount;
         const displayChar = isRevealed
           ? char
           : char === " "
