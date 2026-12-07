@@ -21,3 +21,5 @@ commits: [8f15ae4]
 ## Vu en passant (préexistant, non traité)
 
 Erreur d'hydratation intermittente en dev : les `id` générés par les info-bulles base-ui du stepper de `HeroReview` diffèrent entre serveur et client (« A tree hydrated but some attributes… didn't match »), d'où le badge « 1 Issue » de l'overlay Next. Mesurée sur 40 chargements : 10 avec le code d'avant 261207-tc2, 6 avec le code actuel : antérieure à ces tâches.
+
+Diagnostic complet (même jour, sans changement de code) : l'écart naît au-dessus du layout racine. Une sonde `useId` posée en premier enfant de `<body>` diverge déjà (`_R_1lb_` côté serveur, `_R_lb_` côté client) ; tout ce qui est dessous, dont le stepper de `HeroReview`, hérite du décalage. Le HTML serveur est identique d'une requête à l'autre (20/20). En build de production, les mêmes sondes ne divergent jamais (0 sur 40 chargements) : c'est l'outillage de développement de Next 16.1.6 (overlay, HotReload), pas le code de l'app. Seul levier : une mise à jour de Next.
