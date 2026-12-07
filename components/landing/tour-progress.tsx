@@ -73,11 +73,28 @@ export function TourProgress(): null {
     // Le fil suit la taille réelle de la liste (polices chargées, fenêtres qui changent).
     const ro = 'ResizeObserver' in window ? new ResizeObserver(onResize) : null;
     ro?.observe(ol);
-    window.addEventListener('scroll', onScroll, { passive: true });
+    // Les états ne changent que la liste à l'écran : hors de vue, plus de
+    // lecture des quatre numéros à chaque image de défilement (quick-261207-roq).
+    // En entrant, une mise à jour rattrape le défilement fait hors de vue.
+    let listening = false;
+    const listen = (on: boolean) => {
+      if (on === listening) return;
+      listening = on;
+      if (on) {
+        window.addEventListener('scroll', onScroll, { passive: true });
+        onScroll();
+      } else {
+        window.removeEventListener('scroll', onScroll);
+      }
+    };
+    const io = 'IntersectionObserver' in window ? new IntersectionObserver(([e]) => listen(e.isIntersecting)) : null;
+    if (io) io.observe(ol);
+    else listen(true);
     window.addEventListener('resize', onResize);
     return () => {
       ro?.disconnect();
-      window.removeEventListener('scroll', onScroll);
+      io?.disconnect();
+      listen(false);
       window.removeEventListener('resize', onResize);
       if (frame) cancelAnimationFrame(frame);
     };

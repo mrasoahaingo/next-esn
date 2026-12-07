@@ -30,6 +30,16 @@ interface GlowingEffectProps {
   inset?: number;
 }
 
+/**
+ * Écrit --active seulement quand il change : une écriture de style entre deux
+ * lectures de getBoundingClientRect (une par tuile) force un recalcul.
+ */
+function setActive(element: HTMLElement, last: { current: string }, value: '0' | '1'): void {
+  if (last.current === value) return;
+  last.current = value;
+  element.style.setProperty('--active', value);
+}
+
 const GlowingEffect = memo(
   ({
     blur = 0,
@@ -46,6 +56,8 @@ const GlowingEffect = memo(
   }: GlowingEffectProps) => {
     const containerRef = useRef<HTMLDivElement>(null);
     const lastPosition = useRef({ x: 0, y: 0 });
+    const seenPointer = useRef(false);
+    const activeRef = useRef('0');
     const animationFrameRef = useRef<number>(0);
     const reduced = useReducedMotion();
     const off = disabled || reduced === true;
@@ -53,6 +65,10 @@ const GlowingEffect = memo(
     const handleMove = useCallback(
       (e?: MouseEvent | { x: number; y: number }) => {
         if (!containerRef.current) return;
+        // Au défilement, sans pointeur encore vu (écran tactile, page juste
+        // ouverte), il n'y a rien à suivre.
+        if (e) seenPointer.current = true;
+        else if (!seenPointer.current) return;
 
         if (animationFrameRef.current) {
           cancelAnimationFrame(animationFrameRef.current);
@@ -75,7 +91,7 @@ const GlowingEffect = memo(
           const inactiveRadius = 0.5 * Math.min(width, height) * inactiveZone;
 
           if (distanceFromCenter < inactiveRadius) {
-            element.style.setProperty('--active', '0');
+            setActive(element, activeRef, '0');
             return;
           }
 
@@ -85,7 +101,7 @@ const GlowingEffect = memo(
             mouseY > top - proximity &&
             mouseY < top + height + proximity;
 
-          element.style.setProperty('--active', isActive ? '1' : '0');
+          setActive(element, activeRef, isActive ? '1' : '0');
 
           if (!isActive) return;
 
@@ -107,23 +123,41 @@ const GlowingEffect = memo(
       [inactiveZone, proximity, movementDuration],
     );
 
+    // Esneo (quick-261207-roq) : chaque tuile écoutait le défilement et le
+    // pointeur de toute la page, et relisait sa position à chaque événement,
+    // même loin de l'écran. Elle n'écoute plus que lorsqu'elle est près de
+    // l'écran (à la marge de proximité près).
     useEffect(() => {
-      if (off) return;
+      const element = containerRef.current;
+      if (off || !element) return;
 
       const handleScroll = () => handleMove();
       const handlePointerMove = (e: PointerEvent) => handleMove(e);
+      let listening = false;
+      const listen = (on: boolean) => {
+        if (on === listening) return;
+        listening = on;
+        if (on) {
+          window.addEventListener('scroll', handleScroll, { passive: true });
+          document.body.addEventListener('pointermove', handlePointerMove, { passive: true });
+        } else {
+          window.removeEventListener('scroll', handleScroll);
+          document.body.removeEventListener('pointermove', handlePointerMove);
+          if (animationFrameRef.current) cancelAnimationFrame(animationFrameRef.current);
+          setActive(element, activeRef, '0');
+        }
+      };
 
-      window.addEventListener('scroll', handleScroll, { passive: true });
-      document.body.addEventListener('pointermove', handlePointerMove, { passive: true });
+      const io = new IntersectionObserver(([entry]) => listen(entry.isIntersecting), {
+        rootMargin: `${proximity + 32}px`,
+      });
+      io.observe(element);
 
       return () => {
-        if (animationFrameRef.current) {
-          cancelAnimationFrame(animationFrameRef.current);
-        }
-        window.removeEventListener('scroll', handleScroll);
-        document.body.removeEventListener('pointermove', handlePointerMove);
+        io.disconnect();
+        listen(false);
       };
-    }, [handleMove, off]);
+    }, [handleMove, off, proximity]);
 
     if (off) return null;
 
