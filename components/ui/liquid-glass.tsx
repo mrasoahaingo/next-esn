@@ -27,6 +27,15 @@ export type LiquidGlassProps = HTMLAttributes<HTMLDivElement> & {
   tint?: number;
 };
 
+type CachedFilter = { id: string; svg: string; mapUrl: string };
+
+/**
+ * Esneo (quick-261207-roq) : a map is built pixel by pixel in JS, then encoded
+ * to PNG; a surface whose size cycles (the hero chip, whose word changes every
+ * few seconds) rebuilt it on every change, forever. Keep the last few.
+ */
+const MAX_CACHED_MAPS = 8;
+
 /**
  * Liquid glass surface. A Snell's-law displacement map bends whatever sits
  * behind the element through an SVG filter used as `backdrop-filter`.
@@ -48,7 +57,8 @@ export function LiquidGlass({
 }: LiquidGlassProps) {
   const reactId = useId().replace(/:/g, "");
   const rootRef = useRef<HTMLDivElement>(null);
-  const blobRef = useRef<string | null>(null);
+  // Maps already built, by size and settings (see MAX_CACHED_MAPS).
+  const cacheRef = useRef(new Map<string, CachedFilter>());
   const [size, setSize] = useState({ w: 0, h: 0 });
   const [filter, setFilter] = useState<{ id: string; svg: string } | null>(
     null,
@@ -80,6 +90,18 @@ export function LiquidGlass({
 
   useEffect(() => {
     if (mode !== "pending" || size.w <= 1 || size.h <= 1) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const key = [size.w, size.h, dpr, radius, bevelDepth, scale, aberration, frost].join("|");
+    const cache = cacheRef.current;
+    const hit = cache.get(key);
+    if (hit) {
+      // Esneo (quick-261207-roq) : une taille déjà vue (FlipWords revient sur
+      // ses mots) reprend sa carte, sans recalcul pixel par pixel ni toBlob.
+      cache.delete(key);
+      cache.set(key, hit);
+      setFilter({ id: hit.id, svg: hit.svg });
+      return;
+    }
     let cancelled = false;
 
     (async () => {
@@ -88,7 +110,7 @@ export function LiquidGlass({
         height: size.h,
         radius: Math.min(radius, size.w / 2, size.h / 2),
         bevelDepth: Math.min(bevelDepth, Math.min(size.w, size.h) / 2),
-        dpr: Math.min(window.devicePixelRatio || 1, 2),
+        dpr,
       });
       // Decode the map before the filter attaches.
       await new Promise<void>((resolve) => {
@@ -100,13 +122,13 @@ export function LiquidGlass({
         URL.revokeObjectURL(mapUrl);
         return;
       }
-      if (blobRef.current) URL.revokeObjectURL(blobRef.current);
-      blobRef.current = mapUrl;
 
-      // Fresh id each rebuild, because browsers cache filter output by id.
+      // One id per map, because browsers cache filter output by id: a cached
+      // entry keeps its id and its map together.
       const id = `lg-${reactId}-${size.w}x${size.h}-${Date.now().toString(36)}`;
-      setFilter({
+      const entry: CachedFilter = {
         id,
+        mapUrl,
         svg: buildFilterSvg({
           id,
           mapUrl,
@@ -116,7 +138,15 @@ export function LiquidGlass({
           aberration,
           frost,
         }),
-      });
+      };
+      cache.set(key, entry);
+      // Least recently used first; the entry just added is never evicted.
+      while (cache.size > MAX_CACHED_MAPS) {
+        const [oldKey, old] = cache.entries().next().value as [string, CachedFilter];
+        cache.delete(oldKey);
+        URL.revokeObjectURL(old.mapUrl);
+      }
+      setFilter({ id, svg: entry.svg });
     })();
 
     return () => {
@@ -124,12 +154,13 @@ export function LiquidGlass({
     };
   }, [mode, size.w, size.h, radius, bevelDepth, scale, aberration, frost, reactId]);
 
-  useEffect(
-    () => () => {
-      if (blobRef.current) URL.revokeObjectURL(blobRef.current);
-    },
-    [],
-  );
+  useEffect(() => {
+    const cache = cacheRef.current;
+    return () => {
+      for (const entry of cache.values()) URL.revokeObjectURL(entry.mapUrl);
+      cache.clear();
+    };
+  }, []);
 
   const backdrop =
     mode === "opaque"

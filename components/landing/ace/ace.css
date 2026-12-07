@@ -80,6 +80,34 @@
     0 0 0 3px var(--panel-ring),
     0 1px 2px var(--glass-shade-near);
 }
+/* La case de la puce (2026-12-07, quick-261207-roq) : la puce et le fantôme de
+ * sa variante la plus longue partagent une seule case ; la ligne prend la
+ * hauteur du plus haut des deux, la puce visible garde sa propre largeur. Elle
+ * suit l'alignement de la colonne (à gauche, centrée dès 64rem). La largeur de
+ * la puce change encore à chaque mot : liquid-glass garde ses cartes par taille. */
+.eg-kicker-slot {
+  display: grid;
+  justify-items: start;
+  align-items: center;
+  margin: 0 0 1.25rem;
+}
+@media (min-width: 64rem) {
+  .eg-kicker-slot {
+    justify-items: center;
+  }
+}
+.eg-kicker-slot > .eg-kicker-glass {
+  grid-area: 1 / 1;
+  margin: 0;
+}
+.eg-kicker-ghost {
+  visibility: hidden;
+  pointer-events: none;
+}
+/* Pas d'entrée animée pour le fantôme : elle garderait un calque composité. */
+html.m-enter .eg-hero[data-enter] .eg-kicker-ghost .eg-hero__kicker {
+  animation: none;
+}
 .eg-hero__kicker--ace {
   display: block;
   margin: 0;

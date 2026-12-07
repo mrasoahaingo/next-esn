@@ -3,6 +3,38 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, LayoutGroup } from "motion/react";
 import { cn } from "@/lib/utils";
 
+/**
+ * Esneo (2026-12-07, quick-261207-roq) : un mot statique, avec exactement la
+ * structure du mot animé ci-dessous (lettres en inline-block, espace insécable
+ * en fin de mot). Posé invisible à côté de la puce, il réserve la place de la
+ * variante la plus longue : la mise en page ne bouge plus quand le mot change.
+ */
+export const FlipWordsGhost = ({
+  word,
+  className,
+}: {
+  word: string;
+  className?: string;
+}) => (
+  <span
+    className={cn(
+      "z-10 inline-block relative text-left text-neutral-900 dark:text-neutral-100 px-2",
+      className
+    )}
+  >
+    {word.split(" ").map((part, wordIndex) => (
+      <span key={part + wordIndex} className="inline-block whitespace-nowrap">
+        {part.split("").map((letter, letterIndex) => (
+          <span key={part + letterIndex} className="inline-block">
+            {letter}
+          </span>
+        ))}
+        <span className="inline-block">&nbsp;</span>
+      </span>
+    ))}
+  </span>
+);
+
 export const FlipWords = ({
   words,
   duration = 3000,

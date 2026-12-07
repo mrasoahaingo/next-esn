@@ -17,7 +17,7 @@ import { CardBody, CardContainer, CardItem } from '@/components/ui/3d-card';
 import { HoverEffect } from '@/components/ui/card-hover-effect';
 import { EncryptedText } from '@/components/ui/encrypted-text';
 import { EvervaultCard } from '@/components/ui/evervault-card';
-import { FlipWords } from '@/components/ui/flip-words';
+import { FlipWords, FlipWordsGhost } from '@/components/ui/flip-words';
 import { FloatingDock } from '@/components/ui/floating-dock';
 import { Highlight } from '@/components/ui/hero-highlight';
 import { InfiniteMovingCards } from '@/components/ui/infinite-moving-cards';
@@ -42,16 +42,33 @@ import './ace.css';
 
 /* ─── Héros ───────────────────────────────────────────────────────────── */
 
-/** Puce du héros : verre liquide (liquid-glass) et mots qui tournent (flip-words). */
+const KICKER_WORDS = ['les ESN', 'les cabinets de recrutement', 'les chasseurs de têtes'];
+const KICKER_LONGEST = KICKER_WORDS.reduce((a, b) => (b.length > a.length ? b : a));
+
+/**
+ * Puce du héros : verre liquide (liquid-glass) et mots qui tournent (flip-words).
+ * Un fantôme invisible de la variante la plus longue partage sa case de grille
+ * (ace.css, .eg-kicker-slot) : la ligne garde la hauteur de la plus haute
+ * variante, le héros ne change plus de hauteur au changement de mot (sur
+ * téléphone, la puce passait de deux lignes à une et toute la page sautait).
+ */
 export function HeroKicker(): React.JSX.Element {
   return (
-    <LiquidGlass className="eg-kicker-glass" radius={20} bevelDepth={10} scale={24} aberration={2} frost={0.35} tint={0.6}>
-      {/* Un div, pas un p : FlipWords rend un div (hydratation). */}
-      <div className="eg-hero__kicker hero__kicker eg-hero__kicker--ace">
-        Logiciel de positionnement pour
-        <FlipWords words={['les ESN', 'les cabinets de recrutement', 'les chasseurs de têtes']} duration={2800} className="eg-flip" />
-      </div>
-    </LiquidGlass>
+    <div className="eg-kicker-slot">
+      <span className="eg-kicker-glass eg-kicker-ghost" aria-hidden>
+        <span className="eg-hero__kicker hero__kicker eg-hero__kicker--ace">
+          Logiciel de positionnement pour
+          <FlipWordsGhost word={KICKER_LONGEST} className="eg-flip" />
+        </span>
+      </span>
+      <LiquidGlass className="eg-kicker-glass" radius={20} bevelDepth={10} scale={24} aberration={2} frost={0.35} tint={0.6}>
+        {/* Un div, pas un p : FlipWords rend un div (hydratation). */}
+        <div className="eg-hero__kicker hero__kicker eg-hero__kicker--ace">
+          Logiciel de positionnement pour
+          <FlipWords words={KICKER_WORDS} duration={2800} className="eg-flip" />
+        </div>
+      </LiquidGlass>
+    </div>
   );
 }
 
