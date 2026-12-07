@@ -173,20 +173,29 @@
   height: 100%;
 }
 
-/* Avec script et mouvement, à partir de 60rem : la fenêtre est cachée dès la
- * première peinture (html.m-enter est posé avant elle), le temps de revenir
- * à la relecture vierge ; elle entre en fondu dès l'hydratation (data-live,
- * hero-stage.tsx), sans attendre que la démo parte (quick-261207-tc2). Sans
- * script, en mouvement réduit ou sous 60rem : le poster, tout de suite. Si le
- * script n'arrive jamais, elle apparaît d'elle-même au bout de 3 s. */
+/* Avec script et mouvement, à partir de 60rem : le contenu de la fenêtre est
+ * caché dès la première peinture (html.m-enter est posé avant elle), le temps
+ * de revenir à la relecture vierge ; il entre en fondu dès l'hydratation
+ * (data-live, hero-stage.tsx), sans attendre que la démo parte
+ * (quick-261207-tc2). Le cadre blanc (.eg-review, verre et ombre) et la pile
+ * derrière restent peints pendant l'attente, à leur taille finale : la place
+ * de l'aperçu est tenue, pas de trou sous les boutons (quick-261207-tod). La
+ * carte de l'e-mail (posée par le poster) et le curseur attendent aussi ; le
+ * curseur en visibility, ses fondus restent ceux du kit. Sans script, en
+ * mouvement réduit ou sous 60rem : le poster, tout de suite. Si le script
+ * n'arrive jamais, le contenu apparaît de lui-même au bout de 3 s. */
 @media (min-width: 60rem) and (prefers-reduced-motion: no-preference) {
-  .eg-hero__live > .ss-fit {
+  .eg-ss-hero .eg-review > * {
     transition: opacity 0.45s ease;
   }
-  html.m-enter .eg-hero__live:not([data-live]) > .ss-fit {
+  html.m-enter .eg-hero__live:not([data-live]) .eg-review > *,
+  html.m-enter .eg-hero__live:not([data-live]) .eg-float {
     opacity: 0;
     pointer-events: none;
     animation: eg-hero-late 0.45s ease 3s forwards;
+  }
+  html.m-enter .eg-hero__live:not([data-live]) .ss-cursor {
+    visibility: hidden;
   }
 }
 @keyframes eg-hero-late {
