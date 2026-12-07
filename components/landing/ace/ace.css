@@ -21,11 +21,36 @@
     transform: translate(calc(-50% - 0.5rem));
   }
 }
+/* L'état final est posé en style, l'entrée ne remplit que l'attente
+ * (`backwards`) : finie, l'animation lâche le calque composité. En `forwards`
+ * elle restait active, et le projecteur (2400 px de haut, flou SVG de σ 151)
+ * gardait un calque qui forçait en calques tout ce qui le chevauchait
+ * (quick-261207-roq). */
 .eg .animate-spotlight {
-  animation: spotlight 2s ease 0.75s 1 forwards;
+  opacity: 1;
+  transform: translate(-50%, -40%) scale(1);
+  animation: spotlight 2s ease 0.75s 1 backwards;
 }
 .eg .animate-scroll {
   animation: scroll var(--animation-duration, 40s) var(--animation-direction, forwards) linear infinite;
+}
+/* background-gradient : la nappe fait 400 % de la boîte, centrée en hauteur
+ * (comme background-position: x 50%) ; glisser de -75 % de sa largeur
+ * équivaut à background-position 0 % → 100 %. Transform seul : composité. */
+@keyframes bg-grad-drift {
+  to {
+    transform: translateX(-75%);
+  }
+}
+.bg-grad__drift {
+  position: absolute;
+  top: -150%;
+  left: 0;
+  width: 400%;
+  height: 400%;
+}
+.bg-grad__drift--on {
+  animation: bg-grad-drift 2.5s ease-in-out infinite alternate;
 }
 @media (prefers-reduced-motion: reduce) {
   .eg .animate-spotlight {
@@ -34,6 +59,9 @@
     transform: translate(-50%, -40%);
   }
   .eg .animate-scroll {
+    animation: none;
+  }
+  .bg-grad__drift--on {
     animation: none;
   }
 }
@@ -284,8 +312,10 @@ html.m-enter .eg-hero[data-enter] .eg-kicker-ghost .eg-hero__kicker {
   margin: 0;
   width: 100%;
 }
-.eg-bg-grad > div.absolute {
+.eg-bg-grad > .bg-grad__clip {
   border-radius: var(--radius-window);
+}
+.eg-bg-grad .bg-grad__drift {
   background-image:
     radial-gradient(circle farthest-side at 0 100%, var(--glow-menthe), transparent),
     radial-gradient(circle farthest-side at 100% 0, var(--glow-lilas), transparent),

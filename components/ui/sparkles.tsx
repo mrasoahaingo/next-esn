@@ -18,6 +18,12 @@ type ParticlesProps = {
   speed?: number;
   particleColor?: string;
   particleDensity?: number;
+  /**
+   * Esneo (quick-261207-roq) : images par seconde du canvas. Chaque image
+   * redessine tout le canvas sur le fil principal ; des points qui scintillent
+   * et dérivent d'un pixel n'ont pas besoin de 120.
+   */
+  fpsLimit?: number;
 };
 export const SparklesCore = (props: ParticlesProps) => {
   const {
@@ -29,6 +35,7 @@ export const SparklesCore = (props: ParticlesProps) => {
     speed,
     particleColor,
     particleDensity,
+    fpsLimit = 120,
   } = props;
   const [init, setInit] = useState(false);
   useEffect(() => {
@@ -70,7 +77,7 @@ export const SparklesCore = (props: ParticlesProps) => {
               zIndex: 1,
             },
 
-            fpsLimit: 120,
+            fpsLimit,
             interactivity: {
               events: {
                 onClick: {

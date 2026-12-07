@@ -1,7 +1,17 @@
 import { cn } from "@/lib/utils";
 import React from "react";
-import { motion } from "motion/react";
 
+/**
+ * Aceternity « Background Gradient », réécrit pour Esneo (2026-12-07,
+ * quick-261207-roq). L'original animait `background-position` de deux nappes
+ * par motion, dont une floutée (`blur-xl`), sans fin et même hors écran :
+ * recalcul de style, repeinte et re-flou à chaque image, sur le fil principal.
+ * Ici la nappe fait 400 % de la boîte et glisse en `transform` (animation CSS
+ * `bg-grad-drift`, components/landing/ace/ace.css), découpée par une
+ * enveloppe arrondie ; le flou du halo est posé sur l'enveloppe. Même trajet
+ * (0 % → 100 % → 0 % en 5 s) et rien sur le fil principal. Arrêtée en
+ * mouvement réduit.
+ */
 export const BackgroundGradient = ({
   children,
   className,
@@ -13,58 +23,22 @@ export const BackgroundGradient = ({
   containerClassName?: string;
   animate?: boolean;
 }) => {
-  const variants = {
-    initial: {
-      backgroundPosition: "0 50%",
-    },
-    animate: {
-      backgroundPosition: ["0, 50%", "100% 50%", "0 50%"],
-    },
-  };
+  const drift = cn(
+    "bg-grad__drift",
+    "bg-[radial-gradient(circle_farthest-side_at_0_100%,#00ccb1,transparent),radial-gradient(circle_farthest-side_at_100%_0,#7b61ff,transparent),radial-gradient(circle_farthest-side_at_100%_100%,#ffc414,transparent),radial-gradient(circle_farthest-side_at_0_0,#1ca0fb,#141316)]",
+    animate && "bg-grad__drift--on"
+  );
   return (
     <div className={cn("relative p-[4px] group", containerClassName)}>
-      <motion.div
-        variants={animate ? variants : undefined}
-        initial={animate ? "initial" : undefined}
-        animate={animate ? "animate" : undefined}
-        transition={
-          animate
-            ? {
-                duration: 5,
-                repeat: Infinity,
-                repeatType: "reverse",
-              }
-            : undefined
-        }
-        style={{
-          backgroundSize: animate ? "400% 400%" : undefined,
-        }}
-        className={cn(
-          "absolute inset-0 rounded-3xl z-[1] opacity-60 group-hover:opacity-100 blur-xl  transition duration-500 will-change-transform",
-          " bg-[radial-gradient(circle_farthest-side_at_0_100%,#00ccb1,transparent),radial-gradient(circle_farthest-side_at_100%_0,#7b61ff,transparent),radial-gradient(circle_farthest-side_at_100%_100%,#ffc414,transparent),radial-gradient(circle_farthest-side_at_0_0,#1ca0fb,#141316)]"
-        )}
-      />
-      <motion.div
-        variants={animate ? variants : undefined}
-        initial={animate ? "initial" : undefined}
-        animate={animate ? "animate" : undefined}
-        transition={
-          animate
-            ? {
-                duration: 5,
-                repeat: Infinity,
-                repeatType: "reverse",
-              }
-            : undefined
-        }
-        style={{
-          backgroundSize: animate ? "400% 400%" : undefined,
-        }}
-        className={cn(
-          "absolute inset-0 rounded-3xl z-[1] will-change-transform",
-          "bg-[radial-gradient(circle_farthest-side_at_0_100%,#00ccb1,transparent),radial-gradient(circle_farthest-side_at_100%_0,#7b61ff,transparent),radial-gradient(circle_farthest-side_at_100%_100%,#ffc414,transparent),radial-gradient(circle_farthest-side_at_0_0,#1ca0fb,#141316)]"
-        )}
-      />
+      <div
+        aria-hidden
+        className="bg-grad__clip absolute inset-0 rounded-3xl z-[1] overflow-hidden opacity-60 group-hover:opacity-100 blur-xl transition-opacity duration-500"
+      >
+        <div className={drift} />
+      </div>
+      <div aria-hidden className="bg-grad__clip absolute inset-0 rounded-3xl z-[1] overflow-hidden">
+        <div className={drift} />
+      </div>
 
       <div className={cn("relative z-10", className)}>{children}</div>
     </div>

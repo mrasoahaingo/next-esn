@@ -386,6 +386,6 @@ export function FooterDock(): React.JSX.Element {
 /** Des étincelles azur derrière le mot-symbole géant (sparkles). */
 export function FooterSparkles(): React.JSX.Element {
   return (
-    <SparklesCore id="eg-sparkles" className="eg-sparkles" background="transparent" minSize={0.5} maxSize={1.3} particleDensity={40} particleColor="#3266e4" speed={0.8} />
+    <SparklesCore id="eg-sparkles" className="eg-sparkles" background="transparent" minSize={0.5} maxSize={1.3} particleDensity={40} particleColor="#3266e4" speed={0.8} fpsLimit={30} />
   );
 }
