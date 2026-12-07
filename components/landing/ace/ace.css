@@ -42,14 +42,14 @@
     transform: translateX(-75%);
   }
 }
-.bg-grad__drift {
+.gradient-drift {
   position: absolute;
   top: -150%;
   left: 0;
   width: 400%;
   height: 400%;
 }
-.bg-grad__drift--on {
+.gradient-drift--on {
   animation: bg-grad-drift 2.5s ease-in-out infinite alternate;
 }
 @media (prefers-reduced-motion: reduce) {
@@ -61,7 +61,7 @@
   .eg .animate-scroll {
     animation: none;
   }
-  .bg-grad__drift--on {
+  .gradient-drift--on {
     animation: none;
   }
 }
@@ -312,10 +312,10 @@ html.m-enter .eg-hero[data-enter] .eg-kicker-ghost .eg-hero__kicker {
   margin: 0;
   width: 100%;
 }
-.eg-bg-grad > .bg-grad__clip {
+.eg-bg-grad > .gradient-clip {
   border-radius: var(--radius-window);
 }
-.eg-bg-grad .bg-grad__drift {
+.eg-bg-grad .gradient-drift {
   background-image:
     radial-gradient(circle farthest-side at 0 100%, var(--glow-menthe), transparent),
     radial-gradient(circle farthest-side at 100% 0, var(--glow-lilas), transparent),

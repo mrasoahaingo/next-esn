@@ -24,19 +24,19 @@ export const BackgroundGradient = ({
   animate?: boolean;
 }) => {
   const drift = cn(
-    "bg-grad__drift",
+    "gradient-drift",
     "bg-[radial-gradient(circle_farthest-side_at_0_100%,#00ccb1,transparent),radial-gradient(circle_farthest-side_at_100%_0,#7b61ff,transparent),radial-gradient(circle_farthest-side_at_100%_100%,#ffc414,transparent),radial-gradient(circle_farthest-side_at_0_0,#1ca0fb,#141316)]",
-    animate && "bg-grad__drift--on"
+    animate && "gradient-drift--on"
   );
   return (
     <div className={cn("relative p-[4px] group", containerClassName)}>
       <div
         aria-hidden
-        className="bg-grad__clip absolute inset-0 rounded-3xl z-[1] overflow-hidden opacity-60 group-hover:opacity-100 blur-xl transition-opacity duration-500"
+        className="gradient-clip absolute inset-0 rounded-3xl z-[1] overflow-hidden opacity-60 group-hover:opacity-100 blur-xl transition-opacity duration-500"
       >
         <div className={drift} />
       </div>
-      <div aria-hidden className="bg-grad__clip absolute inset-0 rounded-3xl z-[1] overflow-hidden">
+      <div aria-hidden className="gradient-clip absolute inset-0 rounded-3xl z-[1] overflow-hidden">
         <div className={drift} />
       </div>
 
