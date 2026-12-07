@@ -1333,11 +1333,14 @@ html:has(.eg-landing) {
    * Remplissage du verre plus dense que d'habitude, pour le contraste du texte. */
   --glass-fill-photo: oklch(100% 0 0 / 0.8);
 }
+/* La fenêtre ne défile que par la scène (scrollBy de hero-stage, scrollTo de
+ * hero-review), jamais sous le geste : en `auto`, elle captait la molette et
+ * tout le geste du trackpad posé au-dessus d'elle, et la page restait sur
+ * place au premier défilement (2026-12-07, quick-261207-roq). `hidden` garde
+ * le défilement par script. */
 .eg-hero__window {
   min-height: 0;
-  overflow-y: auto;
-  scrollbar-width: thin;
-  scrollbar-color: var(--glass-line-strong) transparent;
+  overflow-y: hidden;
 }
 .eg-hero__window .eg-review {
   margin: 0;
