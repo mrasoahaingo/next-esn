@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { Stage } from '@/components/stageshow/kit/stage';
 import type { Act, Script } from '@/components/stageshow/kit/act';
 import { CANDIDATE_EMAIL, HeroReview, type HeroReviewApi } from '@/components/landing/hero-review';
@@ -23,7 +23,8 @@ import './hero-stage.css';
  * Poster = l'état final (rendu serveur, sans script, mouvement réduit, sous
  * 60rem). Avec script et mouvement, à partir de 60rem, la fenêtre est masquée
  * dès la première peinture (CSS, html.m-enter) le temps de revenir à
- * l'analyse, puis entre en fondu et joue : rien ne recule sous les yeux. Un
+ * l'analyse, puis entre en fondu dès l'hydratation ; la démo joue quand un
+ * quart de la scène est à l'écran : rien ne recule sous les yeux. Un
  * appui ou une touche du visiteur, n'importe où, arrête tout net à l'état de
  * ce moment ; s'il quitte la scène des yeux (défilement, autre onglet), elle
  * ne reprend pas : il retrouve la fenêtre où il l'a laissée.
@@ -62,6 +63,29 @@ export function HeroStage(): React.JSX.Element {
   const [live, setLive] = useState(false);
   const [halted, setHalted] = useState(false);
   const wide = useSyncExternalStore(subscribe, () => window.matchMedia(WIDE).matches, () => false);
+  /** Moment où la fenêtre est revenue à l'analyse et a commencé d'entrer. */
+  const openedAt = useRef<number | null>(null);
+
+  // Ouverture, une fois : la relecture revient à l'analyse du matching (la
+  // fenêtre est encore masquée), puis la fenêtre entre en fondu.
+  const open = useCallback((): void => {
+    if (openedAt.current !== null) return;
+    api.current?.restart();
+    openedAt.current = performance.now();
+    setLive(true);
+  }, []);
+
+  // 2026-12-07 (quick-261207-tc2) : la fenêtre entre dès l'hydratation, sans
+  // attendre que la démo parte (un quart de la scène à l'écran : sur un écran
+  // bas, jamais avant un défilement, et seul le repli CSS de 3 s la montrait).
+  // Deux images d'attente : la scène a quitté son poster pour son départ.
+  useEffect(() => {
+    if (!wide) return;
+    let id = requestAnimationFrame(() => {
+      id = requestAnimationFrame(open);
+    });
+    return () => cancelAnimationFrame(id);
+  }, [wide, open]);
 
   const script = useMemo<Script<S> | undefined>(() => {
     if (!wide) return undefined;
@@ -74,10 +98,10 @@ export function HeroStage(): React.JSX.Element {
         return;
       }
       played.current = true;
-      // Ouverture, masquée : l'analyse du matching, puis la fenêtre entre.
-      api.current?.restart();
-      setLive(true);
-      await a.wait(1400);
+      // Ouverture faite au montage, sinon maintenant ; l'analyse se lit 1,4 s
+      // avant le premier geste, ce qui en reste (400 ms au moins).
+      open();
+      await a.wait(Math.max(400, 1400 - (performance.now() - (openedAt.current ?? performance.now()))));
 
       // 1. Kafka (Partiel) : ouvrir sa citation du CV, la lire.
       a.mark('citation');
@@ -124,7 +148,7 @@ export function HeroStage(): React.JSX.Element {
       a.mark('fin');
       await a.wait(2200);
     };
-  }, [wide]);
+  }, [wide, open]);
 
   // La main au visiteur : un appui ou une touche, n'importe où sur la page,
   // arrête la scène net (les événements du script ne sont pas « isTrusted »).

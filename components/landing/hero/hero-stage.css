@@ -175,7 +175,8 @@
 
 /* Avec script et mouvement, à partir de 60rem : la fenêtre est cachée dès la
  * première peinture (html.m-enter est posé avant elle), le temps de revenir
- * à la relecture vierge ; elle entre en fondu quand la démo est prête. Sans
+ * à la relecture vierge ; elle entre en fondu dès l'hydratation (data-live,
+ * hero-stage.tsx), sans attendre que la démo parte (quick-261207-tc2). Sans
  * script, en mouvement réduit ou sous 60rem : le poster, tout de suite. Si le
  * script n'arrive jamais, elle apparaît d'elle-même au bout de 3 s. */
 @media (min-width: 60rem) and (prefers-reduced-motion: no-preference) {
