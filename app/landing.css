@@ -3975,6 +3975,12 @@ html:has(.eg-landing) {
 .eg-glint:has(:focus-visible) .eg-glint__halo {
   opacity: 1;
 }
+/* Sur la pilule blanche (bouton secondaire du héros, quick-261207-uox), un
+ * reflet blanc ne se verrait pas : il est teinté azur, le halo reste le même. */
+.eg-glint--quiet .eg-glint__light {
+  --glass-spec: var(--color-accent);
+  --glass-spec-low: var(--color-accent-wash);
+}
 @media (prefers-reduced-motion: no-preference) {
   .eg-glint__light {
     animation: eg-glint var(--glint-duration, 6s) linear infinite;

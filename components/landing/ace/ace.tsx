@@ -22,7 +22,6 @@ import { FloatingDock } from '@/components/ui/floating-dock';
 import { Highlight } from '@/components/ui/hero-highlight';
 import { InfiniteMovingCards } from '@/components/ui/infinite-moving-cards';
 import { LiquidGlass } from '@/components/ui/liquid-glass';
-import { MagneticButton } from '@/components/ui/magnetic-button';
 import { SparklesCore } from '@/components/ui/sparkles';
 import { Spotlight } from '@/components/ui/spotlight';
 import { TextGenerateEffect } from '@/components/ui/text-generate-effect';
@@ -92,15 +91,6 @@ export function HeroSpot(): React.JSX.Element {
     <div className="eg-spot" aria-hidden>
       <Spotlight className="eg-spot__light" fill="white" />
     </div>
-  );
-}
-
-/** Le bouton secondaire suit un peu le pointeur (magnetic-button). */
-export function HeroQuiet({ children }: { children: ReactNode }): React.JSX.Element {
-  return (
-    <MagneticButton strength={0.3} maxDistance={16}>
-      {children}
-    </MagneticButton>
   );
 }
 

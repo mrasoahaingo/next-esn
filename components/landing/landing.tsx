@@ -23,7 +23,6 @@ import {
   FooterSparkles,
   HeroKicker,
   HeroLead,
-  HeroQuiet,
   HeroSpot,
   HeroTitle,
   RubricMarquee,
@@ -138,18 +137,19 @@ export function Landing(): React.JSX.Element {
                 </h1>
                 <HeroLead text="Déposez un CV en PDF ou Word et la fiche de poste : Esneo rend un score sur 100, chaque point cité dans le CV." />
                 <div className="eg-hero__actions btn-row">
-                  {/* r28 : un glint lent fait le tour du liseré de la pilule (Aceternity hover-border-gradient). */}
+                  {/* r28 : un glint lent fait le tour du liseré de la pilule (Aceternity hover-border-gradient) ;
+                      2026-12-07 (quick-261207-uox) : le même sur la pilule secondaire, teinté azur. */}
                   <HoverBorderGradient>
                     <Link href="/sign-up" className="eg-btn eg-btn--primary btn btn--primary">
                       Essayer sur vos CV
                       <ArrowRight aria-hidden />
                     </Link>
                   </HoverBorderGradient>
-                  <HeroQuiet>
+                  <HoverBorderGradient containerClassName="eg-glint--quiet">
                     <a href="#fonctionnement" className="eg-btn eg-btn--quiet btn btn--secondary">
                       Voir comment ça marche
                     </a>
-                  </HeroQuiet>
+                  </HoverBorderGradient>
                 </div>
                 <p className="eg-hero__fine">Sans carte bancaire.</p>
               </div>
