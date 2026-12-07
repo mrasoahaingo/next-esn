@@ -1,6 +1,5 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { AuthSwitch } from '@/components/landing/auth-switch';
 import { ArrowRight } from 'lucide-react';
 import { PHOTOS } from '@/components/site/images';
 import { fr } from '@/components/site/fr';
@@ -141,20 +140,10 @@ export function Landing(): React.JSX.Element {
                 <div className="eg-hero__actions btn-row">
                   {/* r28 : un glint lent fait le tour du liseré de la pilule (Aceternity hover-border-gradient). */}
                   <HoverBorderGradient>
-                    <AuthSwitch
-                      signedOut={
-                        <Link href="/sign-up" className="eg-btn eg-btn--primary btn btn--primary">
-                          Essayer sur vos CV
-                          <ArrowRight aria-hidden />
-                        </Link>
-                      }
-                      signedIn={
-                        <Link href="/dashboard" className="eg-btn eg-btn--primary btn btn--primary">
-                          Ouvrir l’app
-                          <ArrowRight aria-hidden />
-                        </Link>
-                      }
-                    />
+                    <Link href="/sign-up" className="eg-btn eg-btn--primary btn btn--primary">
+                      Essayer sur vos CV
+                      <ArrowRight aria-hidden />
+                    </Link>
                   </HoverBorderGradient>
                   <HeroQuiet>
                     <a href="#fonctionnement" className="eg-btn eg-btn--quiet btn btn--secondary">
@@ -162,11 +151,12 @@ export function Landing(): React.JSX.Element {
                     </a>
                   </HeroQuiet>
                 </div>
-                <AuthSwitch signedOut={<p className="eg-hero__fine">Sans carte bancaire.</p>} signedIn={null} />
+                <p className="eg-hero__fine">Sans carte bancaire.</p>
               </div>
 
               {/* La fenêtre de positionnement, entière dans son cadre ; si elle
-                  dépasse (documents, tablette, téléphone), elle défile dans le cadre. */}
+                  dépasse (documents, tablette, téléphone), la scène la fait
+                  défiler dans le cadre (pas le geste du visiteur). */}
               <div className="eg-hero__frame hero__media span-6">
                 {/* La fenêtre et sa carte, jouées une fois puis rendues au visiteur
                     (components/landing/hero/hero-stage.tsx). */}
@@ -329,23 +319,11 @@ export function Landing(): React.JSX.Element {
                 </p>
               </div>
               <div className="eg-final__act">
-                <AuthSwitch
-                  signedOut={
-                    <>
-                      <Link href="/sign-up" className="eg-btn eg-btn--light eg-btn--lg">
-                        Créer un compte
-                        <ArrowRight aria-hidden />
-                      </Link>
-                      <p className="eg-final__fine">Sans carte bancaire.</p>
-                    </>
-                  }
-                  signedIn={
-                    <Link href="/dashboard" className="eg-btn eg-btn--light eg-btn--lg">
-                      Ouvrir l’app
-                      <ArrowRight aria-hidden />
-                    </Link>
-                  }
-                />
+                <Link href="/sign-up" className="eg-btn eg-btn--light eg-btn--lg">
+                  Créer un compte
+                  <ArrowRight aria-hidden />
+                </Link>
+                <p className="eg-final__fine">Sans carte bancaire.</p>
                 <p className="eg-final__fine">
                   {fr('Vos CV ne sont confiés à des modèles d’IA tiers que pour l’extraction, l’analyse et la rédaction.')}
                 </p>
@@ -373,15 +351,8 @@ export function Landing(): React.JSX.Element {
             <a href="#fiabilite">Fiabilité</a>
             <a href="#donnees">Vos données</a>
             <a href="#questions">Questions</a>
-            <AuthSwitch
-              signedOut={
-                <>
-                  <Link href="/sign-in">Se connecter</Link>
-                  <Link href="/sign-up">Créer un compte</Link>
-                </>
-              }
-              signedIn={<Link href="/dashboard">Ouvrir l’app</Link>}
-            />
+            <Link href="/sign-in">Se connecter</Link>
+            <Link href="/sign-up">Créer un compte</Link>
           </nav>
         </div>
         <div className="eg-wrap eg-foot__legal">
