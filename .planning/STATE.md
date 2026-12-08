@@ -28,7 +28,7 @@ See: `.planning/PROJECT.md` (aucun jalon actif — v1.3 parké)
 Milestone: v1.4 Positionnement prouvé (lots 1, 2 et 3 du cadrage du 2026-12-08) ; v1.3 Prospection reste parké
 Phase: 18 — Barème solide et corrigeable, 1/1 plan livré (phases 15 : 3/3, 16 : 1/1, 17 : 1/1)
 Status: Phases 15 à 18 terminées ; 15 et 16 vérifiées sur une vraie analyse et une vraie génération (`15-VERIFICATION.md`), 17 et 18 dans la session de l'utilisateur sur le positionnement de démonstration ; rien n'est poussé
-Last activity: 2026-12-08 -- Phases 17 et 18 livrées : fiche de synthèse client en PDF ; solidité du barème, message au client, barème ajustable avec recalcul des positionnements sans appel au modèle
+Last activity: 2026-12-09 -- Quick 261208-x5w : tableau de bord recentré sur la file de travail (« À reprendre »), contrôlé à l'écran sur les données réelles
 
 ## Performance Metrics
 
@@ -109,6 +109,7 @@ _To be updated after first plans complete._
 | 261204-pej | Landing : aperçus fidèles à l'app (héros, suivi, bento, visite, Bientôt, Vos données) avec les vrais composants | 2026-12-04 | 347ce4f | [261204-pej-apercus-fideles](./quick/261204-pej-apercus-fideles/) |
 | 261204-qjc | Landing : tuile « Pondération du matching » à la place de la charte (bento) | 2026-12-04 | 40bfd84 | [261204-qjc-tuile-ponderation](./quick/261204-qjc-tuile-ponderation/) |
 | 261204-qr0 | Landing : composants clairs forcés, héros élargi ; palette tonale des statuts (app et landing) | 2026-12-04 | c0e8e54 | [261204-qr0-clair-hero-palette](./quick/261204-qr0-clair-hero-palette/) |
+| 261208-x5w | Tableau de bord : « À reprendre » avec les CV à relire en tête, pipeline en barre empilée lié à `/cvs?status=`, compétences lisibles, scores en CSS, « Temps passé » à part, une seule pilule azur, mesures en mono + unité en sans | 2026-12-09 | e510c04 | [261208-x5w-tableau-de-bord-utile-le-matin](./quick/261208-x5w-tableau-de-bord-utile-le-matin/) |
 
 ## Session continuity
 
