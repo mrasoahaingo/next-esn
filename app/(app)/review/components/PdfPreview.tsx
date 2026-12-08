@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import type { LucideIcon } from 'lucide-react';
 import { useCvBuilderStore } from '@/lib/stores/cv-builder.store';
 import { buildCvPdfFilename } from '@/lib/utils/cv-pdf-filename';
@@ -11,7 +11,7 @@ import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty';
 import { Panel, PanelBody, PanelHeader } from '@/components/app/panel';
 import { Download, FileText, Maximize2 } from 'lucide-react';
-import { pdfEmbedSrc } from '@/lib/utils/pdf-embed';
+import { PdfView } from '@/components/app/pdf-view';
 
 export type PdfPreviewProps = {
   /** `undefined` = lecture dans le store ; `null` = aucun PDF, volontairement. */
@@ -62,19 +62,6 @@ export function PdfPreview({
   const isPdfLoading = isPdfLoadingProp ?? storeIsPdfLoading;
   const pdfPageCount = pdfPageCountProp ?? storePdfPageCount;
   const [fullscreen, setFullscreen] = useState(false);
-  const containerRef = useRef<HTMLElement>(null);
-  const [iframeHeight, setIframeHeight] = useState(0);
-
-  // Hauteur du document : largeur × √2 (format A4) × nombre de pages, mesurée sur le panneau.
-  useEffect(() => {
-    const el = containerRef.current;
-    if (!el) return;
-    const observer = new ResizeObserver(([entry]) => {
-      setIframeHeight(entry.contentRect.width * Math.SQRT2 * pdfPageCount);
-    });
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [pdfPageCount]);
 
   const handleDownload = () => {
     if (!pdfBlobUrl) return;
@@ -104,7 +91,7 @@ export function PdfPreview({
 
   return (
     <>
-      <Panel ref={containerRef} className={cn('overflow-hidden', className)} aria-label={title}>
+      <Panel className={cn('overflow-hidden', className)} aria-label={title}>
         <PanelHeader
           title={title}
           icon={icon}
@@ -134,12 +121,7 @@ export function PdfPreview({
 
         <PanelBody padded={false} className="min-h-0 overflow-auto rounded-b-xl bg-panel-soft">
           {pdfBlobUrl ? (
-            <iframe
-              src={pdfEmbedSrc(pdfBlobUrl)}
-              style={{ height: iframeHeight || undefined }}
-              className="block w-full bg-panel-soft"
-              title="Aperçu du CV"
-            />
+            <PdfView url={pdfBlobUrl} title="Aperçu du CV" className="p-3" />
           ) : (
             emptyState
           )}
@@ -164,12 +146,12 @@ export function PdfPreview({
             </div>
           </div>
 
-          <div className="min-h-0 flex-1 bg-panel-soft">
+          <div className="min-h-0 flex-1 overflow-auto bg-panel-soft">
             {pdfBlobUrl ? (
-              <iframe
-                src={pdfEmbedSrc(pdfBlobUrl)}
-                className="block h-full w-full bg-panel-soft"
+              <PdfView
+                url={pdfBlobUrl}
                 title="Aperçu du CV en plein écran"
+                className="mx-auto max-w-3xl p-4"
               />
             ) : (
               emptyState

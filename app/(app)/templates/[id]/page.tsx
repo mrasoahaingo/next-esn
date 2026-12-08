@@ -24,6 +24,7 @@ import {
   type TemplateConfig,
 } from '@/lib/schema';
 import { usePdfPreview } from '@/lib/hooks/usePdfPreview';
+import { PdfView } from '@/components/app/pdf-view';
 import { useTemplate, useUpdateTemplate } from '@/lib/queries';
 import { normalizeTemplateConfig } from '@/lib/utils/template';
 
@@ -574,24 +575,22 @@ export default function TemplateEditorPage() {
             </div>
           </div>
 
-          <div className="sticky top-0 w-full lg:w-1/2">
-            <div className="flex h-full flex-col overflow-hidden rounded-2xl glass-panel">
+          <div className="w-full lg:sticky lg:top-6 lg:w-1/2 lg:self-start">
+            <div className="flex flex-col overflow-hidden rounded-2xl glass-panel lg:max-h-[calc(100svh-6.5rem)]">
               <div className="flex items-center justify-between border-b border-border px-4 py-3">
                 <h2 className="flex items-center text-sm font-semibold text-foreground">
                   <FileText className="mr-2 h-4 w-4 text-primary" />
                   Apercu avec donnees d&apos;exemple
                 </h2>
+                {isPdfLoading ? (
+                  <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" aria-label="Génération du PDF en cours" />
+                ) : null}
               </div>
-              <div className="relative flex-1 bg-shell">
-                {isPdfLoading && (
-                  <div className="absolute inset-0 z-10 flex items-center justify-center bg-shell/70">
-                    <Loader2 className="h-8 w-8 animate-spin text-primary" />
-                  </div>
-                )}
+              <div className="min-h-0 flex-1 overflow-auto bg-shell">
                 {pdfBlobUrl ? (
-                  <iframe src={pdfBlobUrl} className="h-full w-full" title="Template Preview" />
+                  <PdfView url={pdfBlobUrl} title="Aperçu du gabarit" className="p-3" />
                 ) : (
-                  <div className="flex h-full flex-col items-center justify-center text-muted-foreground">
+                  <div className="flex min-h-80 flex-col items-center justify-center text-muted-foreground">
                     <FileText className="mb-2 h-10 w-10" />
                     <p className="text-sm">L&apos;apercu apparaitra ici</p>
                   </div>

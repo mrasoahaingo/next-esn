@@ -40,7 +40,7 @@ import { resolvePositioningAnalysisFailure } from '@/lib/workflow/positioning-fa
 import { queryKeys } from '@/lib/queries/keys';
 import { formatDuration, formatSeconds } from '@/lib/utils/format';
 import { matchScoreConfidenceShortLabel } from '@/lib/utils/match-score-confidence';
-import { pdfEmbedSrc } from '@/lib/utils/pdf-embed';
+import { PdfView } from '@/components/app/pdf-view';
 import { buildCvPdfFilename } from '@/lib/utils/cv-pdf-filename';
 import {
   analysisPhaseAffinageDiffersFromSnapshotForCurrentQuestions,
@@ -1409,13 +1409,9 @@ export default function PositioningWizardPage() {
               <p className="border-b border-border px-4 py-2 text-xs font-medium text-muted-foreground">
                 CV extrait
               </p>
-              <div className="relative flex-1">
+              <div className="min-h-0 flex-1 overflow-auto">
                 {originalPdfBlobUrl ? (
-                  <iframe
-                    src={pdfEmbedSrc(originalPdfBlobUrl)}
-                    className="h-full w-full bg-panel-soft"
-                    title="CV extrait"
-                  />
+                  <PdfView url={originalPdfBlobUrl} title="CV extrait" className="mx-auto max-w-3xl p-4" />
                 ) : (
                   <div className="flex h-full flex-col items-center justify-center gap-2 text-muted-foreground" aria-busy="true">
                     <Spinner className="size-6" />
@@ -1427,21 +1423,15 @@ export default function PositioningWizardPage() {
 
             {/* Tailored CV */}
             <div className="flex min-w-0 flex-1 flex-col bg-panel-soft">
-              <p className="border-b border-border px-4 py-2 text-xs font-medium text-foreground">
+              <p className="flex items-center gap-2 border-b border-border px-4 py-2 text-xs font-medium text-foreground">
                 CV retravaillé
+                {isPdfLoading ? (
+                  <Spinner className="size-3.5 text-muted-foreground" aria-label="Génération du PDF en cours" />
+                ) : null}
               </p>
-              <div className="relative flex-1">
-                {isPdfLoading && (
-                  <div className="absolute inset-0 z-10 flex items-center justify-center bg-popover/70" aria-busy="true">
-                    <Spinner className="size-6 text-primary" />
-                  </div>
-                )}
+              <div className="min-h-0 flex-1 overflow-auto">
                 {pdfBlobUrl ? (
-                  <iframe
-                    src={pdfEmbedSrc(pdfBlobUrl)}
-                    className="h-full w-full bg-panel-soft"
-                    title="CV retravaillé"
-                  />
+                  <PdfView url={pdfBlobUrl} title="CV retravaillé" className="mx-auto max-w-3xl p-4" />
                 ) : (
                   <div className="flex h-full flex-col items-center justify-center text-muted-foreground">
                     <p className="text-sm">Le CV retravaillé apparaîtra ici</p>
