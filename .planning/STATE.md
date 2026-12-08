@@ -1,11 +1,11 @@
 ---
 gsd_state_version: 1.0
-milestone: v1.3
-milestone_name: Prospection
-status: parked
-stopped_at: Phase 9 arrêtée avant 09-04 — v1.3 parké (quick 261124-lfg)
-last_updated: "2026-12-04T00:00:00Z"
-last_activity: 2026-12-04 -- quick 261204-mmk : la recette « Verre doux » sur les pages réglages et administration (r39)
+milestone: v1.4
+milestone_name: Positionnement prouvé
+status: verifying
+stopped_at: Phase 15 livrée (3/3 plans) — vérification en attente d'un vrai passage par le modèle
+last_updated: "2026-12-08T00:00:00Z"
+last_activity: 2026-12-08 -- phase 15 « Positionnement prouvé » : score calculé sur le barème, citations vérifiées, mentionné contre pratiqué, CV retravaillé contrôlé
 progress:
   total_phases: 7
   completed_phases: 0
@@ -25,10 +25,10 @@ See: `.planning/PROJECT.md` (aucun jalon actif — v1.3 parké)
 
 ## Current Position
 
-Milestone: v1.3 Prospection — PARKED (2026-11-24)
-Phase: aucune phase active (Phase 09 arrêtée avant 09-04, 3/4 plans)
-Status: Parked
-Last activity: 2026-12-08 -- Completed quick task 261208-rk3: aperçu PDF sans clignotement (react-pdf à double tampon)
+Milestone: v1.4 Positionnement prouvé (lot 1 du cadrage du 2026-12-08) ; v1.3 Prospection reste parké
+Phase: 15 — Positionnement prouvé, 3/3 plans livrés
+Status: À vérifier (`.planning/phases/15-positionnement-prouve/15-VERIFICATION.md`)
+Last activity: 2026-12-08 -- Phase 15 livrée : fonctions pures, branchement dans les workflows d'analyse et de génération, affichage minimal
 
 ## Performance Metrics
 
@@ -38,6 +38,7 @@ _To be updated after first plans complete._
 
 ### Decisions
 
+- **Phase 15 — le score de positionnement est calculé par le code** sur le barème de la mission quand il est pondéré (somme des verdicts par critère, pas de point sans citation retrouvée dans le CV, moitié des points pour une simple mention) ; sinon le score du modèle est gardé et l'analyse le dit. Détail : `.planning/phases/15-positionnement-prouve/15-CONTEXT.md` (D-01 à D-19)
 - **Prospection from scratch sous `/prospection`** — le Radar existant (`lib/radar/`) reste de côté ; nouveau domaine propre
 - **Proxycurl est mort** (juillet 2025, procès LinkedIn) — remplacé par ScrapIn (LinkedIn signals) + Dropcontact (email enrichment) ; audit obligatoire Phase 9 avant tout code collecteur
 - **Enrichissement contact gated par seuil de chaleur** — coût API le plus élevé ; gate enforced en code, pas seulement documenté
@@ -49,6 +50,10 @@ _To be updated after first plans complete._
 
 ### Pending todos
 
+- **Phase 15 : vérifier en vrai.** Rétablir les appels au modèle en dev (la passerelle IA refuse `google/gemini-3-flash` : « No provider … supports the requested inference region »), relancer une analyse sur une mission à barème pondéré et une génération de CV, puis regarder les trois nouvelles lignes à l'écran et juger les seuils.
+- Phase 15, point ouvert : le niveau d'expertise attendu ne pèse plus sur le score calculé (il n'entre dans le barème que s'il y figure comme critère) ; l'écart avec le modèle est signalé, pas corrigé. À traiter avec le lot 2 ou 3.
+- Base de dev : la colonne `positionings.workflow_started_at` manque (`PGRST204` à la prise d'un run d'analyse).
+- Prototype `app/prototypes/lecture-matching` (quatre lectures d'un matching, non commité) : il fait échouer `lib/config/app-routes.test.ts` tant qu'il existe ; à promouvoir (lot 2, « Registre ») ou à supprimer.
 - Appliquer `supabase/migrations/*_drop_radar.sql` en prod — UNIQUEMENT après accord explicite de l'utilisateur.
 - Appliquer `supabase/migrations/20261208114908_cv_text_rewrite_task.sql` (tâche LLM `cv.text.rewrite`) en prod pour rendre le prompt éditable dans l'admin — déjà appliquée le 2026-12-08 sur `next-esn-local` (hors historique des migrations) ; sans elle, le prompt par défaut du code s'applique. Ne pas utiliser `supabase db push` (appliquerait aussi drop_radar).
 - Crons radar encore présents dans `vercel.json` sur `main` (voir `09-PROXYCURL-AUDIT.md` §7).

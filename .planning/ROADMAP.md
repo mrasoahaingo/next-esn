@@ -60,7 +60,7 @@ Archive: `.planning/milestones/v1.3-ROADMAP.md`
 
 ### 🚧 v1.4 Positionnement prouvé (Phase 15)
 
-- [ ] **Phase 15: Positionnement prouvé** — PROOF-01, PROOF-02, PROOF-03, PROOF-04 — 0/3 plans
+- [ ] **Phase 15: Positionnement prouvé** — PROOF-01, PROOF-02, PROOF-03, PROOF-04 — 3/3 plans — code livré le 2026-12-08, vérification en attente d'un vrai passage par le modèle (`15-VERIFICATION.md`)
 
 ## Phase Details
 
@@ -104,9 +104,9 @@ Plans:
 
 Plans:
 
-- [ ] `15-01-PLAN.md` — Fonctions pures et tests : corpus du CV et vérification des citations, nature de la preuve, score sur barème, intégrité du CV retravaillé ; champs ajoutés au schéma d'analyse
-- [ ] `15-02-PLAN.md` — Branchement dans les workflows d'analyse et de génération
-- [ ] `15-03-PLAN.md` — Affichage minimal : méthode du score, état des citations, intégrité du CV retravaillé
+- [x] `15-01-PLAN.md` — Fonctions pures et tests : corpus du CV et vérification des citations, nature de la preuve, score sur barème, intégrité du CV retravaillé ; champs ajoutés au schéma d'analyse
+- [x] `15-02-PLAN.md` — Branchement dans les workflows d'analyse et de génération
+- [x] `15-03-PLAN.md` — Affichage minimal : méthode du score, état des citations, intégrité du CV retravaillé
 
 ---
 
@@ -127,4 +127,4 @@ Plans:
 | 12 | v1.3 | 0/TBD | Parked | — |
 | 13 | v1.3 | 0/TBD | Parked | — |
 | 14 | v1.3 | 0/TBD | Parked | — |
-| 15 | v1.4 | 0/3 | In progress | — |
+| 15 | v1.4 | 3/3 | À vérifier | — |
