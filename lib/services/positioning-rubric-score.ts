@@ -67,12 +67,8 @@ function bestJudgement(
   keyPoint: KeyPoint,
   skillMatches: ReadonlyArray<PositioningSkillMatch>,
 ): { verdict: PositioningRubricVerdict; factor: number } {
-  const id = keyPoint.id.trim().toLowerCase();
-  let candidates = skillMatches.filter((match) => match.keyPointId?.trim().toLowerCase() === id);
-  if (candidates.length === 0) {
-    // Le modèle a pu oublier `keyPointId` : on rattache par libellé identique, rien de plus large.
-    candidates = skillMatches.filter((match) => !match.keyPointId?.trim() && sameLabel(match.skill, keyPoint.label));
-  }
+  // Le modèle a pu oublier `keyPointId` : on rattache par libellé identique, rien de plus large.
+  const candidates = skillMatchesForKeyPoint(keyPoint, skillMatches);
   if (candidates.length === 0) return { verdict: 'unassessed', factor: 0 };
   return candidates
     .map((match) => judgeCriterion(keyPoint, match))
@@ -138,14 +134,92 @@ export function computeRubricScore(input: {
   const coverage = weightedCriteria
     .filter((criterion) => criterion.verdict !== 'unassessed')
     .reduce((sum, criterion) => sum + criterion.weight, 0);
-  const decision = gateCriteria.every((criterion) => criterion.verdict === 'proven') ? 'presentable' : 'to_check';
+  const decision = decideFromGates(criteria);
 
   if (coverage < RUBRIC_MIN_COVERAGE) {
     return { method: 'model', reason: 'low_coverage', coverage: Math.round(coverage * 100) / 100, decision, criteria };
   }
 
-  const score = Math.round(100 * weightedCriteria.reduce((sum, criterion) => sum + criterion.weight * criterion.factor, 0));
+  const score = scoreOf(criteria);
   return { method: 'rubric', score, decision, coverage: Math.min(1, Math.round(coverage * 100) / 100), criteria };
+}
+
+// ─── Corrections du recruteur (phase 16) ─────────────────────────────────────
+
+/** Les trois positions d'un verdict à l'écran, et ce que le recruteur peut choisir. */
+export type CriterionState = 'proven' | 'partial' | 'absent';
+
+/** Part des points d'un verdict posé par le recruteur. */
+export const RECRUITER_FACTOR: Record<CriterionState, number> = { proven: 1, partial: 0.5, absent: 0 };
+
+const isGate = (criterion: Pick<PositioningRubricCriterion, 'tier'>): boolean => criterion.tier === 'hard_constraint';
+
+/** Ce que l'analyse seule donne comme position (un éliminatoire non prouvé est « à vérifier », jamais « absent »). */
+function computedState(criterion: PositioningRubricCriterion): CriterionState {
+  if (isGate(criterion)) return criterion.verdict === 'proven' ? 'proven' : 'partial';
+  const factor = criterion.computedFactor ?? criterion.factor;
+  if (factor >= 1) return 'proven';
+  return factor > 0 ? 'partial' : 'absent';
+}
+
+/** La position d'un critère : la correction du recruteur si elle existe, sinon celle de l'analyse. */
+export function criterionState(criterion: PositioningRubricCriterion): CriterionState {
+  return criterion.recruiterVerdict ?? computedState(criterion);
+}
+
+function decideFromGates(criteria: ReadonlyArray<PositioningRubricCriterion>): NonNullable<PositioningRubric['decision']> {
+  const states = criteria.filter(isGate).map(criterionState);
+  if (states.includes('absent')) return 'blocked';
+  return states.includes('partial') ? 'to_check' : 'presentable';
+}
+
+function scoreOf(criteria: ReadonlyArray<PositioningRubricCriterion>): number {
+  return Math.round(100 * criteria.filter((c) => !isGate(c)).reduce((sum, c) => sum + c.weight * c.factor, 0));
+}
+
+function withFactor(criterion: PositioningRubricCriterion, factor: number): PositioningRubricCriterion {
+  return { ...criterion, factor, points: isGate(criterion) ? 0 : round1(100 * criterion.weight * factor) };
+}
+
+/**
+ * Pose (ou retire, avec `null`) la correction du recruteur sur un critère, puis recalcule
+ * les points, le score et la décision. Choisir la position que l'analyse donnait déjà
+ * revient à retirer la correction. Sans effet quand le barème n'a pas servi.
+ */
+export function applyRecruiterVerdict(
+  rubric: PositioningRubric,
+  keyPointId: string,
+  verdict: CriterionState | null,
+): PositioningRubric {
+  if (rubric.method !== 'rubric') return rubric;
+  const criteria = rubric.criteria.map((criterion) => {
+    if (criterion.keyPointId !== keyPointId) return criterion;
+    const computed = criterion.computedFactor ?? criterion.factor;
+    const { recruiterVerdict: _previous, computedFactor: _kept, ...base } = criterion;
+    void _previous;
+    void _kept;
+    if (verdict === null || verdict === computedState(criterion)) return withFactor(base, computed);
+    return { ...withFactor(base, RECRUITER_FACTOR[verdict]), recruiterVerdict: verdict, computedFactor: computed };
+  });
+  return { ...rubric, criteria, score: scoreOf(criteria), decision: decideFromGates(criteria) };
+}
+
+/** Retire toutes les corrections du recruteur. */
+export function resetRecruiterVerdicts(rubric: PositioningRubric): PositioningRubric {
+  return rubric.criteria
+    .filter((criterion) => criterion.recruiterVerdict)
+    .reduce((current, criterion) => applyRecruiterVerdict(current, criterion.keyPointId, null), rubric);
+}
+
+/** Les entrées de l'analyse rattachées à un point clé (par identifiant, à défaut par libellé identique). */
+export function skillMatchesForKeyPoint(
+  keyPoint: { id: string; label: string },
+  skillMatches: ReadonlyArray<PositioningSkillMatch>,
+): PositioningSkillMatch[] {
+  const id = keyPoint.id.trim().toLowerCase();
+  const byId = skillMatches.filter((match) => match.keyPointId?.trim().toLowerCase() === id);
+  if (byId.length > 0) return byId;
+  return skillMatches.filter((match) => !match.keyPointId?.trim() && sameLabel(match.skill, keyPoint.label));
 }
 
 const CONFIDENCE_ORDER: Confidence[] = ['low', 'medium', 'high'];

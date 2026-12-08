@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import type { JobPostingAnalysis, PositioningSkillMatch } from '@/lib/schema';
 import {
+  applyRecruiterVerdict,
   capConfidence,
   computeRubricScore,
+  criterionState,
+  resetRecruiterVerdicts,
   rubricConfidenceNote,
   scoreDivergence,
 } from '@/lib/services/positioning-rubric-score';
@@ -209,5 +212,61 @@ describe('capConfidence', () => {
     expect(capConfidence('high', fallback)).toBe('high');
     expect(capConfidence(undefined, null)).toBeUndefined();
     expect(rubricConfidenceNote(fallback)).toBeNull();
+  });
+});
+
+describe('corrections du recruteur (phase 16)', () => {
+  const base = computeRubricScore({
+    keyPoints: KEY_POINTS,
+    skillMatches: [
+      match('site', { relevance: 'missing', evidenceStatus: 'none' }),
+      match('java'),
+      match('lead', { relevance: 'partial' }),
+      match('postgres', { relevance: 'partial', evidenceKind: 'mentioned' }),
+      match('kotlin', { relevance: 'missing', evidenceStatus: 'none' }),
+    ],
+  });
+  const find = (rubric: typeof base, id: string) => rubric.criteria.find((c) => c.keyPointId === id)!;
+
+  it('donne la position de chaque critère d’après l’analyse', () => {
+    // 40 + 15 + 20 × 0,25 + 0
+    expect(base.score).toBe(60);
+    expect(base.criteria.map((c) => criterionState(c))).toEqual(['partial', 'proven', 'partial', 'partial', 'absent']);
+    expect(base.decision).toBe('to_check');
+  });
+
+  it('recalcule les points, le score et la décision', () => {
+    const fixed = applyRecruiterVerdict(applyRecruiterVerdict(base, 'lead', 'proven'), 'site', 'proven');
+    expect(find(fixed, 'lead')).toMatchObject({ recruiterVerdict: 'proven', computedFactor: 0.5, factor: 1, points: 30, verdict: 'partial' });
+    expect(fixed.score).toBe(75);
+    expect(fixed.decision).toBe('presentable');
+    // L'entrée n'est pas modifiée.
+    expect(find(base, 'lead').recruiterVerdict).toBeUndefined();
+  });
+
+  it('écarte le profil quand le recruteur dit un éliminatoire non satisfait', () => {
+    const blocked = applyRecruiterVerdict(base, 'site', 'absent');
+    expect(blocked.decision).toBe('blocked');
+    expect(blocked.score).toBe(60);
+    expect(find(blocked, 'site').points).toBe(0);
+  });
+
+  it('revient à l’analyse quand on choisit sa position, ou avec null', () => {
+    const corrected = applyRecruiterVerdict(base, 'postgres', 'proven');
+    expect(find(corrected, 'postgres').points).toBe(20);
+    const back = applyRecruiterVerdict(corrected, 'postgres', 'partial');
+    expect(find(back, 'postgres')).toEqual(find(base, 'postgres'));
+    expect(applyRecruiterVerdict(corrected, 'postgres', null)).toEqual(base);
+  });
+
+  it('retire toutes les corrections d’un coup', () => {
+    const many = applyRecruiterVerdict(applyRecruiterVerdict(base, 'kotlin', 'proven'), 'java', 'absent');
+    expect(many.score).toBe(30);
+    expect(resetRecruiterVerdicts(many)).toEqual(base);
+  });
+
+  it('ne touche pas une analyse dont le score vient du modèle', () => {
+    const fallback = computeRubricScore({ keyPoints: [], skillMatches: [] });
+    expect(applyRecruiterVerdict(fallback, 'java', 'proven')).toBe(fallback);
   });
 });

@@ -281,6 +281,10 @@ export const positioningRubricCriterionSchema = z.object({
   /** Points obtenus et points possibles, sur 100. */
   points: z.number().min(0).max(100),
   maxPoints: z.number().min(0).max(100),
+  /** Correction du recruteur (phase 16) : elle remplace le verdict de l'analyse dans le calcul. */
+  recruiterVerdict: z.enum(['proven', 'partial', 'absent']).optional(),
+  /** Part des points que l'analyse donnait avant la correction, pour pouvoir y revenir. */
+  computedFactor: z.number().min(0).max(1).optional(),
 });
 export type PositioningRubricCriterion = z.infer<typeof positioningRubricCriterionSchema>;
 
@@ -292,8 +296,8 @@ export const positioningRubricSchema = z.object({
   method: z.enum(['rubric', 'model']),
   reason: z.enum(['no_rubric', 'low_coverage']).optional(),
   score: z.number().min(0).max(100).optional(),
-  /** Décision portée par les critères éliminatoires. */
-  decision: z.enum(['presentable', 'to_check']).optional(),
+  /** Décision portée par les critères éliminatoires ; `blocked` seulement sur correction du recruteur. */
+  decision: z.enum(['presentable', 'to_check', 'blocked']).optional(),
   /** Part du poids que le modèle a réellement évaluée, de 0 à 1. */
   coverage: z.number().min(0).max(1).optional(),
   criteria: z.array(positioningRubricCriterionSchema),
