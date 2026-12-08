@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@clerk/nextjs';
 import type { JobPostingAnalysis } from '@/lib/schema';
+import type { RubricAdjustment } from '@/lib/services/rubric-adjustment';
 import type { WorkflowLastError } from '@/lib/types/workflow-last-error';
 import { queryKeys } from './keys';
 
@@ -119,6 +120,47 @@ export function usePositionExistingCandidates() {
         )
       );
       return results;
+    },
+    onSuccess: (_data, variables) => {
+      const oid = orgId ?? '';
+      queryClient.invalidateQueries({ queryKey: queryKeys.missions.detail(oid, variables.missionId) });
+      queryClient.invalidateQueries({ queryKey: queryKeys.missions.list(oid) });
+      queryClient.invalidateQueries({ queryKey: queryKeys.positionings.all(oid) });
+      queryClient.invalidateQueries({ queryKey: queryKeys.dashboard.all(oid) });
+    },
+  });
+}
+
+/** Réponse de `PATCH /api/missions/[id]/key-points`. */
+export type RubricAdjustmentResult = {
+  changed: boolean;
+  positioningsUpdated: number;
+  scoreChanges: Array<{ id: string; before: number | null; after: number | null }>;
+};
+
+/** Ajuste le barème d'une mission ; les positionnements déjà jugés sont recalculés côté serveur. */
+export function useAdjustMissionRubric() {
+  const queryClient = useQueryClient();
+  const { orgId } = useAuth();
+
+  return useMutation({
+    mutationFn: async ({
+      missionId,
+      keyPoints,
+    }: {
+      missionId: string;
+      keyPoints: RubricAdjustment[];
+    }): Promise<RubricAdjustmentResult> => {
+      const res = await fetch(`/api/missions/${missionId}/key-points`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ keyPoints }),
+      });
+      if (!res.ok) {
+        const body = (await res.json().catch(() => ({}))) as { error?: string };
+        throw new Error(body.error ?? 'Le barème n’a pas pu être enregistré.');
+      }
+      return res.json() as Promise<RubricAdjustmentResult>;
     },
     onSuccess: (_data, variables) => {
       const oid = orgId ?? '';

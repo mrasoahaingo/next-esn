@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import type { JobPostingAnalysis } from '@/lib/schema';
-import { applyRubricAdjustment, rubricAdjustmentChanges } from '@/lib/services/rubric-adjustment';
+import {
+  applyRubricAdjustment,
+  defaultDraftPoints,
+  initialRubricDraft,
+  rubricAdjustmentChanges,
+  rubricDraftAdjustments,
+  rubricDraftError,
+  rubricDraftTotal,
+} from '@/lib/services/rubric-adjustment';
 
 type KeyPoint = JobPostingAnalysis['keyPoints'][number];
 
@@ -82,8 +90,72 @@ describe('applyRubricAdjustment', () => {
     expect(out[5]).toEqual(context);
   });
 
+  it('des critères sans poids gardent la part que leur niveau leur donnait', () => {
+    // Poids par défaut des niveaux : 3, 3, 2, 1 → 33, 33, 22 et 11 % du score.
+    const untyped = base.map((point) => ({ ...point, importanceWeight: undefined }));
+    const out = applyRubricAdjustment(untyped, [{ id: 'd', requirementTier: 'nice_to_have', weightPoints: 11 }]);
+    expect(weights(out)).toEqual({ a: 0.334, b: 0.334, c: 0.222, d: 0.11, lyon: undefined });
+    expect(rubricAdjustmentChanges(untyped, out)).toBe(false);
+  });
+
   it('un identifiant inconnu est ignoré', () => {
     const out = applyRubricAdjustment(base, [{ id: 'zzz', requirementTier: 'must_have', weightPoints: 90 }]);
     expect(rubricAdjustmentChanges(base, out)).toBe(false);
+  });
+});
+
+describe('saisie du barème', () => {
+  const context = kp('salaire', { requirementTier: undefined, importanceWeight: undefined });
+  const keyPoints = [...base, context];
+
+  it('part du barème tel qu’il est, en points entiers', () => {
+    expect(initialRubricDraft(keyPoints)).toEqual({
+      a: { tier: 'must_have', points: '40' },
+      b: { tier: 'must_have', points: '30' },
+      c: { tier: 'should_have', points: '20' },
+      d: { tier: 'nice_to_have', points: '10' },
+      lyon: { tier: 'hard_constraint', points: '' },
+      salaire: { tier: 'none', points: '' },
+    });
+    expect(rubricDraftTotal(initialRubricDraft(keyPoints))).toBe(100);
+  });
+
+  it('n’envoie que les lignes changées', () => {
+    const draft = initialRubricDraft(keyPoints);
+    expect(rubricDraftAdjustments(keyPoints, draft)).toEqual([]);
+    const next = {
+      ...draft,
+      a: { tier: 'must_have' as const, points: '60' },
+      c: { tier: 'hard_constraint' as const, points: '20' },
+      lyon: { tier: 'should_have' as const, points: defaultDraftPoints(draft) },
+    };
+    expect(rubricDraftAdjustments(keyPoints, next)).toEqual([
+      { id: 'a', requirementTier: 'must_have', weightPoints: 60 },
+      { id: 'c', requirementTier: 'hard_constraint' },
+      { id: 'lyon', requirementTier: 'should_have', weightPoints: 25 },
+    ]);
+    expect(rubricDraftTotal(next)).toBe(60 + 30 + 10 + 25);
+  });
+
+  it('une ligne remise à sa valeur de départ n’est plus un changement', () => {
+    const draft = initialRubricDraft(keyPoints);
+    const back = { ...draft, a: { tier: 'must_have' as const, points: '40' } };
+    expect(rubricDraftAdjustments(keyPoints, back)).toEqual([]);
+  });
+
+  it('refuse une saisie sans critère pondéré ou avec des points hors bornes', () => {
+    const draft = initialRubricDraft(keyPoints);
+    expect(rubricDraftError(draft)).toBeNull();
+    expect(rubricDraftError({ ...draft, a: { tier: 'must_have', points: '' } })).toContain('entre 1 et 100');
+    expect(rubricDraftError({ ...draft, a: { tier: 'must_have', points: '0' } })).toContain('entre 1 et 100');
+    expect(rubricDraftError({ ...draft, a: { tier: 'must_have', points: '140' } })).toContain('entre 1 et 100');
+    const allGates = Object.fromEntries(
+      Object.keys(draft).map((id) => [id, { tier: 'hard_constraint' as const, points: '' }]),
+    );
+    expect(rubricDraftError(allGates)).toContain('au moins un critère pondéré');
+  });
+
+  it('propose 10 points quand aucun critère n’est encore pondéré', () => {
+    expect(defaultDraftPoints({ x: { tier: 'hard_constraint', points: '' } })).toBe('10');
   });
 });
