@@ -50,7 +50,9 @@ _To be updated after first plans complete._
 
 ### Pending todos
 
-- **Phase 15 : vérifier en vrai.** Rétablir les appels au modèle en dev (la passerelle IA refuse `google/gemini-3-flash` : « No provider … supports the requested inference region »), relancer une analyse sur une mission à barème pondéré et une génération de CV, puis regarder les trois nouvelles lignes à l'écran et juger les seuils.
+- **Base de dev : la migration `20261124162405_llm_models_gpt6_luna.sql` n'est pas appliquée.** Toutes les tâches pointaient sur `google/gemini-3-flash`, que le garde-fou ZDR + UE de `lib/ai.ts` refuse ; les cinq tâches `positioning.analysis.*` ont été repointées à la main le 2026-12-08 sur `openai/gpt-6-luna`. Génération, extraction de CV et analyse de mission échouent encore en dev tant que le reste n'est pas repointé.
+- **Phases 15 et 16 : reste à voir en vrai** le Registre dans la page (aucune mission à barème dans l'organisation de démonstration) et la génération du CV retravaillé. Constats du passage réel : `.planning/phases/15-positionnement-prouve/15-VERIFICATION.md`.
+- Calibrage à décider : avec `gpt-6-luna`, les scores calculés sont nettement plus bas que les anciens (beaucoup de « partiel », qui vaut la moitié des points) et varient d'environ 10 points d'un passage à l'autre.
 - Phase 15, point ouvert : le niveau d'expertise attendu ne pèse plus sur le score calculé (il n'entre dans le barème que s'il y figure comme critère) ; l'écart avec le modèle est signalé, pas corrigé. À traiter avec le lot 2 ou 3.
 - Base de dev : la colonne `positionings.workflow_started_at` manque (`PGRST204` à la prise d'un run d'analyse).
 - Phase 16 : voir le Registre dans la vraie page sur une analyse à barème (même blocage que la phase 15), et exercer l'enregistrement d'une correction.
