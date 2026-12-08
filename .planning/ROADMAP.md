@@ -62,7 +62,7 @@ Archive: `.planning/milestones/v1.3-ROADMAP.md`
 
 - [x] **Phase 15: Positionnement prouvé** — PROOF-01, PROOF-02, PROOF-03, PROOF-04 — 3/3 plans — completed 2026-12-08 (vérifiée sur une vraie analyse et une vraie génération)
 - [x] **Phase 16: Registre du matching** — lot 2 : la lecture du matching par critère, corrigeable par le recruteur — 1/1 plan — completed 2026-12-08
-- [ ] **Phase 17: Fiche de synthèse client** — lot 3 : une page PDF, exigences face aux preuves, à joindre au CV — 0/1 plan
+- [x] **Phase 17: Fiche de synthèse client** — lot 3 : une fiche PDF, exigences face aux preuves, à joindre au CV — 1/1 plan — completed 2026-12-08
 
 ## Phase Details
 
@@ -142,7 +142,7 @@ Plans:
 
 Plans:
 
-- [ ] `17-01-PLAN.md` — La fiche de synthèse client en PDF
+- [x] `17-01-PLAN.md` — La fiche de synthèse client en PDF
 
 ---
 
@@ -165,4 +165,4 @@ Plans:
 | 14 | v1.3 | 0/TBD | Parked | — |
 | 15 | v1.4 | 3/3 | Complete | 2026-12-08 |
 | 16 | v1.4 | 1/1 | Complete | 2026-12-08 |
-| 17 | v1.4 | 0/1 | In progress | — |
+| 17 | v1.4 | 1/1 | Complete | 2026-12-08 |
