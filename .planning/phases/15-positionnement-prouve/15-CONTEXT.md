@@ -43,6 +43,17 @@
 - **D-18 — Un point clé sans niveau d'exigence ni poids n'est pas un critère.** Les anciens barèmes listent à plat du contexte (rémunération, culture d'entreprise) : sans aucun critère pondérable, le score du modèle est gardé.
 - **D-19 — Un grand écart avec le modèle se signale.** À 20 points d'écart ou plus entre le score proposé par le modèle et le score calculé, la fiabilité est plafonnée à `medium` et la note le dit. Le score calculé ne change pas.
 
+### Le barème des points, après mesure sur le vrai modèle (2026-12-08)
+
+Mesures : la branche « compétences » jugée à répétition par `openai/gpt-6-luna` sur quatre dossiers à barème pondéré (plus de 250 appels, aucune écriture en base).
+
+- **D-20 — Preuve de repli.** Pour un critère technique que le modèle juge rempli, quand sa citation est rejetée ou manque et que la technologie est nommée dans une expérience, ce passage fait preuve. Rare (2 rejets sur 540 entrées) mais lourd : un passage a perdu 33 points sur deux citations mal recopiées.
+- **D-21 — « Partiel » reste à la moitié des points.** Le barème de mission est écrit en « 0 / 50 / 100 » (`scoringRubricHint`), et un profil partiel sur tout doit tomber dans la zone « partiel » des couleurs de score (40 à 70), pas dans la zone « solide ». Passer à 0,7 aurait remonté les scores d'environ 11 points sans autre justification.
+- **D-22 — Trois jugements, points moyennés.** La variation vient de critères limites où le modèle hésite entre « fort » et « partiel » (un tiers des critères bougent sur une série). Deux analyses du même dossier s'écartent de 5,6 points en moyenne avec un jugement (13 dans un cas sur dix) ; de 3,6 (7,3) avec la moyenne de trois. La médiane de trois (3,9 et 8,3) laisse des marches : vue en vrai, deux « partiel » sur trois ont coûté 11 points sur un critère de 22. Les entrées affichées sont celles du jugement médian ; le Registre dit « Jugements partagés ». Coût : deux appels de plus par analyse, environ 0,005 $, en parallèle.
+- **D-23 — Écartées après mesure.** Définir les niveaux dans la consigne : aucun gain de stabilité sur une série longue (le gain d'une série courte était du bruit) et cinq points de moins en moyenne. Effort de raisonnement « medium » : plus lent et plus instable.
+- **Limite connue.** Les jugements faits au même moment se ressemblent plus que des jugements faits à des moments différents : le gain réel est sans doute inférieur au gain simulé. Sur le dossier de démonstration, quatre analyses à trois jugements ont donné 78, 66, 66 et 72.
+- **Fiabilité de l'appel.** Le modèle omet `note` sur toutes les entrées dans environ 3 % des appels, ce qui faisait échouer la validation : `note` vaut maintenant une chaîne vide par défaut, et un jugement en échec n'arrête plus l'analyse tant qu'un autre aboutit.
+
 ## Hors périmètre
 
 - L'écran « Registre » et la correction des verdicts par le recruteur (lot 2).

@@ -50,11 +50,15 @@ Lancée par le bouton « Générer le CV » de l'étape 3, sur le positionnement
 - L'écran dit « Même texte que le CV d'origine, 36 passages mis en gras. » ; modifier le titre dans le formulaire le fait passer à « 1 écart avec le CV d'origine (Titre) », en couleur d'avertissement, et le remettre le fait revenir.
 - Le journal du serveur ne porte pas l'avertissement de remise d'origine : le modèle n'avait rien réécrit. **La remise d'origine par le code n'a donc pas été exercée en vrai** ; elle n'est couverte que par ses tests.
 
+## Barème des points (2026-12-08, fin de journée)
+
+Traité, voir 15-CONTEXT D-20 à D-23. Vérifié en vrai sur le positionnement de démonstration, par « Relancer l'analyse » : trois jugements, score 68 (estimation du modèle 74), quatre critères aux jugements partagés, dont Node.js et TypeScript à 14,7 sur 22 (« partiel, partiel, prouvé ») ; le Registre affiche la mention.
+
 ## Reste ouvert
 
-1. Le barème des points : avec `gpt-6-luna`, beaucoup de « partiel » (moitié des points) et environ dix points de variation d'un passage à l'autre.
+1. La variation n'est pas supprimée, elle est réduite d'environ un tiers en simulation, peut-être moins en vrai.
 2. Le niveau d'expertise attendu ne pèse pas sur le score calculé (D-19 signale l'écart, sans le corriger).
 
 ## Tests
 
-- `npx vitest run` : 489 passent (le prototype est supprimé depuis la phase 16).
+- `npx vitest run` : 498 passent.
