@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@clerk/nextjs';
 import { toast } from 'sonner';
@@ -37,9 +37,20 @@ export type MissionJobAnalysisState = {
   streamMeta: JobPostingAnalysisStreamMeta | null;
   failureMessage: string | null;
   models: { byTask: Record<string, string>; label: string | null } | null;
-  /** Lance (ou relance) l'analyse ; l'action est sans effet pendant un flux. */
+  /**
+   * Lance (ou relance) l'analyse ; l'action est sans effet pendant un flux. Quand le
+   * recruteur a ajusté le barème, elle ouvre d'abord la confirmation (`reanalysisConfirm`).
+   */
   analyze: () => void;
   canAnalyze: boolean;
+  /** Confirmation avant de refaire un barème ajusté par le recruteur (phase 18). */
+  reanalysisConfirm: {
+    open: boolean;
+    /** Date de l'ajustement qui serait perdu. */
+    adjustedAt: string | null;
+    onOpenChange: (open: boolean) => void;
+    confirm: () => void;
+  };
   /** Annule le flux en cours ; `null` si rien ne tourne. */
   cancel: (() => void) | null;
   isCancelling: boolean;
@@ -73,6 +84,8 @@ export function useMissionJobAnalysis({
   };
 
   const isRunActive = !!jobAnalysisWorkflowRunId;
+  const [confirmingReanalysis, setConfirmingReanalysis] = useState(false);
+  const rubricAdjustedAt = jobAnalysis?.rubricAdjustedAt ?? null;
 
   const stream = useWorkflowStream<Partial<JobPostingAnalysis>, JobPostingAnalysisStreamMeta>({
     api: `/api/missions/${missionId}/analyze-job`,
@@ -186,8 +199,18 @@ export function useMissionJobAnalysis({
     streamMeta: stream.streamMeta,
     failureMessage,
     models,
-    analyze: () => stream.submit({ startOnly: true }),
+    analyze: () => {
+      // Une nouvelle analyse refait le barème : un ajustement du recruteur ne se perd pas sans accord.
+      if (rubricAdjustedAt) setConfirmingReanalysis(true);
+      else stream.submit({ startOnly: true });
+    },
     canAnalyze: !isStreaming && !isRunActive,
+    reanalysisConfirm: {
+      open: confirmingReanalysis,
+      adjustedAt: rubricAdjustedAt,
+      onOpenChange: setConfirmingReanalysis,
+      confirm: () => stream.submit({ startOnly: true }),
+    },
     cancel,
     isCancelling: cancelWorkflow.isPending,
   };

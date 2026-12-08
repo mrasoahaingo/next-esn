@@ -55,6 +55,14 @@ export function formatWeight(weight: number | null | undefined): string | null {
   return `${Math.round(weight * 100)} %`;
 }
 
+/** « 8 déc. » : la date du dernier ajustement du barème ; `null` sans date lisible. */
+export function formatRubricAdjustedDate(iso: string | null | undefined): string | null {
+  if (!iso) return null;
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return null;
+  return date.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
+}
+
 export function formatPositioningCount(count: number): string {
   if (count <= 0) return 'Aucun positionnement';
   return `${count} positionnement${count > 1 ? 's' : ''}`;

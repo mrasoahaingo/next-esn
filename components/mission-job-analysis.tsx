@@ -44,6 +44,7 @@ import {
   EVIDENCE_TYPE_LABEL,
   REQUIREMENT_TIER_LABEL,
   REQUIREMENT_TIER_TONE,
+  formatRubricAdjustedDate,
   formatWeight,
   groupKeyPointsByCategory,
   type JobKeyPoint,
@@ -68,14 +69,6 @@ export interface MissionJobAnalysisProps {
 /** Les niveaux d'exigence proposés à l'ajustement, du plus fort au plus faible. */
 const TIER_OPTIONS: ReadonlyArray<JobPostingRequirementTier> = ['hard_constraint', 'must_have', 'should_have', 'nice_to_have'];
 const DRAFT_TIER_LABEL: Record<RubricDraftRow['tier'], string> = { ...REQUIREMENT_TIER_LABEL, none: 'Hors barème' };
-
-/** « 8 déc. » : la date du dernier ajustement du barème. */
-function formatAdjustedDate(iso: string | undefined): string | null {
-  if (!iso) return null;
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return null;
-  return date.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
-}
 
 const SKELETON = 'motion-reduce:animate-none';
 const HEAD = 'h-9 text-xs text-muted-foreground';
@@ -257,7 +250,7 @@ export function MissionJobAnalysis({
   );
   const draftError = draft ? rubricDraftError(draft) : null;
   const draftTotal = draft ? rubricDraftTotal(draft) : 0;
-  const adjustedOn = formatAdjustedDate(analysis?.rubricAdjustedAt);
+  const adjustedOn = formatRubricAdjustedDate(analysis?.rubricAdjustedAt);
 
   const setDraftRow = (id: string, patch: Partial<RubricDraftRow>): void => {
     setDraft((current) => (current ? { ...current, [id]: { ...current[id], ...patch } } : current));
@@ -288,7 +281,11 @@ export function MissionJobAnalysis({
             result.positioningsUpdated === 0
               ? 'Aucun positionnement à recalculer.'
               : `${result.positioningsUpdated} positionnement${result.positioningsUpdated > 1 ? 's' : ''} recalculé${result.positioningsUpdated > 1 ? 's' : ''}, ${moved === 0 ? 'aucun score ne change' : `${moved} score${moved > 1 ? 's' : ''} modifié${moved > 1 ? 's' : ''}`}.`;
-          toast.success(`Barème enregistré. ${recalculated}`);
+          const stale =
+            result.positioningsStale > 0
+              ? ` ${result.positioningsStale} positionnement${result.positioningsStale > 1 ? 's jugés' : ' jugé'} sur un ancien barème : relancez ${result.positioningsStale > 1 ? 'leur' : 'son'} analyse.`
+              : '';
+          toast.success(`Barème enregistré. ${recalculated}${stale}`);
         },
         onError: (error) => toast.error(error instanceof Error ? error.message : 'Le barème n’a pas pu être enregistré.'),
       },

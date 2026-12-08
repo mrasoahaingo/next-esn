@@ -11,6 +11,7 @@ import { Panel, PanelBody, PanelFooter, PanelHeader } from '@/components/app/pan
 import { JobDescriptionInput } from '@/components/job-description-input';
 import { JobDescriptionMarkdown } from '@/components/job-description-markdown';
 import { queryKeys } from '@/lib/queries/keys';
+import { RubricReanalysisDialog } from './rubric-reanalysis-dialog';
 
 /**
  * Panneau « Fiche de poste » : le texte de la mission en Markdown, et son
@@ -23,16 +24,20 @@ export function JobDescriptionPanel({
   jobDescription,
   /** Pendant l'analyse, l'édition attend : le texte analysé doit rester celui affiché. */
   editDisabledReason,
+  /** Barème ajusté par le recruteur : l'enregistrement demande une confirmation avant de le refaire. */
+  rubricAdjustedAt,
 }: {
   missionId: string;
   jobDescription: string;
   editDisabledReason?: string | null;
+  rubricAdjustedAt?: string | null;
 }): React.JSX.Element {
   const queryClient = useQueryClient();
   const { orgId } = useAuth();
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(jobDescription);
   const [isImporting, setIsImporting] = useState(false);
+  const [confirmingSave, setConfirmingSave] = useState(false);
 
   const save = useMutation({
     mutationFn: async (next: string) => {
@@ -116,13 +121,25 @@ export function JobDescriptionPanel({
             <Button type="button" variant="ghost" size="sm" onClick={cancelEditing} disabled={save.isPending}>
               Annuler
             </Button>
-            <Button type="button" size="sm" onClick={() => save.mutate(draft)} disabled={!canSave}>
+            <Button
+              type="button"
+              size="sm"
+              onClick={() => (rubricAdjustedAt ? setConfirmingSave(true) : save.mutate(draft))}
+              disabled={!canSave}
+            >
               {save.isPending ? <Spinner data-icon="inline-start" /> : null}
               Enregistrer
             </Button>
           </span>
         </PanelFooter>
       ) : null}
+      <RubricReanalysisDialog
+        open={confirmingSave}
+        onOpenChange={setConfirmingSave}
+        onConfirm={() => save.mutate(draft)}
+        adjustedAt={rubricAdjustedAt}
+        reason="description"
+      />
     </Panel>
   );
 }

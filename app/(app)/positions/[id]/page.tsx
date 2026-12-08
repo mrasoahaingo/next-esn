@@ -39,6 +39,7 @@ import { MissionDetailSkeleton } from '@/components/missions/mission-detail-skel
 import { MissionPositioningsTable } from '@/components/missions/mission-positionings-table';
 import { MissionSynthesisPanel } from '@/components/missions/mission-synthesis-panel';
 import { useMissionJobAnalysis } from '@/components/missions/use-mission-job-analysis';
+import { RubricReanalysisDialog } from '@/components/missions/rubric-reanalysis-dialog';
 import {
   formatPositioningCount,
   missionHeaderDescription,
@@ -315,6 +316,7 @@ export default function MissionDetailPage(): React.JSX.Element {
                   missionId={missionId}
                   jobDescription={mission.job_description}
                   editDisabledReason={jobAnalysis.phase === 'running' ? 'Attendez la fin de l’analyse pour modifier la fiche' : null}
+                  rubricAdjustedAt={jobAnalysis.reanalysisConfirm.adjustedAt}
                 />
                 <MissionJobAnalysis
                   missionId={missionId}
@@ -356,6 +358,13 @@ export default function MissionDetailPage(): React.JSX.Element {
           existingCandidateIds={existingCandidateIds}
           tab={addTab}
           onTabChange={setAddTab}
+        />
+
+        <RubricReanalysisDialog
+          open={jobAnalysis.reanalysisConfirm.open}
+          onOpenChange={jobAnalysis.reanalysisConfirm.onOpenChange}
+          onConfirm={jobAnalysis.reanalysisConfirm.confirm}
+          adjustedAt={jobAnalysis.reanalysisConfirm.adjustedAt}
         />
 
         <CompareCvsDialog

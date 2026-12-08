@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   formatPositioningCount,
   formatSelectedCount,
+  formatRubricAdjustedDate,
   formatWeight,
   groupKeyPointsByCategory,
   missionHeaderDescription,
@@ -102,5 +103,14 @@ describe('groupKeyPointsByCategory', () => {
     const groups = groupKeyPointsByCategory([kp('Assurance', '', 4), undefined as never]);
     expect(groups).toEqual([['Autres', [expect.objectContaining({ label: 'Assurance' })]]]);
     expect(groupKeyPointsByCategory(undefined)).toEqual([]);
+  });
+});
+
+describe('formatRubricAdjustedDate', () => {
+  it('donne le jour et le mois, sans date quand elle manque ou ne se lit pas', () => {
+    expect(formatRubricAdjustedDate('2026-12-08T12:00:00.000Z')).toBe('8 déc.');
+    expect(formatRubricAdjustedDate(undefined)).toBeNull();
+    expect(formatRubricAdjustedDate(null)).toBeNull();
+    expect(formatRubricAdjustedDate('pas une date')).toBeNull();
   });
 });
