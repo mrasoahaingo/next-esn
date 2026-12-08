@@ -61,7 +61,7 @@ Archive: `.planning/milestones/v1.3-ROADMAP.md`
 ### 🚧 v1.4 Positionnement prouvé (Phase 15)
 
 - [ ] **Phase 15: Positionnement prouvé** — PROOF-01, PROOF-02, PROOF-03, PROOF-04 — 3/3 plans — code livré le 2026-12-08, vérification en attente d'un vrai passage par le modèle (`15-VERIFICATION.md`)
-- [ ] **Phase 16: Registre du matching** — lot 2 : la lecture du matching par critère, corrigeable par le recruteur — 0/1 plan
+- [ ] **Phase 16: Registre du matching** — lot 2 : la lecture du matching par critère, corrigeable par le recruteur — 1/1 plan — code livré le 2026-12-08, à vérifier sur une vraie analyse
 
 ## Phase Details
 
@@ -124,7 +124,7 @@ Plans:
 
 Plans:
 
-- [ ] `16-01-PLAN.md` — Le Registre à l'étape 1
+- [x] `16-01-PLAN.md` — Le Registre à l'étape 1
 
 ---
 
@@ -146,4 +146,4 @@ Plans:
 | 13 | v1.3 | 0/TBD | Parked | — |
 | 14 | v1.3 | 0/TBD | Parked | — |
 | 15 | v1.4 | 3/3 | À vérifier | — |
-| 16 | v1.4 | 0/1 | In progress | — |
+| 16 | v1.4 | 1/1 | À vérifier | — |

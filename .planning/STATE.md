@@ -3,9 +3,9 @@ gsd_state_version: 1.0
 milestone: v1.4
 milestone_name: Positionnement prouvé
 status: verifying
-stopped_at: Phase 15 livrée (3/3 plans) — vérification en attente d'un vrai passage par le modèle
+stopped_at: Phases 15 et 16 livrées — vérification en attente d'un vrai passage par le modèle
 last_updated: "2026-12-08T00:00:00Z"
-last_activity: 2026-12-08 -- phase 15 « Positionnement prouvé » : score calculé sur le barème, citations vérifiées, mentionné contre pratiqué, CV retravaillé contrôlé
+last_activity: 2026-12-08 -- phase 16 « Registre du matching » : tableau des critères à l'étape 1, corrections du recruteur, prototype supprimé
 progress:
   total_phases: 7
   completed_phases: 0
@@ -25,10 +25,10 @@ See: `.planning/PROJECT.md` (aucun jalon actif — v1.3 parké)
 
 ## Current Position
 
-Milestone: v1.4 Positionnement prouvé (lot 1 du cadrage du 2026-12-08) ; v1.3 Prospection reste parké
-Phase: 15 — Positionnement prouvé, 3/3 plans livrés
-Status: À vérifier (`.planning/phases/15-positionnement-prouve/15-VERIFICATION.md`)
-Last activity: 2026-12-08 -- Phase 15 livrée : fonctions pures, branchement dans les workflows d'analyse et de génération, affichage minimal
+Milestone: v1.4 Positionnement prouvé (lots 1 et 2 du cadrage du 2026-12-08) ; v1.3 Prospection reste parké
+Phase: 16 — Registre du matching, 1/1 plan livré (phase 15 : 3/3)
+Status: À vérifier sur une vraie analyse (`15-VERIFICATION.md`, `16-01-SUMMARY.md`)
+Last activity: 2026-12-08 -- Phase 16 livrée : le Registre à l'étape 1, corrections du recruteur enregistrées dans l'analyse, prototype supprimé
 
 ## Performance Metrics
 
@@ -53,7 +53,7 @@ _To be updated after first plans complete._
 - **Phase 15 : vérifier en vrai.** Rétablir les appels au modèle en dev (la passerelle IA refuse `google/gemini-3-flash` : « No provider … supports the requested inference region »), relancer une analyse sur une mission à barème pondéré et une génération de CV, puis regarder les trois nouvelles lignes à l'écran et juger les seuils.
 - Phase 15, point ouvert : le niveau d'expertise attendu ne pèse plus sur le score calculé (il n'entre dans le barème que s'il y figure comme critère) ; l'écart avec le modèle est signalé, pas corrigé. À traiter avec le lot 2 ou 3.
 - Base de dev : la colonne `positionings.workflow_started_at` manque (`PGRST204` à la prise d'un run d'analyse).
-- Prototype `app/prototypes/lecture-matching` (quatre lectures d'un matching, non commité) : il fait échouer `lib/config/app-routes.test.ts` tant qu'il existe ; à promouvoir (lot 2, « Registre ») ou à supprimer.
+- Phase 16 : voir le Registre dans la vraie page sur une analyse à barème (même blocage que la phase 15), et exercer l'enregistrement d'une correction.
 - Appliquer `supabase/migrations/*_drop_radar.sql` en prod — UNIQUEMENT après accord explicite de l'utilisateur.
 - Appliquer `supabase/migrations/20261208114908_cv_text_rewrite_task.sql` (tâche LLM `cv.text.rewrite`) en prod pour rendre le prompt éditable dans l'admin — déjà appliquée le 2026-12-08 sur `next-esn-local` (hors historique des migrations) ; sans elle, le prompt par défaut du code s'applique. Ne pas utiliser `supabase db push` (appliquerait aussi drop_radar).
 - Crons radar encore présents dans `vercel.json` sur `main` (voir `09-PROXYCURL-AUDIT.md` §7).
