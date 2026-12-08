@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import type { ExtractedCV, PositioningAnalysis } from '@/lib/schema';
-import { buildGenerateUserContent } from '@/lib/services/positioning.service';
+import type { ExtractedCV, JobPostingAnalysis, PositioningAnalysis } from '@/lib/schema';
+import {
+  buildAnalysisUserContent,
+  buildComputedScoreSynthesisBlock,
+  buildGenerateUserContent,
+  buildPositioningSynthesisUserContent,
+  buildSkillMatchesRubricRulesBlock,
+} from '@/lib/services/positioning.service';
 
 const REF = new Date('2026-11-15T00:00:00Z');
 
@@ -68,5 +74,49 @@ describe('buildGenerateUserContent — années d’expérience', () => {
     const rules = content.slice(content.indexOf('## Règles de sortie'));
     expect(rules).toContain('**7 ans**');
     expect(rules).toContain('"7 ans"');
+  });
+});
+
+describe('règles du barème et score calculé (phase 15)', () => {
+  const jobAnalysis = {
+    executiveSummary: 'Lead Java en assurance.',
+    keyPoints: [
+      { id: 'java-17', label: 'Java 17', aspect: 'technical', category: 'Technique', importanceRank: 1, roleInMission: '' },
+      { id: 'sur-site-lyon', label: 'Sur site à Lyon', aspect: 'constraints', category: 'Contraintes', importanceRank: 2, roleInMission: '' },
+    ],
+  } as unknown as JobPostingAnalysis;
+
+  it('impose une entrée par point clé quand la mission a un barème', () => {
+    const block = buildSkillMatchesRubricRulesBlock(jobAnalysis);
+    expect(block).toContain('une entrée par point clé du barème, sans en omettre aucun');
+    expect(block).toContain('NO_EVIDENCE');
+    expect(block).toContain('Identifiants attendus dans `keyPointId` : java-17, sur-site-lyon');
+    const content = buildAnalysisUserContent(baseCv(), 'Fiche brute', jobAnalysis, null, { referenceDate: REF }, null);
+    expect(content.endsWith(block)).toBe(true);
+  });
+
+  it('n’ajoute rien sans barème', () => {
+    expect(buildSkillMatchesRubricRulesBlock(null)).toBe('');
+    expect(buildSkillMatchesRubricRulesBlock({ executiveSummary: '', keyPoints: [] } as unknown as JobPostingAnalysis)).toBe('');
+    const content = buildAnalysisUserContent(baseCv(), 'Fiche brute', null, null, { referenceDate: REF }, null);
+    expect(content).not.toContain('Règles de sortie pour skillMatches');
+  });
+
+  it('transmet le score calculé à la synthèse, et seulement celui-là', () => {
+    const computed = buildComputedScoreSynthesisBlock({ rubric: { method: 'rubric', score: 74, criteria: [] } });
+    expect(computed).toContain('Le score est **74 / 100**');
+    expect(computed).toContain('matchScore vaut exactement 74');
+    expect(buildComputedScoreSynthesisBlock({ rubric: { method: 'model', reason: 'no_rubric', criteria: [] } })).toBe('');
+    expect(buildComputedScoreSynthesisBlock({})).toBe('');
+    const synthesis = buildPositioningSynthesisUserContent(
+      baseCv(),
+      'Fiche brute',
+      { rubric: { method: 'rubric', score: 74, criteria: [] } },
+      jobAnalysis,
+      null,
+      { referenceDate: REF },
+      null,
+    );
+    expect(synthesis).toContain('## Score déjà calculé (ne pas le recalculer)');
   });
 });

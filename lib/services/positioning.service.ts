@@ -392,6 +392,32 @@ export function buildMissionAnalysisPromptPrefix(
   return `${parts.join('\n\n')}\n\n${missionRulesBlock(structuredOnly)}\n\n`;
 }
 
+/**
+ * Règles imposées côté code à la branche « compétences » quand la mission a un barème
+ * (phase 15, D-01) : une entrée par point clé, rattachée par `keyPointId`, avec une citation
+ * recopiée du CV. Le score se calcule ensuite sur ces entrées (`computeRubricScore`) et une
+ * citation introuvable est rejetée (`verifyEvidenceQuote`). Ajoutées au message utilisateur,
+ * comme `buildGenerateOutputRulesBlock` : aucune migration de `llm_tasks.system_prompt_template`.
+ */
+export function buildSkillMatchesRubricRulesBlock(
+  jobAnalysis: JobPostingAnalysis | null | undefined,
+): string {
+  const ids = (jobAnalysis?.keyPoints ?? []).map((kp) => kp.id).filter((id) => id.trim().length > 0);
+  if (ids.length === 0) return '';
+  return `
+
+## Règles de sortie pour skillMatches (barème mission)
+- Produis **une entrée par point clé du barème, sans en omettre aucun** : critères éliminatoires (\`hard_constraint\`) et points non techniques compris. \`keyPointId\` vaut exactement l'\`id\` du point clé.
+- \`evidenceQuote\` : un passage **recopié mot pour mot** du CV, ou d'une réponse du recruteur si le message en contient. Ne reformule pas, ne résume pas, ne fusionne pas deux passages. Sans passage qui le prouve, écris la chaîne littérale NO_EVIDENCE.
+- Une citation introuvable dans le CV est rejetée par le système et le critère ne rapporte alors aucun point : mieux vaut NO_EVIDENCE qu'une citation approximative.
+- Préfère une citation tirée d'une **expérience** (ligne de mission) à une simple mention dans la liste de compétences ou le résumé : la première prouve une pratique, la seconde non.
+- \`relevance\` : \`missing\` quand le CV ne dit rien du point clé.
+- Tu peux ajouter d'autres compétences utiles après celles du barème, sans \`keyPointId\`.
+
+Identifiants attendus dans \`keyPointId\` : ${ids.join(', ')}
+`;
+}
+
 export function buildAnalysisUserContent(
   cv: ExtractedCV,
   jobDescription: string,
@@ -409,12 +435,14 @@ export function buildAnalysisUserContent(
   const cvBlock = `${recencyBlock}Voici le CV du candidat :\n\n${JSON.stringify(cvPrepared, null, 2)}\n\n`;
   const answersBlock = buildPriorAnswersPromptBlock(priorAnswers ?? null);
 
+  const rubricRules = buildSkillMatchesRubricRulesBlock(jobAnalysis);
+
   if (structuredOnly) {
     const ref = options?.positionHeadline?.trim() || 'Mission liée (titre non renseigné)';
-    return `${preamble}${cvBlock}## Référence poste\n${ref}\n${answersBlock}`;
+    return `${preamble}${cvBlock}## Référence poste\n${ref}\n${answersBlock}${rubricRules}`;
   }
 
-  return `${preamble}${cvBlock}Voici la fiche de poste (texte brut) :\n\n${jobDescription}${answersBlock}`;
+  return `${preamble}${cvBlock}Voici la fiche de poste (texte brut) :\n\n${jobDescription}${answersBlock}${rubricRules}`;
 }
 
 /** Fenêtre temporelle pour le verdict final (synthèse) : cohérent avec l’objectif « focus récent ». */
@@ -445,6 +473,24 @@ Pour décider si le candidat **tient le niveau** du poste (séniorité, autonomi
 `;
 }
 
+/**
+ * Consigne ajoutée à la synthèse quand le score a été calculé par le code sur le barème
+ * (phase 15, D-11) : le modèle ne recalcule pas le score, il l'explique.
+ */
+export function buildComputedScoreSynthesisBlock(mergedAnalysis: Partial<PositioningAnalysis>): string {
+  const rubric = mergedAnalysis.rubric;
+  if (!rubric || rubric.method !== 'rubric' || typeof rubric.score !== 'number') return '';
+  return `## Score déjà calculé (ne pas le recalculer)
+
+Le score est **${rubric.score} / 100**. Le système l'a calculé sur le barème de la mission, à partir du verdict de chaque critère et des citations qu'il a retrouvées dans le CV (détail dans \`rubric\` ci-dessous). **matchScore vaut exactement ${rubric.score}.**
+
+- Rédige **matchSummary** pour qu'il explique ce score : les critères prouvés qui pèsent le plus, ceux qui restent sans preuve, et les critères éliminatoires encore à vérifier.
+- N'affirme rien qu'un verdict \`unproven\`, \`absent\` ou \`unassessed\` contredit : sans citation retrouvée, une compétence n'est pas acquise, elle est à vérifier.
+- Les règles ci-dessus sur la fenêtre récente et le niveau attendu s'appliquent au résumé et à la fiabilité, plus au score.
+
+`;
+}
+
 export function buildPositioningSynthesisUserContent(
   cv: ExtractedCV,
   jobDescription: string,
@@ -457,11 +503,13 @@ export function buildPositioningSynthesisUserContent(
   const referenceDate = options?.referenceDate ?? new Date();
   const verdictInstructions = buildSynthesisVerdictInstructionsBlock(referenceDate);
 
+  const computedScore = buildComputedScoreSynthesisBlock(mergedAnalysis);
+
   return `${buildAnalysisUserContent(cv, jobDescription, jobAnalysis, matchingWeights, options, priorAnswers)}
 
 ---
 
-${verdictInstructions}Voici l'analyse détaillée déjà produite (à synthétiser en score + résumé + confiance, cohérents avec le barème mission si fourni ; le verdict final doit respecter les règles ci-dessus) :
+${verdictInstructions}${computedScore}Voici l'analyse détaillée déjà produite (à synthétiser en score + résumé + confiance, cohérents avec le barème mission si fourni ; le verdict final doit respecter les règles ci-dessus) :
 
 ${JSON.stringify(mergedAnalysis, null, 2)}`;
 }
