@@ -25,7 +25,8 @@ export function SpacingSlider({
         Marge en dessous ·{' '}
         <span className="font-mono tabular-nums text-foreground">{value ?? 0}&nbsp;pt</span>
       </Label>
-      <div className="w-40 shrink-0 sm:w-56">
+      {/* Mobile : la place restante (une largeur fixe débordait du panneau) ; dès sm, 14 rem */}
+      <div className="min-w-0 max-w-56 flex-1 sm:w-56 sm:flex-none">
         <Slider
           id={id}
           min={0}

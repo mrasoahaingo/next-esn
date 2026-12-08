@@ -21,11 +21,14 @@ import { markdownDisplay, markdownEditorContentClass } from '@/lib/markdown-disp
 import { cn } from '@/lib/utils';
 
 function ToolbarButton({
+  label,
   active,
   disabled,
   onClick,
   children,
 }: {
+  /** Nom accessible et info-bulle native (« Gras », « Liste à puces »…). */
+  label: string;
   active?: boolean;
   disabled?: boolean;
   onClick: () => void;
@@ -38,6 +41,9 @@ function ToolbarButton({
       size="icon-xs"
       onClick={onClick}
       disabled={disabled}
+      aria-label={label}
+      aria-pressed={active}
+      title={label}
       className={
         active
           ? 'bg-overlay/15 text-foreground'
@@ -148,6 +154,7 @@ export function MarkdownEditor({
           aria-label="Mise en forme"
         >
           <ToolbarButton
+            label="Gras"
             active={editor.isActive('bold')}
             disabled={disabled}
             onClick={() => editor.chain().focus().toggleBold().run()}
@@ -155,6 +162,7 @@ export function MarkdownEditor({
             <Bold className="h-4 w-4" />
           </ToolbarButton>
           <ToolbarButton
+            label="Italique"
             active={editor.isActive('italic')}
             disabled={disabled}
             onClick={() => editor.chain().focus().toggleItalic().run()}
@@ -163,6 +171,7 @@ export function MarkdownEditor({
           </ToolbarButton>
           <div className="mx-1 h-4 w-px bg-border" />
           <ToolbarButton
+            label="Titre"
             active={editor.isActive('heading', { level: 2 })}
             disabled={disabled}
             onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()}
@@ -171,6 +180,7 @@ export function MarkdownEditor({
           </ToolbarButton>
           <div className="mx-1 h-4 w-px bg-border" />
           <ToolbarButton
+            label="Liste à puces"
             active={editor.isActive('bulletList')}
             disabled={disabled}
             onClick={() => editor.chain().focus().toggleBulletList().run()}
@@ -178,6 +188,7 @@ export function MarkdownEditor({
             <List className="h-4 w-4" />
           </ToolbarButton>
           <ToolbarButton
+            label="Liste numérotée"
             active={editor.isActive('orderedList')}
             disabled={disabled}
             onClick={() => editor.chain().focus().toggleOrderedList().run()}
@@ -185,6 +196,7 @@ export function MarkdownEditor({
             <ListOrdered className="h-4 w-4" />
           </ToolbarButton>
           <ToolbarButton
+            label="Citation"
             active={editor.isActive('blockquote')}
             disabled={disabled}
             onClick={() => editor.chain().focus().toggleBlockquote().run()}
@@ -193,6 +205,7 @@ export function MarkdownEditor({
           </ToolbarButton>
           <div className="mx-1 h-4 w-px bg-border" />
           <ToolbarButton
+            label="Insérer un tableau"
             active={editor.isActive('table')}
             disabled={disabled}
             onClick={() =>

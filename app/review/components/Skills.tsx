@@ -1,7 +1,7 @@
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Field, FieldLabel } from '@/components/ui/field';
+import { Field } from '@/components/ui/field';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { Plus, Sparkles, Star, ChevronDown, ChevronUp, Wrench } from 'lucide-react';
 import { memo, useState } from 'react';
@@ -139,12 +139,13 @@ function CategoryRow({
         </p>
         {!readOnly && (
           <Field orientation="horizontal" className="w-auto flex-row items-center gap-1.5">
-            <FieldLabel htmlFor={`skill-add-${categoryKey}`} className="sr-only">
-              Ajouter une compétence : {label}
-            </FieldLabel>
+            {/* Nom accessible sur le champ : un FieldLabel sr-only est élargi par la variante
+                horizontale de Field et déborde de l'écran sur mobile. */}
             <Input
               id={`skill-add-${categoryKey}`}
               type="text"
+              aria-label={`Ajouter une compétence : ${label}`}
+              autoComplete="off"
               placeholder="Nouvelle compétence"
               value={newItem}
               onChange={(e) => setNewItem(e.target.value)}
