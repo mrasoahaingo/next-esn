@@ -36,6 +36,19 @@ export const RUBRIC_FULL_CONFIDENCE_COVERAGE = 0.8;
 /** Écart, en points, à partir duquel le score du modèle et le score calculé se contredisent (D-19). */
 export const RUBRIC_MODEL_DIVERGENCE = 20;
 
+/**
+ * Nombre de jugements de la branche « compétences » par analyse. Sur les critères limites,
+ * le modèle hésite entre deux niveaux d'un passage à l'autre : un critère lourd qui bascule
+ * déplace le score de dix points. Chaque critère reçoit donc la moyenne des points de trois
+ * jugements : deux analyses du même dossier s'écartent alors en moyenne de 3,6 points au
+ * lieu de 5,6, et de moins de 7,3 points neuf fois sur dix au lieu de 13 (mesuré le
+ * 2026-12-08 sur 110 jugements de quatre dossiers). La médiane (3,9 et 8,3) laisse des
+ * marches : deux « partiel » sur trois coûtent d'un coup la moitié du critère.
+ */
+export const SKILL_JUDGEMENTS = 3;
+/** Part du poids jugée différemment d'un jugement à l'autre à partir de laquelle la fiabilité est plafonnée. */
+export const SPLIT_WEIGHT_CONFIDENCE_CAP = 0.3;
+
 /** Aspects qui ne se prouvent pas par une expérience (localisation, langue, disponibilité). */
 const DECLARATIVE_ASPECTS: ReadonlySet<JobPostingKeyPointAspect> = new Set(['constraints', 'other']);
 
@@ -88,6 +101,77 @@ function weightsFor(weighted: ReadonlyArray<KeyPoint>): number[] {
   return raw.map((w) => w / total);
 }
 
+const VERDICT_RANK: Record<PositioningRubricVerdict, number> = {
+  unassessed: 0,
+  absent: 1,
+  unproven: 2,
+  mentioned: 3,
+  partial: 4,
+  proven: 5,
+};
+
+/** Les points clés qui comptent dans le score : un niveau d'exigence ou un poids (D-18). */
+function weightedKeyPoints(keyPoints: ReadonlyArray<KeyPoint>): KeyPoint[] {
+  return keyPoints.filter(
+    (kp) =>
+      kp.requirementTier !== 'hard_constraint' &&
+      (kp.requirementTier !== undefined || (typeof kp.importanceWeight === 'number' && kp.importanceWeight > 0)),
+  );
+}
+
+/** Vrai quand la mission a un barème sur lequel calculer un score. */
+export function hasScoringRubric(keyPoints: ReadonlyArray<KeyPoint> | null | undefined): boolean {
+  return weightedKeyPoints(keyPoints ?? []).length > 0;
+}
+
+/** Ce que donnent plusieurs jugements d'un même point clé quand ils diffèrent. */
+export type JudgementSplit = {
+  /** Le verdict de chaque jugement, dans l'ordre. */
+  verdicts: PositioningRubricVerdict[];
+  /** La moyenne de leurs parts de points : c'est elle qui compte dans le score. */
+  factor: number;
+};
+
+/**
+ * Réunit plusieurs jugements de la branche « compétences » en un seul. Pour chaque point
+ * clé, les entrées affichées (commentaire, citation, verdict) sont celles du jugement médian
+ * (avec deux jugements, le plus bas) ; quand les jugements diffèrent, `splits` garde le
+ * verdict de chacun et la moyenne de leurs parts de points, qui remplace celle du médian
+ * dans le score. Les compétences hors barème viennent du premier jugement.
+ */
+export function mergeSkillJudgements(input: {
+  keyPoints: ReadonlyArray<KeyPoint> | null | undefined;
+  judgements: ReadonlyArray<ReadonlyArray<PositioningSkillMatch>>;
+}): { skillMatches: PositioningSkillMatch[]; splits: Record<string, JudgementSplit> } {
+  const { judgements } = input;
+  const keyPoints = input.keyPoints ?? [];
+  if (judgements.length === 0) return { skillMatches: [], splits: {} };
+  if (judgements.length === 1 || keyPoints.length === 0) return { skillMatches: [...judgements[0]], splits: {} };
+
+  const attached = new Set<PositioningSkillMatch>();
+  const skillMatches: PositioningSkillMatch[] = [];
+  const splits: Record<string, JudgementSplit> = {};
+  for (const keyPoint of keyPoints) {
+    const views = judgements.map((list, index) => {
+      const entries = skillMatchesForKeyPoint(keyPoint, list);
+      if (index === 0) entries.forEach((entry) => attached.add(entry));
+      return { index, entries, ...bestJudgement(keyPoint, list) };
+    });
+    const sorted = [...views].sort(
+      (a, b) => a.factor - b.factor || VERDICT_RANK[a.verdict] - VERDICT_RANK[b.verdict] || a.index - b.index,
+    );
+    skillMatches.push(...sorted[Math.floor((sorted.length - 1) / 2)].entries);
+    if (new Set(views.map((view) => view.verdict)).size > 1) {
+      splits[keyPoint.id] = {
+        verdicts: views.map((view) => view.verdict),
+        factor: views.reduce((sum, view) => sum + view.factor, 0) / views.length,
+      };
+    }
+  }
+  skillMatches.push(...judgements[0].filter((entry) => !attached.has(entry)));
+  return { skillMatches, splits };
+}
+
 /**
  * Calcule le score d'un positionnement sur le barème de la mission. Sans critère
  * pondérable, ou si le modèle a évalué moins de 60 % du poids, la méthode reste
@@ -96,23 +180,29 @@ function weightsFor(weighted: ReadonlyArray<KeyPoint>): number[] {
 export function computeRubricScore(input: {
   keyPoints: ReadonlyArray<KeyPoint> | null | undefined;
   skillMatches: ReadonlyArray<PositioningSkillMatch> | null | undefined;
+  /** Points clés où les jugements diffèrent : leurs verdicts et la part de points moyenne (`mergeSkillJudgements`). */
+  judgementSplits?: Record<string, JudgementSplit>;
 }): PositioningRubric {
   const keyPoints = input.keyPoints ?? [];
   const skillMatches = input.skillMatches ?? [];
   const gates = keyPoints.filter((kp) => kp.requirementTier === 'hard_constraint');
   // Un point clé sans niveau d'exigence ni poids n'est pas un critère : c'est du contexte
   // (rémunération, culture d'entreprise) que les anciens barèmes listaient à plat (D-18).
-  const weighted = keyPoints.filter(
-    (kp) =>
-      kp.requirementTier !== 'hard_constraint' &&
-      (kp.requirementTier !== undefined || (typeof kp.importanceWeight === 'number' && kp.importanceWeight > 0)),
-  );
+  const weighted = weightedKeyPoints(keyPoints);
+  const splitOf = (kp: KeyPoint): JudgementSplit | undefined => {
+    const found = input.judgementSplits?.[kp.id];
+    return found && found.verdicts.length > 1 ? found : undefined;
+  };
 
   if (weighted.length === 0) return { method: 'model', reason: 'no_rubric', criteria: [] };
 
   const weights = weightsFor(weighted);
   const weightedCriteria: PositioningRubricCriterion[] = weighted.map((kp, index) => {
-    const { verdict, factor } = bestJudgement(kp, skillMatches);
+    const judged = bestJudgement(kp, skillMatches);
+    const split = splitOf(kp);
+    // Jugements partagés : le verdict affiché reste celui du jugement médian, les points sont la moyenne.
+    const verdict = judged.verdict;
+    const factor = split ? split.factor : judged.factor;
     const weight = weights[index];
     return {
       keyPointId: kp.id,
@@ -123,11 +213,23 @@ export function computeRubricScore(input: {
       factor,
       points: round1(100 * weight * factor),
       maxPoints: round1(100 * weight),
+      ...(split ? { judgements: split.verdicts } : {}),
     };
   });
   const gateCriteria: PositioningRubricCriterion[] = gates.map((kp) => {
     const { verdict, factor } = bestJudgement(kp, skillMatches);
-    return { keyPointId: kp.id, label: kp.label, tier: 'hard_constraint', weight: 0, verdict, factor, points: 0, maxPoints: 0 };
+    const split = splitOf(kp);
+    return {
+      keyPointId: kp.id,
+      label: kp.label,
+      tier: 'hard_constraint',
+      weight: 0,
+      verdict,
+      factor,
+      points: 0,
+      maxPoints: 0,
+      ...(split ? { judgements: split.verdicts } : {}),
+    };
   });
 
   const criteria = [...gateCriteria, ...weightedCriteria];
@@ -229,7 +331,9 @@ export function rubricConfidenceCap(rubric: PositioningRubric | null | undefined
   if (!rubric || rubric.method !== 'rubric') return null;
   if ((rubric.coverage ?? 1) < RUBRIC_FULL_CONFIDENCE_COVERAGE) return 'low';
   const shaky = rubric.criteria.some((c) => c.verdict === 'unproven' || c.verdict === 'unassessed');
-  if (shaky || rubric.decision === 'to_check') return 'medium';
+  // Une bonne part du poids jugée différemment d'un jugement à l'autre : le score est moins sûr.
+  const splitWeight = rubric.criteria.filter((c) => c.judgements).reduce((sum, c) => sum + c.weight, 0);
+  if (shaky || rubric.decision === 'to_check' || splitWeight >= SPLIT_WEIGHT_CONFIDENCE_CAP) return 'medium';
   return 'high';
 }
 
@@ -279,6 +383,10 @@ export function rubricConfidenceNote(
   if (unproven > 0) parts.push(`${plural(unproven, 'critère', 'critères')} sans citation retrouvée dans le CV`);
   if (unassessed > 0) parts.push(`${plural(unassessed, 'critère non évalué', 'critères non évalués')}`);
   if (gatesToCheck > 0) parts.push(`${plural(gatesToCheck, 'critère éliminatoire', 'critères éliminatoires')} à vérifier`);
+  const splitCount = rubric.criteria.filter((c) => c.judgements).length;
+  if (splitCount > 0) {
+    parts.push(`${plural(splitCount, 'critère jugé', 'critères jugés')} différemment d’un jugement à l’autre`);
+  }
   const gap = scoreDivergence(rubric, modelScore);
   if (gap !== null) {
     parts.push(`le modèle proposait ${Math.round(modelScore as number)}, soit ${gap} points d’écart avec le calcul, à relire`);

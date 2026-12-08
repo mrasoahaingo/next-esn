@@ -17,6 +17,7 @@ import {
   positioningQuestionsSchema,
   positioningSynthesisSchema,
   type PositioningRubric,
+  type PositioningSkillMatch,
 } from '@/lib/schema';
 import {
   analysisPhaseAnswersOnly,
@@ -28,8 +29,11 @@ import {
 } from '@/lib/services/positioning.service';
 import { annotateSkillMatchesEvidence, buildEvidenceCorpus } from '@/lib/services/positioning-evidence';
 import {
+  SKILL_JUDGEMENTS,
   capConfidence,
   computeRubricScore,
+  hasScoringRubric,
+  mergeSkillJudgements,
   rubricConfidenceNote,
 } from '@/lib/services/positioning-rubric-score';
 import { prepareCvForMatchingPrompt } from '@/lib/utils/cv-experience-time';
@@ -196,6 +200,50 @@ async function fetchAndAnalyze(positioningId: string) {
     }
   }
 
+  /**
+   * Un jugement de plus de la branche « compétences », hors flux : il ne s'affiche pas, il
+   * sert au jugement médian. Un échec ne fait pas échouer l'analyse (`null`).
+   */
+  async function judgeSkillsAgain(
+    languageModel: LanguageModel,
+    system: string,
+    gatewayModelId: string,
+  ): Promise<PositioningSkillMatch[] | null> {
+    try {
+      const started = Date.now();
+      const result = streamText({
+        ...llmFactualGenerationSettings,
+        model: languageModel,
+        system,
+        messages: [{ role: 'user', content: userContent }],
+        output: Output.object({ schema: positioningSkillMatchesSchema, name: 'positioning_skills' }),
+      });
+      for await (const partial of result.partialOutputStream) void partial;
+      const usage = await result.usage;
+      const output = await result.output;
+      await logAiUsage(supabase, {
+        operation: 'analysis',
+        positioningId: positioningRowId,
+        candidateId: candidateRowId,
+        orgId: orgId ?? undefined,
+        aiModel: gatewayModelId,
+        taskKey: TASK_KEY.POSITIONING_ANALYSIS_SKILLS,
+        durationMs: Date.now() - started,
+        usage,
+        inputPayload: { system, messages: [{ role: 'user', content: userContent }] },
+        outputPayload: output,
+        workflowRunId,
+      });
+      return output.skillMatches;
+    } catch (e) {
+      console.warn('Positioning analysis: an extra skills judgement failed', {
+        positioningId,
+        message: e instanceof Error ? e.message : String(e),
+      });
+      return null;
+    }
+  }
+
   try {
     const [rSk, rEx, rGa, rQu] = await Promise.all([
       resolveLlmTask(supabase, {
@@ -220,6 +268,22 @@ async function fetchAndAnalyze(positioningId: string) {
       }),
     ]);
 
+    // Avec un barème, la branche « compétences » est jugée SKILL_JUDGEMENTS fois : sur les
+    // critères limites le modèle hésite d'un passage à l'autre, et c'est le jugement médian,
+    // critère par critère, qui compte. Le premier jugement alimente le flux ; s'il échoue
+    // alors qu'un autre a abouti, l'analyse continue avec ceux qui restent.
+    const extraJudgements = hasScoringRubric(jobAnalysis?.keyPoints) ? SKILL_JUDGEMENTS - 1 : 0;
+    let firstSkillsError: unknown = null;
+    const extraSkills = Promise.all(
+      Array.from({ length: extraJudgements }, () =>
+        judgeSkillsAgain(
+          createGatewayLanguageModel(rSk.gatewayModelId, rSk.useExtractJson),
+          rSk.systemPrompt,
+          rSk.gatewayModelId,
+        ),
+      ),
+    );
+
     await Promise.all([
       consumeBranch(
         createGatewayLanguageModel(rSk.gatewayModelId, rSk.useExtractJson),
@@ -229,7 +293,13 @@ async function fetchAndAnalyze(positioningId: string) {
         'skills',
         TASK_KEY.POSITIONING_ANALYSIS_SKILLS,
         rSk.gatewayModelId,
-      ),
+      ).catch(async (e: unknown) => {
+        if (extraJudgements === 0) throw e;
+        firstSkillsError = e;
+        await runLocked(async () => {
+          activeBranches.delete('skills');
+        });
+      }),
       consumeBranch(
         createGatewayLanguageModel(rEx.gatewayModelId, rEx.useExtractJson),
         rEx.systemPrompt,
@@ -263,16 +333,33 @@ async function fetchAndAnalyze(positioningId: string) {
     // vérifiées contre le CV que le modèle a lu et les réponses du recruteur, puis le score
     // est calculé sur le barème. Émis avant la synthèse : l'écran voit les citations vérifiées
     // et le score pendant que le résumé s'écrit.
+    const extraSkillMatches = (await extraSkills).filter((list): list is PositioningSkillMatch[] => list !== null);
+    const rawJudgements: PositioningSkillMatch[][] = [
+      ...(firstSkillsError === null ? [acc.skillMatches ?? []] : []),
+      ...extraSkillMatches,
+    ];
+    if (rawJudgements.length === 0) {
+      throw attachWorkflowStepKey(firstSkillsError ?? new Error('No skills judgement'), 'skills');
+    }
+
     let rubric: PositioningRubric = { method: 'model', reason: 'no_rubric', criteria: [] };
     await runLocked(async () => {
       const corpus = buildEvidenceCorpus(prepareCvForMatchingPrompt(cv, referenceDate), {
         referenceDate,
         recruiterTexts: Object.values(normalizePositioningAnswers(priorAnswers)),
       });
-      if (acc.skillMatches) {
-        acc.skillMatches = annotateSkillMatchesEvidence(acc.skillMatches, corpus, jobAnalysis?.keyPoints ?? []);
-      }
-      rubric = computeRubricScore({ keyPoints: jobAnalysis?.keyPoints, skillMatches: acc.skillMatches });
+      const merged = mergeSkillJudgements({
+        keyPoints: jobAnalysis?.keyPoints,
+        judgements: rawJudgements.map((list) =>
+          annotateSkillMatchesEvidence(list, corpus, jobAnalysis?.keyPoints ?? []),
+        ),
+      });
+      acc.skillMatches = merged.skillMatches;
+      rubric = computeRubricScore({
+        keyPoints: jobAnalysis?.keyPoints,
+        skillMatches: merged.skillMatches,
+        judgementSplits: merged.splits,
+      });
       acc.rubric = rubric;
       if (rubric.method === 'rubric') acc.matchScore = rubric.score;
       await emitter.flush();

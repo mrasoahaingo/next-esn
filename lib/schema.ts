@@ -232,7 +232,12 @@ export const positioningSkillMatchLlmSchema = z.object({
   category: z.string().describe("Catégorie libre de la compétence, choisie par l'IA pour regrouper les compétences de manière pertinente (ex: 'Backend', 'Cloud & DevOps', 'Leadership', 'Data', 'Frontend', 'Méthodologie'...). Utiliser des noms courts et parlants en français."),
   relevance: z.enum(['strong', 'partial', 'missing']),
   comment: z.string(),
-  note: z.string().describe("Note détaillée expliquant pourquoi cette compétence match ou ne match pas, avec références concrètes au CV"),
+  // `openai/gpt-6-luna` omet parfois `note` sur toutes les entrées (environ 3 % des appels,
+  // mesuré le 2026-12-08) : une note absente ne vaut pas de faire échouer toute l'analyse.
+  note: z
+    .string()
+    .describe("Note détaillée expliquant pourquoi cette compétence match ou ne match pas, avec références concrètes au CV")
+    .default(''),
   /** Citation littérale extraite du CV, ou la chaîne NO_EVIDENCE si aucune preuve */
   evidenceQuote: z.string().optional(),
 });
@@ -285,6 +290,11 @@ export const positioningRubricCriterionSchema = z.object({
   recruiterVerdict: z.enum(['proven', 'partial', 'absent']).optional(),
   /** Part des points que l'analyse donnait avant la correction, pour pouvoir y revenir. */
   computedFactor: z.number().min(0).max(1).optional(),
+  /**
+   * Les verdicts de chaque jugement quand ils diffèrent (le critère est jugé plusieurs fois
+   * et le jugement médian est retenu). Absent quand tous les jugements s'accordent.
+   */
+  judgements: z.array(positioningRubricVerdictSchema).optional(),
 });
 export type PositioningRubricCriterion = z.infer<typeof positioningRubricCriterionSchema>;
 

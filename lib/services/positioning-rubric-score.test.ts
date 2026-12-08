@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import type { JobPostingAnalysis, PositioningSkillMatch } from '@/lib/schema';
+import { positioningSkillMatchesSchema, type JobPostingAnalysis, type PositioningSkillMatch } from '@/lib/schema';
 import {
   applyRecruiterVerdict,
   capConfidence,
   computeRubricScore,
   criterionState,
+  hasScoringRubric,
+  mergeSkillJudgements,
   resetRecruiterVerdicts,
   rubricConfidenceNote,
   scoreDivergence,
@@ -268,5 +270,84 @@ describe('corrections du recruteur (phase 16)', () => {
   it('ne touche pas une analyse dont le score vient du modèle', () => {
     const fallback = computeRubricScore({ keyPoints: [], skillMatches: [] });
     expect(applyRecruiterVerdict(fallback, 'java', 'proven')).toBe(fallback);
+  });
+});
+
+describe('plusieurs jugements : entrées du médian, points moyennés', () => {
+  const keyPoints = [kp('java', { importanceWeight: 0.6 }), kp('lead', { importanceWeight: 0.4 })];
+  const a = [match('java', { comment: 'A' }), match('lead', { relevance: 'partial', comment: 'A' }), match('', { keyPointId: undefined, skill: 'Oracle', comment: 'hors barème A' })];
+  const b = [match('java', { relevance: 'partial', comment: 'B' }), match('lead', { relevance: 'partial', comment: 'B' })];
+  const c = [match('java', { comment: 'C' }), match('lead', { relevance: 'missing', evidenceStatus: 'none', comment: 'C' }), match('', { keyPointId: undefined, skill: 'Cobol', comment: 'hors barème C' })];
+
+  it('affiche, critère par critère, les entrées du jugement médian et moyenne les points', () => {
+    const merged = mergeSkillJudgements({ keyPoints, judgements: [a, b, c] });
+    // java : fort, partiel, fort → entrée du premier jugement fort ; lead : partiel, partiel, absent → partiel
+    expect(merged.skillMatches.map((m) => [m.skill, m.relevance, m.comment])).toEqual([
+      ['java', 'strong', 'A'],
+      ['lead', 'partial', 'A'],
+      ['Oracle', 'strong', 'hors barème A'],
+    ]);
+    expect(merged.splits.java.verdicts).toEqual(['proven', 'partial', 'proven']);
+    expect(merged.splits.java.factor).toBeCloseTo(2.5 / 3);
+    expect(merged.splits.lead.verdicts).toEqual(['partial', 'partial', 'absent']);
+    expect(merged.splits.lead.factor).toBeCloseTo(1 / 3);
+    const rubric = computeRubricScore({ keyPoints, skillMatches: merged.skillMatches, judgementSplits: merged.splits });
+    // 60 × 2,5/3 + 40 × 1/3 = 50 + 13,3
+    expect(rubric.score).toBe(63);
+    expect(rubric.criteria.map((cr) => [cr.verdict, cr.points, cr.judgements])).toEqual([
+      ['proven', 50, ['proven', 'partial', 'proven']],
+      ['partial', 13.3, ['partial', 'partial', 'absent']],
+    ]);
+  });
+
+  it('ne fait plus de marche quand deux jugements sur trois disent « partiel »', () => {
+    const merged = mergeSkillJudgements({ keyPoints: [kp('java', { importanceWeight: 1 })], judgements: [b, b.map((m) => ({ ...m })), a] });
+    const rubric = computeRubricScore({ keyPoints: [kp('java', { importanceWeight: 1 })], skillMatches: merged.skillMatches, judgementSplits: merged.splits });
+    // partiel, partiel, fort : 67 points, ni 50 ni 100 ; le verdict affiché est celui du médian.
+    expect(rubric.score).toBe(67);
+    expect(rubric.criteria[0]).toMatchObject({ verdict: 'partial', judgements: ['partial', 'partial', 'proven'] });
+    expect(criterionState(rubric.criteria[0])).toBe('partial');
+  });
+
+  it('avec deux jugements, garde le plus bas ; avec un seul, celui-là', () => {
+    const two = mergeSkillJudgements({ keyPoints, judgements: [a, b] });
+    expect(two.skillMatches.map((m) => [m.skill, m.relevance, m.comment])).toEqual([
+      ['java', 'partial', 'B'],
+      ['lead', 'partial', 'A'],
+      ['Oracle', 'strong', 'hors barème A'],
+    ]);
+    expect(mergeSkillJudgements({ keyPoints, judgements: [b] })).toEqual({ skillMatches: b, splits: {} });
+    expect(mergeSkillJudgements({ keyPoints, judgements: [] })).toEqual({ skillMatches: [], splits: {} });
+  });
+
+  it('ne note pas de partage quand les jugements s’accordent', () => {
+    const merged = mergeSkillJudgements({ keyPoints, judgements: [b, b.map((m) => ({ ...m })), b.map((m) => ({ ...m }))] });
+    expect(merged.splits).toEqual({});
+    const rubric = computeRubricScore({ keyPoints, skillMatches: merged.skillMatches, judgementSplits: merged.splits });
+    expect(rubric.criteria.every((cr) => cr.judgements === undefined)).toBe(true);
+  });
+
+  it('plafonne la fiabilité quand une bonne part du poids est jugée différemment', () => {
+    const merged = mergeSkillJudgements({ keyPoints, judgements: [a, b, c] });
+    const rubric = computeRubricScore({ keyPoints, skillMatches: merged.skillMatches, judgementSplits: merged.splits });
+    expect(capConfidence('high', rubric)).toBe('medium');
+    expect(rubricConfidenceNote(rubric)).toBe('Calcul sur le barème : 2 critères jugés différemment d’un jugement à l’autre.');
+  });
+
+  it('dit si une mission a un barème de score', () => {
+    expect(hasScoringRubric(keyPoints)).toBe(true);
+    expect(hasScoringRubric([kp('site', { requirementTier: 'hard_constraint' })])).toBe(false);
+    expect(hasScoringRubric([kp('contexte', { requirementTier: undefined })])).toBe(false);
+    expect(hasScoringRubric(null)).toBe(false);
+  });
+});
+
+describe('schéma de la branche « compétences »', () => {
+  it('accepte une entrée sans note', () => {
+    const parsed = positioningSkillMatchesSchema.safeParse({
+      skillMatches: [{ skill: 'NestJS', keyPointId: 'nestjs', category: 'Backend', relevance: 'missing', comment: 'Non mentionné.', evidenceQuote: 'NO_EVIDENCE' }],
+    });
+    expect(parsed.success).toBe(true);
+    expect(parsed.success && parsed.data.skillMatches[0].note).toBe('');
   });
 });
