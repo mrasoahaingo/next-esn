@@ -441,7 +441,7 @@ export default function PositioningWizardPage() {
   const aiGenerationDurationMs = positioningData?.ai_generation_duration_ms ?? null;
   const userTimeSeconds = positioningData?.user_time_seconds ?? null;
 
-  const debouncedSave = useAutoSave(positioningIdParam);
+  const { save: debouncedSave, prime: primeAutoSave } = useAutoSave(positioningIdParam);
 
   /** Gabarit toujours celui par défaut de l’org (pas de choix par candidat). */
   const pdfTemplateId = candidateData?.id !== undefined ? null : undefined;
@@ -459,6 +459,18 @@ export default function PositioningWizardPage() {
     enabled: isLoaded && !analysisBusy && !genBusy,
   });
 
+  // Gabarit de l'org : demandé dès l'arrivée sur la page, sans attendre positionnement et candidat.
+  useEffect(() => {
+    let cancelled = false;
+    setTemplateConfig(null);
+    void fetchTemplateConfig(null).then((config) => {
+      if (!cancelled) setTemplateConfig(config);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [positioningIdParam, setTemplateConfig]);
+
   // Track the last positioning id we initialized for
   const initializedForId = useRef<string | null>(null);
 
@@ -471,28 +483,25 @@ export default function PositioningWizardPage() {
     if (isNewPositioning) {
       initializedForId.current = positioningData.id;
       setPositioningId(positioningIdParam);
-      setTemplateConfig(null);
 
-      fetchTemplateConfig(null).then((config) => {
-        setTemplateConfig(config);
-
-        if (candidateData.extracted_data) {
-          fetch('/api/pdf-preview', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              data: candidateData.extracted_data,
-              templateId: null,
-            }),
+      // Aperçu du CV d'origine : gabarit par défaut lu côté serveur (templateId null),
+      // donc lancé dès que le candidat est là, sans attendre /api/template-config.
+      if (candidateData.extracted_data) {
+        fetch('/api/pdf-preview', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            data: candidateData.extracted_data,
+            templateId: null,
+          }),
+        })
+          .then((res) => res.blob())
+          .then((blob) => {
+            const url = URL.createObjectURL(blob);
+            setOriginalPdfBlobUrl(url);
           })
-            .then((res) => res.blob())
-            .then((blob) => {
-              const url = URL.createObjectURL(blob);
-              setOriginalPdfBlobUrl(url);
-            })
-            .catch(console.error);
-        }
-      });
+          .catch(console.error);
+      }
     }
 
     // Don't reset while we're actively streaming ou relance d'analyse (évite de réinjecter l'ancienne analyse depuis le cache)
@@ -526,7 +535,23 @@ export default function PositioningWizardPage() {
     if (data.candidate_email) setCandidateEmail(data.candidate_email);
 
     const parsedAnswers = parsePositioningAnswers(data.answers);
-    setRecruiterAnswerEntries(extractRecruiterEntriesFromParsed(parsedAnswers));
+    const loadedRecruiterEntries = extractRecruiterEntriesFromParsed(parsedAnswers);
+    setRecruiterAnswerEntries(loadedRecruiterEntries);
+
+    // Valeurs venues de la base : déjà enregistrées. Les effets d'autosave qui
+    // suivent le chargement ne renvoient donc rien (plus de PATCH à l'ouverture).
+    primeAutoSave({
+      answers: mergePositioningAnswersForPersistence({
+        baseAnswers: parsedAnswers,
+        recruiterAnswerEntries: loadedRecruiterEntries,
+      }),
+      job_description: data.job_description ?? '',
+      tailored_cv: data.tailored_cv ?? null,
+      email: data.email ?? null,
+      email_first_contact: data.email_first_contact ?? null,
+      email_bullet_points: data.email_bullet_points ?? null,
+      candidate_email: data.candidate_email ?? null,
+    });
 
     if (data.analysis) {
       const restored = { ...data.analysis };
@@ -584,6 +609,7 @@ export default function PositioningWizardPage() {
     setCandidateEmail,
     setRecruiterAnswerEntries,
     setIsLoaded,
+    primeAutoSave,
     positioningIdParam,
     candidateData?.extracted_data,
   ]);
