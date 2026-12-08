@@ -78,6 +78,16 @@ function experienceToInclusiveMonthInterval(
   return [startIdx, endIdx];
 }
 
+/**
+ * Durée d'une expérience en mois (bornes incluses), avec les mêmes règles que
+ * `experienceToInclusiveMonthInterval`. `undefined` sans date de début exploitable.
+ */
+export function experienceDurationMonths(exp: ExperienceItem, referenceDate: Date): number | undefined {
+  const interval = experienceToInclusiveMonthInterval(exp, referenceDate);
+  if (!interval) return undefined;
+  return interval[1] - interval[0] + 1;
+}
+
 function mergeInclusiveMonthIntervals(intervals: [number, number][]): [number, number][] {
   if (intervals.length === 0) return [];
   const sorted = [...intervals].sort((a, b) => a[0] - b[0]);
