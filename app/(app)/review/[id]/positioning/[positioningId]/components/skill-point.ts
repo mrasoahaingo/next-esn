@@ -5,6 +5,8 @@
  * testées dans `skill-point.test.ts`.
  */
 
+import { formatMonthsFr } from '@/lib/services/match-sheet';
+
 const NO_EVIDENCE = /^\s*(no[_\s-]?evidence)?\s*$/i;
 
 /** La citation nettoyée (sans guillemets d'entrée ni de sortie), ou `null` sans preuve. */
@@ -28,15 +30,7 @@ type EvidenceStatus = 'verified' | 'repaired' | 'rejected' | 'none';
 type EvidenceKind = 'practised' | 'mentioned' | 'training' | 'recruiter';
 
 /** « 5 ans 10 mois », « 8 mois », « 2 ans » ; `null` sans durée. */
-export function formatEvidenceDuration(months: number | null | undefined): string | null {
-  if (typeof months !== 'number' || !Number.isFinite(months) || months <= 0) return null;
-  const years = Math.floor(months / 12);
-  const rest = Math.round(months % 12);
-  const parts: string[] = [];
-  if (years > 0) parts.push(`${years} an${years > 1 ? 's' : ''}`);
-  if (rest > 0) parts.push(`${rest} mois`);
-  return parts.join(' ') || null;
-}
+export const formatEvidenceDuration = formatMonthsFr;
 
 /**
  * Ce que vaut la preuve, en clair : « Pratiqué, 5 ans 10 mois », « Mentionné, sans expérience
