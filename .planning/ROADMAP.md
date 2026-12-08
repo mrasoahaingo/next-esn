@@ -6,6 +6,7 @@
 - ⏸ **v1.1 Réactivité, flux & résilience** — Phases 3–5 (partial — Phase 3 complete, Phases 4–5 not started)
 - ⏸ **v1.2 Multi-langue** — Phases 6–8 (parked 2026-07-03 — Phase 6 shipped, Phases 7–8 documented in `.planning/milestones/v1.2-ROADMAP.md`)
 - ⏸ **v1.3 Prospection** — Phases 9–14 (parked 2026-11-24 — Phase 9 arrêtée avant 09-04 (3/4 plans), code retiré du produit ; détails dans `.planning/milestones/v1.3-ROADMAP.md`)
+- 🚧 **v1.4 Positionnement prouvé** — Phase 15 (lot 1 du cadrage du 2026-12-08 : la fiabilité de l'analyse ; les lots 2, l'écran « Registre », et 3, la fiche client et le barème corrigeable, restent à cadrer)
 
 > **Note:** v1.2 is parked — Phase 6 (DB + Schema Foundation) was shipped; the bulk of language detection and label wiring was covered by quick tasks (see STATE.md). Phases 7–8 remain documented in `.planning/milestones/v1.2-ROADMAP.md` for future resumption.
 
@@ -57,6 +58,10 @@ Archive: `.planning/milestones/v1.3-ROADMAP.md`
 
 </details>
 
+### 🚧 v1.4 Positionnement prouvé (Phase 15)
+
+- [ ] **Phase 15: Positionnement prouvé** — PROOF-01, PROOF-02, PROOF-03, PROOF-04 — 0/3 plans
+
 ## Phase Details
 
 ### Phase 3: Positioning Mission Upload & Inline Status
@@ -82,6 +87,27 @@ Plans:
 
 **UI hint**: yes
 
+### Phase 15: Positionnement prouvé
+
+**Goal:** Un positionnement ne dit que ce que le CV prouve. Le score se calcule sur le barème de la mission, chaque verdict porte une citation que le code a retrouvée dans le CV, une compétence seulement listée ne vaut pas une compétence pratiquée, et le CV retravaillé ne contient aucun mot absent du CV d'origine.
+**Requirements**: PROOF-01 (score calculé sur le barème), PROOF-02 (citations vérifiées par le code), PROOF-03 (mentionné contre pratiqué), PROOF-04 (CV retravaillé contrôlé sans ajout)
+**Depends on:** aucune phase ouverte (s'appuie sur le barème de mission et la branche « compétences » existants)
+**Success Criteria** (what must be TRUE):
+
+1. Quand la mission a un barème exploitable, `matchScore` est la somme pondérée des verdicts par critère, calculée par le code ; l'analyse dit quelle méthode a produit le score.
+2. Aucune citation affichée ou comptée n'est absente du CV (ou des réponses du recruteur) : une citation introuvable est remplacée par le passage réel le plus proche, ou rejetée, et un verdict sans preuve ne rapporte aucun point.
+3. Une preuve trouvée seulement dans la liste de compétences, le résumé ou la formation vaut « mentionné » et rapporte moitié moins qu'une preuve tirée d'une expérience, sauf pour les critères de contrainte.
+4. Le CV retravaillé enregistré est identique au CV d'origine hors mise en gras ; l'écran indique le nombre de passages en gras et les écarts avec le CV d'origine.
+5. Une analyse sans barème, ou dont le modèle n'a pas couvert le barème, garde le score du modèle et le dit : aucune régression sur les anciens positionnements.
+
+**Plans:** 3 plans
+
+Plans:
+
+- [ ] `15-01-PLAN.md` — Fonctions pures et tests : corpus du CV et vérification des citations, nature de la preuve, score sur barème, intégrité du CV retravaillé ; champs ajoutés au schéma d'analyse
+- [ ] `15-02-PLAN.md` — Branchement dans les workflows d'analyse et de génération
+- [ ] `15-03-PLAN.md` — Affichage minimal : méthode du score, état des citations, intégrité du CV retravaillé
+
 ---
 
 ## Progress
@@ -101,3 +127,4 @@ Plans:
 | 12 | v1.3 | 0/TBD | Parked | — |
 | 13 | v1.3 | 0/TBD | Parked | — |
 | 14 | v1.3 | 0/TBD | Parked | — |
+| 15 | v1.4 | 0/3 | In progress | — |
