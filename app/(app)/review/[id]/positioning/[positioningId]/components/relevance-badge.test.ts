@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   confidenceBadge,
+  decisionBadge,
   experienceRelevanceBadge,
   formatCount,
   formatStrongSkillsCount,
@@ -96,5 +97,27 @@ describe('scoreMethodLine (phase 15)', () => {
       'Estimé par le modèle : la mission n’a pas de barème pondéré.',
     );
     expect(scoreMethodLine({ method: 'model', reason: 'low_coverage', coverage: 0.07, criteria: [] })?.text).toContain('7 % du barème');
+  });
+});
+
+describe('decisionBadge (phase 16)', () => {
+  it('nomme la décision des critères éliminatoires', () => {
+    expect(decisionBadge('presentable')).toEqual({ label: 'Présentable', tone: 'ok' });
+    expect(decisionBadge('to_check')).toEqual({ label: 'Présentable sous réserve', tone: 'warn' });
+    expect(decisionBadge('blocked')).toEqual({ label: 'Écarté par un critère éliminatoire', tone: 'err' });
+    expect(decisionBadge(undefined)).toBeNull();
+  });
+
+  it('signale un éliminatoire que le recruteur a dit non satisfait', () => {
+    const line = scoreMethodLine({
+      method: 'rubric',
+      score: 50,
+      decision: 'blocked',
+      criteria: [
+        { keyPointId: 'site', label: 'Sur site', tier: 'hard_constraint', weight: 0, verdict: 'absent', factor: 0, points: 0, maxPoints: 0, recruiterVerdict: 'absent', computedFactor: 0 },
+        { keyPointId: 'java', label: 'Java', tier: 'must_have', weight: 1, verdict: 'partial', factor: 0.5, points: 50, maxPoints: 100 },
+      ],
+    });
+    expect(line?.gates).toEqual({ label: '1 critère éliminatoire non satisfait', tone: 'err' });
   });
 });

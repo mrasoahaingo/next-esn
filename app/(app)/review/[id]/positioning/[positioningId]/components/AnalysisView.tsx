@@ -1,7 +1,13 @@
 'use client';
 
 import { AlertTriangle, Briefcase, ChevronDown, Gauge, Wrench } from 'lucide-react';
-import type { PositioningAnalysis } from '@/lib/schema';
+import type { ExtractedCV, JobPostingAnalysis, PositioningAnalysis } from '@/lib/schema';
+import {
+  criterionState,
+  skillMatchesForKeyPoint,
+  type CriterionState,
+} from '@/lib/services/positioning-rubric-score';
+import { useRollingNumber } from '@/lib/hooks/useRollingNumber';
 import type { PositioningAnalysisStreamMeta } from '@/lib/types/positioning-analysis-stream';
 import { SectionShell } from '@/app/(app)/review/components/SectionShell';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
@@ -17,10 +23,18 @@ import type { PositioningRecruiterAnswerEntry } from '@/lib/services/positioning
 import { AiGenerationInfoIcon } from '@/components/ai/ai-generation-info';
 import { cn } from '@/lib/utils';
 import { countStrongSkills } from './matching-readout';
+import { MatchingRegister, RegisterSumBar } from './MatchingRegister';
+import {
+  buildRegisterRows,
+  buildRegisterSegments,
+  countRegisterCorrections,
+  registerStateLabel,
+} from './matching-register';
 import { ScoreGauge } from './ScoreGauge';
 import { SkillPoint } from './SkillPoint';
 import {
   confidenceBadge,
+  decisionBadge,
   experienceRelevanceBadge,
   formatCount,
   formatStrongSkillsCount,
@@ -52,6 +66,101 @@ interface AnalysisViewProps {
   aiInfoHistoryLinkLabel?: string | null;
   /** Nom du fichier du CV d'origine, affiché avec chaque citation (r32). */
   cvFileName?: string | null;
+  /**
+   * Quels panneaux rendre (phase 16) : `verdict` = Score et critères, `details` = le reste.
+   * La page s'en sert pour poser le Registre en pleine largeur au-dessus de la grille.
+   */
+  sections?: 'all' | 'verdict' | 'details';
+  /** Points clés de la mission : ce que chaque critère demande (Registre). */
+  keyPoints?: JobPostingAnalysis['keyPoints'] | null;
+  /** CV d'origine : situe une citation parmi les lignes voisines de son expérience (Registre). */
+  sourceCv?: ExtractedCV | null;
+  /** Correction d'un verdict par le recruteur ; absent, le Registre se lit sans se modifier. */
+  onRecruiterVerdict?: (keyPointId: string, state: CriterionState) => void;
+  onResetRecruiterVerdicts?: () => void;
+  /** Enregistrement en cours : les sélecteurs du Registre sont figés. */
+  registerDisabled?: boolean;
+}
+
+const GATE_STATE_TONE: Record<CriterionState, 'ok' | 'warn' | 'err'> = { proven: 'ok', partial: 'warn', absent: 'err' };
+
+/**
+ * Corps du panneau « Score » quand le score est calculé sur le barème (phase 16) : le
+ * chiffre, la décision et la fiabilité ; le résumé et la somme dessinée ; les critères
+ * éliminatoires. Le chiffre roule quand une correction du recruteur change le total.
+ */
+function RegisterScoreBody({
+  analysis,
+  recruiterDraftsDifferFromSnapshot,
+}: {
+  analysis: Partial<PositioningAnalysis>;
+  recruiterDraftsDifferFromSnapshot?: boolean;
+}): React.JSX.Element {
+  const rubric = analysis.rubric;
+  const score = analysis.matchScore ?? rubric?.score ?? 0;
+  const shown = useRollingNumber(score, 350) ?? score;
+  const confidence = confidenceBadge(analysis.matchScoreConfidence);
+  const confidenceNote = analysis.matchScoreConfidenceNote?.trim();
+  const decision = decisionBadge(rubric?.decision);
+  const method = scoreMethodLine(rubric);
+  const gates = (rubric?.criteria ?? []).filter((c) => c.tier === 'hard_constraint');
+
+  return (
+    <div className="grid gap-x-8 gap-y-5 md:grid-cols-[auto_minmax(0,1fr)] xl:grid-cols-[auto_minmax(0,1fr)_minmax(0,20rem)]">
+      <div className="flex flex-col items-start gap-2.5">
+        <ScoreGauge score={shown} confidence={analysis.matchScoreConfidence} />
+        <div className="flex flex-wrap items-center gap-1.5">
+          {decision ? <StatusBadge tone={decision.tone}>{decision.label}</StatusBadge> : null}
+          <Tooltip>
+            <TooltipTrigger render={<StatusBadge tone={confidence.tone} className="cursor-help" tabIndex={0} />}>
+              {confidence.label}
+            </TooltipTrigger>
+            <TooltipContent side="bottom" className="max-w-sm">
+              {confidenceNote ? confidenceNote : 'Contexte non détaillé pour cette analyse.'}
+            </TooltipContent>
+          </Tooltip>
+        </div>
+      </div>
+
+      <div className="min-w-0 space-y-3">
+        {analysis.matchSummary ? (
+          <p className="text-sm leading-relaxed text-foreground">{analysis.matchSummary}</p>
+        ) : (
+          <p className="text-sm text-muted-foreground">Aucune synthèse pour ce calcul.</p>
+        )}
+        <div>
+          <RegisterSumBar segments={buildRegisterSegments(rubric)} />
+          {method ? <p className="mt-2 text-xs text-muted-foreground">{method.text}</p> : null}
+        </div>
+        {recruiterDraftsDifferFromSnapshot && (
+          <Alert className="border-warning/40 bg-warning/8 text-foreground">
+            <AlertTitle>Contexte modifié depuis ce calcul</AlertTitle>
+            <AlertDescription>
+              Le panneau Questions contient des réponses ou notes qui ne sont pas encore dans ce score.
+              Relancez l’analyse pour les prendre en compte.
+            </AlertDescription>
+          </Alert>
+        )}
+      </div>
+
+      {gates.length > 0 ? (
+        <div className="min-w-0 md:col-span-2 xl:col-span-1">
+          <h3 className="text-xs font-semibold text-muted-foreground">Critères éliminatoires</h3>
+          <ul className="mt-2 flex flex-col gap-2">
+            {gates.map((gate) => {
+              const state = criterionState(gate);
+              return (
+                <li key={gate.keyPointId} className="flex items-center justify-between gap-3">
+                  <span className="min-w-0 text-sm text-foreground">{gate.label}</span>
+                  <StatusBadge tone={GATE_STATE_TONE[state]}>{registerStateLabel(state, true)}</StatusBadge>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      ) : null}
+    </div>
+  );
 }
 
 type SectionStatus = 'pending' | 'streaming' | 'done';
@@ -238,8 +347,19 @@ export function AnalysisView({
   aiInfoHistoryHref,
   aiInfoHistoryLinkLabel,
   cvFileName,
+  sections = 'all',
+  keyPoints,
+  sourceCv,
+  onRecruiterVerdict,
+  onResetRecruiterVerdicts,
+  registerDisabled,
 }: AnalysisViewProps) {
   if (!analysis && !isAnalyzing) return null;
+
+  // Phase 16 : quand le score est calculé sur le barème, les critères se lisent dans le Registre.
+  const rubric = !isAnalyzing && analysis?.rubric?.method === 'rubric' ? analysis.rubric : null;
+  const showVerdict = sections !== 'details';
+  const showDetails = sections !== 'verdict';
 
   const score = analysis?.matchScore;
   const confidence = confidenceBadge(analysis?.matchScoreConfidence);
@@ -247,6 +367,11 @@ export function AnalysisView({
   const scoreMethod = scoreMethodLine(analysis?.rubric);
 
   const skills = analysis?.skillMatches ?? [];
+  const criterionSkills = new Set(
+    (rubric?.criteria ?? []).flatMap((c) => skillMatchesForKeyPoint({ id: c.keyPointId, label: c.label }, skills)),
+  );
+  /** En Registre, les compétences relevées hors barème gardent leur panneau. */
+  const listedSkills = rubric ? skills.filter((sm) => !criterionSkills.has(sm)) : skills;
   const experiences = analysis?.experienceRelevance ?? [];
   const gaps = analysis?.gaps ?? [];
 
@@ -276,6 +401,7 @@ export function AnalysisView({
   return (
     <div className="space-y-4">
       {/* Score — après le détail (synthèse streamée en dernier) */}
+      {showVerdict ? (
       <Panel aria-labelledby="analysis-score-heading">
         <PanelHeader
           id="analysis-score-heading"
@@ -301,6 +427,12 @@ export function AnalysisView({
         />
         <PanelBody>
           <SectionShell status={scoreStatus} label="Calcul du score…">
+            {rubric && analysis ? (
+              <RegisterScoreBody
+                analysis={analysis}
+                recruiterDraftsDifferFromSnapshot={recruiterDraftsDifferFromSnapshot}
+              />
+            ) : (
             <div className="grid gap-4 sm:grid-cols-[auto_minmax(0,1fr)] sm:gap-6">
               <div className="flex flex-col items-start gap-2.5">
                 <ScoreGauge score={score} confidence={analysis?.matchScoreConfidence} />
@@ -343,6 +475,7 @@ export function AnalysisView({
                 )}
               </div>
             </div>
+            )}
           </SectionShell>
         </PanelBody>
         {!hideRecruiterSnapshot && (
@@ -352,24 +485,40 @@ export function AnalysisView({
           />
         )}
       </Panel>
+      ) : null}
+
+      {/* Registre : les critères du barème, un par ligne (phase 16) */}
+      {showVerdict && rubric ? (
+        <MatchingRegister
+          rows={buildRegisterRows({ rubric, skillMatches: skills, keyPoints, cv: sourceCv })}
+          score={analysis?.matchScore ?? rubric.score ?? 0}
+          correctedCount={countRegisterCorrections(rubric)}
+          cvFileName={cvFileName}
+          onVerdictChange={onRecruiterVerdict}
+          onResetCorrections={onResetRecruiterVerdicts}
+          disabled={registerDisabled}
+        />
+      ) : null}
 
       {/* Compétences */}
+      {(rubric ? showDetails && listedSkills.length > 0 : showVerdict) ? (
       <Panel aria-labelledby="analysis-skills-heading">
         <PanelHeader
           id="analysis-skills-heading"
           icon={Wrench}
-          title="Compétences"
-          count={formatStrongSkillsCount(countStrongSkills(skills))}
+          title={rubric ? 'Autres compétences relevées' : 'Compétences'}
+          count={formatStrongSkillsCount(countStrongSkills(listedSkills))}
+          description={rubric ? 'Hors barème de la mission : elles ne comptent pas dans le score.' : undefined}
         />
         <PanelBody padded={skillsStatus !== 'done'}>
           <SectionShell status={skillsStatus} label="Analyse des compétences…">
-            {skills.length === 0 ? (
+            {listedSkills.length === 0 ? (
               <p className="px-4 py-3 text-sm text-muted-foreground">Aucune compétence évaluée.</p>
             ) : (
               /* r32 : chaque compétence est un point relu comme dans la fenêtre du héros de la
                  landing : pastille, compétence, commentaire, la citation du CV sur une ligne. */
               <ul className="divide-y divide-border">
-                {skills.map((sm, i) => (
+                {listedSkills.map((sm, i) => (
                   <SkillPoint key={`${sm.skill ?? ''}-${i}`} skill={sm} cvFileName={cvFileName} />
                 ))}
               </ul>
@@ -377,8 +526,10 @@ export function AnalysisView({
           </SectionShell>
         </PanelBody>
       </Panel>
+      ) : null}
 
       {/* Expériences */}
+      {showDetails ? (
       <Panel aria-labelledby="analysis-experiences-heading">
         <PanelHeader
           id="analysis-experiences-heading"
@@ -415,7 +566,10 @@ export function AnalysisView({
         </PanelBody>
       </Panel>
 
+      ) : null}
+
       {/* Lacunes */}
+      {showDetails ? (
       <Panel aria-labelledby="analysis-gaps-heading">
         <PanelHeader
           id="analysis-gaps-heading"
@@ -444,6 +598,7 @@ export function AnalysisView({
           </SectionShell>
         </PanelBody>
       </Panel>
+      ) : null}
     </div>
   );
 }

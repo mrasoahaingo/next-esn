@@ -6,6 +6,7 @@
 
 import type { StatusTone } from '@/components/app/status-badge';
 import type { PositioningRubric } from '@/lib/schema';
+import { criterionState } from '@/lib/services/positioning-rubric-score';
 import { normalizeRelevance, type SkillRelevance } from './matching-readout';
 
 export type RelevanceBadge = { label: string; tone: StatusTone };
@@ -85,14 +86,18 @@ export type ScoreMethodLine = {
  */
 export function scoreMethodLine(rubric: PositioningRubric | null | undefined): ScoreMethodLine | null {
   if (!rubric) return null;
-  const gateCriteria = rubric.criteria.filter((c) => c.tier === 'hard_constraint');
-  const toCheck = gateCriteria.filter((c) => c.verdict !== 'proven').length;
+  const gateStates = rubric.criteria.filter((c) => c.tier === 'hard_constraint').map(criterionState);
+  const failed = gateStates.filter((state) => state === 'absent').length;
+  const toCheck = gateStates.filter((state) => state === 'partial').length;
+  const many = (n: number, rest: string): string => `${n} critère${n > 1 ? 's' : ''} éliminatoire${n > 1 ? 's' : ''} ${rest}`;
   const gates: RelevanceBadge | null =
-    gateCriteria.length === 0
+    gateStates.length === 0
       ? null
-      : toCheck === 0
-        ? { label: gateCriteria.length > 1 ? 'Critères éliminatoires prouvés' : 'Critère éliminatoire prouvé', tone: 'ok' }
-        : { label: `${toCheck} critère${toCheck > 1 ? 's' : ''} éliminatoire${toCheck > 1 ? 's' : ''} à vérifier`, tone: 'warn' };
+      : failed > 0
+        ? { label: many(failed, failed > 1 ? 'non satisfaits' : 'non satisfait'), tone: 'err' }
+        : toCheck > 0
+          ? { label: many(toCheck, 'à vérifier'), tone: 'warn' }
+          : { label: gateStates.length > 1 ? 'Critères éliminatoires prouvés' : 'Critère éliminatoire prouvé', tone: 'ok' };
 
   if (rubric.method === 'rubric') {
     const weighted = rubric.criteria.filter((c) => c.tier !== 'hard_constraint');
@@ -110,4 +115,18 @@ export function scoreMethodLine(rubric: PositioningRubric | null | undefined): S
     };
   }
   return { text: 'Estimé par le modèle : la mission n’a pas de barème pondéré.', gates: null };
+}
+
+/** La décision portée par les critères éliminatoires, en pastille. */
+export function decisionBadge(decision: PositioningRubric['decision'] | null | undefined): RelevanceBadge | null {
+  switch (decision) {
+    case 'presentable':
+      return { label: 'Présentable', tone: 'ok' };
+    case 'to_check':
+      return { label: 'Présentable sous réserve', tone: 'warn' };
+    case 'blocked':
+      return { label: 'Écarté par un critère éliminatoire', tone: 'err' };
+    default:
+      return null;
+  }
 }
