@@ -8,6 +8,8 @@ export const TASK_KEY = {
   CV_EXTRACTION_AGGREGATE: 'cv.extraction.aggregate',
   /** Snapshot agrégé post-extraction dans `ai_usage_log.output_payload` (remplace extraction_history). */
   CV_EXTRACTION_SNAPSHOT: 'cv.extraction.snapshot',
+  /** Bouton spark de la relecture : corriger ou reformuler un texte extrait. */
+  CV_TEXT_REWRITE: 'cv.text.rewrite',
 
   POSITIONING_ANALYSIS_SKILLS: 'positioning.analysis.skills',
   POSITIONING_ANALYSIS_EXPERIENCES: 'positioning.analysis.experiences',

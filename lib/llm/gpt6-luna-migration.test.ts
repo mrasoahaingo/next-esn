@@ -38,12 +38,17 @@ describe('migration llm_models_gpt6_luna', () => {
     expect(sql).not.toContain('system_prompt_template');
   });
 
-  it('est la plus récente des migrations horodatées', () => {
+  it('n’est suivie d’aucune migration qui pointe une tâche vers un autre modèle', () => {
     const ts = (f: string): string | undefined => /^(\d{14})_/.exec(f)?.[1];
     const own = ts(fileName);
     expect(own).toBeDefined();
-    const others = allFiles.filter((f) => f !== fileName).map(ts).filter((t): t is string => !!t);
+    const others = allFiles.filter((f) => f !== fileName && !!ts(f));
     expect(others.length).toBeGreaterThan(0);
-    for (const other of others) expect(own! > other).toBe(true);
+    // Les migrations postérieures (nouvelles tâches seedées…) ne citent que gpt-6-luna.
+    for (const later of others.filter((f) => ts(f)! > own!)) {
+      const laterSql = readFileSync(path.join(MIGRATIONS_DIR, later), 'utf8');
+      const models = [...laterSql.matchAll(/gateway_model_id\s*=\s*'([^']+)'/g)].map((m) => m[1]);
+      for (const model of models) expect(model, later).toBe('openai/gpt-6-luna');
+    }
   });
 });
