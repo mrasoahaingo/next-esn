@@ -17,7 +17,7 @@
 - **D-02 — Signaux lourds (un seul suffit pour « trop pauvre »)** : aucun critère pondéré ; moins de 5 critères pondérés ; fiche de moins de 80 mots.
 - **D-03 — Signaux légers (deux pour « à consolider »)** : aucun critère bloquant ; niveau attendu non précisé ; un critère pèse 40 % ou plus ; 30 % du poids ou plus sur des critères qui se prouvent mal sur un CV (aspect `soft_skills` ou preuve attendue `transferable_proven`). Un seul signal léger s'affiche comme remarque, l'état reste « solide ».
 - **D-04 — Chaque signal dit quoi faire** : poser une question au client, ou ajuster le barème.
-- **D-05 — Le message au client reprend `openQuestions` seulement.** Les questions de calibrage restent où elles sont : certaines s'adressent au candidat.
+- **D-05 — Le message au client reprend les questions que les constats appellent, puis `openQuestions`.** Les questions de calibrage restent où elles sont : certaines s'adressent au candidat.
 - **D-06 — Le recruteur ajuste le niveau d'exigence et le poids** de chaque critère, pas son libellé ni la liste : un critère ajouté n'aurait aucun jugement, et un libellé changé ne correspondrait plus aux citations.
 - **D-07 — Les poids se saisissent en points sur 100**, librement ; le total s'affiche et il est ramené à 100 à l'enregistrement (règle de trois). Pas de recalcul des autres lignes pendant la saisie.
 - **D-08 — Enregistrer recalcule les positionnements de la mission, sans appel au modèle** : les verdicts, les citations et les corrections du recruteur sont gardés, seuls les poids et les niveaux d'exigence changent. Un critère qui devient bloquant ne donne plus de points ; un bloquant qui devient pondéré compte avec le verdict déjà posé.

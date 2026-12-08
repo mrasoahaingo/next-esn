@@ -6,7 +6,7 @@
 - ⏸ **v1.1 Réactivité, flux & résilience** — Phases 3–5 (partial — Phase 3 complete, Phases 4–5 not started)
 - ⏸ **v1.2 Multi-langue** — Phases 6–8 (parked 2026-07-03 — Phase 6 shipped, Phases 7–8 documented in `.planning/milestones/v1.2-ROADMAP.md`)
 - ⏸ **v1.3 Prospection** — Phases 9–14 (parked 2026-11-24 — Phase 9 arrêtée avant 09-04 (3/4 plans), code retiré du produit ; détails dans `.planning/milestones/v1.3-ROADMAP.md`)
-- 🚧 **v1.4 Positionnement prouvé** — Phases 15–17 (lot 1 du cadrage du 2026-12-08 : la fiabilité de l'analyse ; lot 2 : l'écran « Registre » ; lot 3 : la fiche client, puis le barème corrigeable, à cadrer en phase 18)
+- 🚧 **v1.4 Positionnement prouvé** — Phases 15–18 (lot 1 du cadrage du 2026-12-08 : la fiabilité de l'analyse ; lot 2 : l'écran « Registre » ; lot 3 : la fiche client, puis la solidité du barème et le barème ajustable)
 
 > **Note:** v1.2 is parked — Phase 6 (DB + Schema Foundation) was shipped; the bulk of language detection and label wiring was covered by quick tasks (see STATE.md). Phases 7–8 remain documented in `.planning/milestones/v1.2-ROADMAP.md` for future resumption.
 
@@ -63,6 +63,7 @@ Archive: `.planning/milestones/v1.3-ROADMAP.md`
 - [x] **Phase 15: Positionnement prouvé** — PROOF-01, PROOF-02, PROOF-03, PROOF-04 — 3/3 plans — completed 2026-12-08 (vérifiée sur une vraie analyse et une vraie génération)
 - [x] **Phase 16: Registre du matching** — lot 2 : la lecture du matching par critère, corrigeable par le recruteur — 1/1 plan — completed 2026-12-08
 - [x] **Phase 17: Fiche de synthèse client** — lot 3 : une fiche PDF, exigences face aux preuves, à joindre au CV — 1/1 plan — completed 2026-12-08
+- [x] **Phase 18: Barème solide et corrigeable** — lot 3 : la solidité du barème, le message au client, le barème ajustable sans nouvelle analyse — 1/1 plan — completed 2026-12-08
 
 ## Phase Details
 
@@ -144,6 +145,23 @@ Plans:
 
 - [x] `17-01-PLAN.md` — La fiche de synthèse client en PDF
 
+### Phase 18: Barème solide et corrigeable
+
+**Goal:** Le recruteur sait quand le barème d'une mission ne permet pas un score fiable, a sous la main le message à envoyer au client, et peut ajuster le niveau d'exigence et le poids des critères : les positionnements sont recalculés sans appel au modèle.
+**Depends on:** Phases 15 et 16
+**Success Criteria** (what must be TRUE):
+
+1. Chaque mission analysée dit si son barème est solide, à consolider ou trop pauvre, avec la raison et ce qu'il y a à faire.
+2. Les questions pour le client se copient en un message prêt à envoyer.
+3. Le recruteur change le niveau d'exigence et les points d'un critère ; les scores des positionnements de la mission suivent, verdicts et corrections gardés.
+4. Le positionnement rappelle la solidité du barème quand elle n'est pas « solide ».
+
+**Plans:** 1 plan
+
+Plans:
+
+- [x] `18-01-PLAN.md` — Solidité du barème, questions au client, barème ajustable
+
 ---
 
 ## Progress
@@ -166,3 +184,4 @@ Plans:
 | 15 | v1.4 | 3/3 | Complete | 2026-12-08 |
 | 16 | v1.4 | 1/1 | Complete | 2026-12-08 |
 | 17 | v1.4 | 1/1 | Complete | 2026-12-08 |
+| 18 | v1.4 | 1/1 | Complete | 2026-12-08 |

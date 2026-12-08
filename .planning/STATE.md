@@ -25,10 +25,10 @@ See: `.planning/PROJECT.md` (aucun jalon actif — v1.3 parké)
 
 ## Current Position
 
-Milestone: v1.4 Positionnement prouvé (lots 1 et 2 du cadrage du 2026-12-08) ; v1.3 Prospection reste parké
-Phase: 16 — Registre du matching, 1/1 plan livré (phase 15 : 3/3)
-Status: Phases 15 et 16 terminées, vérifiées sur une vraie analyse et une vraie génération (`15-VERIFICATION.md`)
-Last activity: 2026-12-08 -- Phase 16 livrée : le Registre à l'étape 1, corrections du recruteur enregistrées dans l'analyse, prototype supprimé
+Milestone: v1.4 Positionnement prouvé (lots 1, 2 et 3 du cadrage du 2026-12-08) ; v1.3 Prospection reste parké
+Phase: 18 — Barème solide et corrigeable, 1/1 plan livré (phases 15 : 3/3, 16 : 1/1, 17 : 1/1)
+Status: Phases 15 à 18 terminées ; 15 et 16 vérifiées sur une vraie analyse et une vraie génération (`15-VERIFICATION.md`), 17 et 18 dans la session de l'utilisateur sur le positionnement de démonstration ; rien n'est poussé
+Last activity: 2026-12-08 -- Phases 17 et 18 livrées : fiche de synthèse client en PDF ; solidité du barème, message au client, barème ajustable avec recalcul des positionnements sans appel au modèle
 
 ## Performance Metrics
 
