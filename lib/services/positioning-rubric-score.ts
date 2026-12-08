@@ -521,6 +521,23 @@ export function reweightRubric(
 }
 
 /**
+ * Vrai quand le barème jugé porte sur les mêmes critères que ces points clés (le niveau
+ * attendu à part). Faux après une nouvelle analyse de la fiche : les identifiants ont
+ * changé, et recalculer laisserait des critères « non évalués » à la place des anciens.
+ */
+export function rubricMatchesKeyPoints(
+  rubric: PositioningRubric,
+  keyPoints: ReadonlyArray<KeyPoint> | null | undefined,
+): boolean {
+  const judged = new Set(rubric.criteria.filter((criterion) => !criterion.level).map((criterion) => criterion.keyPointId));
+  const expected = [
+    ...(keyPoints ?? []).filter((kp) => kp.requirementTier === 'hard_constraint' && kp.id !== EXPERTISE_LEVEL_KEY_POINT_ID),
+    ...weightedKeyPoints(keyPoints ?? []),
+  ].map((kp) => kp.id);
+  return expected.length === judged.size && expected.every((id) => judged.has(id));
+}
+
+/**
  * Pose un barème recalculé dans l'analyse : le score affiché est celui du barème quand il
  * sert, sinon celui que le modèle proposait ; la fiabilité reste sous le plafond du calcul.
  */

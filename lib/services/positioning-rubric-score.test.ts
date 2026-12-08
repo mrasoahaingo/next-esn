@@ -15,6 +15,7 @@ import {
   applyRubricToAnalysis,
   resetRecruiterVerdicts,
   reweightRubric,
+  rubricMatchesKeyPoints,
   rubricConfidenceNote,
   scoreDivergence,
 } from '@/lib/services/positioning-rubric-score';
@@ -566,6 +567,18 @@ describe('barème ajusté par le recruteur (phase 18)', () => {
   it('sans critère jugé, le barème reste tel quel', () => {
     const none = computeRubricScore({ keyPoints: [], skillMatches: [] });
     expect(reweightRubric(none, KEY_POINTS)).toBe(none);
+  });
+
+  it('reconnaît un barème jugé sur d’autres critères (fiche réanalysée depuis)', () => {
+    expect(rubricMatchesKeyPoints(base, KEY_POINTS)).toBe(true);
+    // Les poids et les niveaux peuvent changer : ce sont les critères qui comptent.
+    expect(rubricMatchesKeyPoints(base, withKeyPoint('java', { requirementTier: 'hard_constraint', importanceWeight: undefined }))).toBe(true);
+    expect(rubricMatchesKeyPoints(base, withKeyPoint('site', { id: 'on-site' }))).toBe(false);
+    expect(rubricMatchesKeyPoints(base, KEY_POINTS.slice(0, 4))).toBe(false);
+    expect(rubricMatchesKeyPoints(base, [...KEY_POINTS, kp('docker')])).toBe(false);
+    // Le critère de niveau n'entre pas dans la comparaison.
+    const levelKp = kp(EXPERTISE_LEVEL_KEY_POINT_ID, { requirementTier: 'hard_constraint', aspect: 'other' });
+    expect(rubricMatchesKeyPoints(base, [levelKp, ...KEY_POINTS])).toBe(true);
   });
 
   it('pose le barème recalculé dans l’analyse', () => {

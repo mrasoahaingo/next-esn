@@ -135,6 +135,8 @@ export function usePositionExistingCandidates() {
 export type RubricAdjustmentResult = {
   changed: boolean;
   positioningsUpdated: number;
+  /** Positionnements jugés sur un barème d'avant une réanalyse de la fiche : laissés tels quels. */
+  positioningsStale: number;
   scoreChanges: Array<{ id: string; before: number | null; after: number | null }>;
 };
 

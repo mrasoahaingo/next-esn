@@ -11,6 +11,7 @@ import {
   applyRubricToAnalysis,
   hasScoringRubric,
   reweightRubric,
+  rubricMatchesKeyPoints,
   scoringKeyPoints,
 } from '@/lib/services/positioning-rubric-score';
 import { applyRubricAdjustment, rubricAdjustmentChanges } from '@/lib/services/rubric-adjustment';
@@ -79,7 +80,7 @@ export async function PATCH(
       return NextResponse.json({ error: 'Gardez au moins un critère pondéré : sans lui, aucun score ne se calcule.' }, { status: 400 });
     }
     if (!rubricAdjustmentChanges(keyPoints, nextKeyPoints)) {
-      return NextResponse.json({ changed: false, positioningsUpdated: 0, scoreChanges: [] });
+      return NextResponse.json({ changed: false, positioningsUpdated: 0, positioningsStale: 0, scoreChanges: [] });
     }
 
     const nextJobAnalysis: JobPostingAnalysis = {
@@ -106,9 +107,16 @@ export async function PATCH(
     const scoring = scoringKeyPoints(nextJobAnalysis);
     const scoreChanges: Array<{ id: string; before: number | null; after: number | null }> = [];
     let positioningsUpdated = 0;
+    // Jugés sur un barème d'avant une réanalyse de la fiche : leurs critères ne sont plus
+    // ceux de la mission, seule une nouvelle analyse du positionnement les remet à jour.
+    let positioningsStale = 0;
     for (const row of positionings ?? []) {
       const analysis = row.analysis as Partial<PositioningAnalysis> | null;
       if (!analysis?.rubric || analysis.rubric.criteria.length === 0) continue;
+      if (!rubricMatchesKeyPoints(analysis.rubric, keyPoints)) {
+        positioningsStale += 1;
+        continue;
+      }
       const next = applyRubricToAnalysis(analysis, reweightRubric(analysis.rubric, scoring));
       const { error: writeError } = await supabase
         .from('positionings')
@@ -122,7 +130,7 @@ export async function PATCH(
       if (before !== after) scoreChanges.push({ id: row.id as string, before, after });
     }
 
-    return NextResponse.json({ changed: true, positioningsUpdated, scoreChanges });
+    return NextResponse.json({ changed: true, positioningsUpdated, positioningsStale, scoreChanges });
   } catch (error: unknown) {
     if (error instanceof NextResponse) return error;
     console.error('Rubric adjustment error:', error);
