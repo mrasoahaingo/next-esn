@@ -1362,6 +1362,7 @@ export default function PositioningWizardPage() {
                 compareDisabled={!pdfBlobUrl}
                 positioningStatus={positioningData?.status}
                 generationModelsByTask={generationModelsSnapshot?.byTask}
+                sourceCv={(candidateData?.extracted_data as ExtractedCV | null | undefined) ?? null}
               />
             </div>
             <div className="min-w-0 lg:sticky lg:top-6 lg:col-span-5 lg:max-h-[calc(100svh-6.5rem)] lg:self-start lg:overflow-y-auto">
