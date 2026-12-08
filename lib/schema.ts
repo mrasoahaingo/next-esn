@@ -214,18 +214,94 @@ export type ExtractionSkillsStrengths = z.infer<typeof extractionSkillsStrengths
 
 // Positioning schemas
 
+/** Niveau d’exigence REFACTO (rubric) — optionnel pour rétrocompatibilité */
+export const jobPostingRequirementTierSchema = z.enum([
+  'hard_constraint',
+  'must_have',
+  'should_have',
+  'nice_to_have',
+]);
+
+export type JobPostingRequirementTier = z.infer<typeof jobPostingRequirementTierSchema>;
+
+/** Une entrée de la branche « compétences », telle que le modèle la rend. */
+export const positioningSkillMatchLlmSchema = z.object({
+  skill: z.string(),
+  /** Si la mission fournit des points clés avec `id`, lier l’évaluation à ce point */
+  keyPointId: z.string().optional(),
+  category: z.string().describe("Catégorie libre de la compétence, choisie par l'IA pour regrouper les compétences de manière pertinente (ex: 'Backend', 'Cloud & DevOps', 'Leadership', 'Data', 'Frontend', 'Méthodologie'...). Utiliser des noms courts et parlants en français."),
+  relevance: z.enum(['strong', 'partial', 'missing']),
+  comment: z.string(),
+  note: z.string().describe("Note détaillée expliquant pourquoi cette compétence match ou ne match pas, avec références concrètes au CV"),
+  /** Citation littérale extraite du CV, ou la chaîne NO_EVIDENCE si aucune preuve */
+  evidenceQuote: z.string().optional(),
+});
+
+/** Ce que le code a fait de la citation : retrouvée telle quelle, remplacée par le passage réel le plus proche, introuvable, ou absente. */
+export const positioningEvidenceStatusSchema = z.enum(['verified', 'repaired', 'rejected', 'none']);
+export type PositioningEvidenceStatus = z.infer<typeof positioningEvidenceStatusSchema>;
+
+/** Où la preuve a été trouvée : une expérience, une simple mention (liste, résumé), la formation, ou une réponse du recruteur. */
+export const positioningEvidenceKindSchema = z.enum(['practised', 'mentioned', 'training', 'recruiter']);
+export type PositioningEvidenceKind = z.infer<typeof positioningEvidenceKindSchema>;
+
+/**
+ * Une entrée enregistrée : celle du modèle, plus ce que le code y ajoute après vérification
+ * (phase 15). Tous ces champs sont optionnels : les analyses antérieures n'en ont pas.
+ */
+export const positioningSkillMatchSchema = positioningSkillMatchLlmSchema.extend({
+  evidenceStatus: positioningEvidenceStatusSchema.optional(),
+  evidenceKind: positioningEvidenceKindSchema.optional(),
+  /** D'où vient la citation, en clair (« Néoflux, Développeuse back-end », « Liste de compétences »). */
+  evidenceOrigin: z.string().optional(),
+  /** Durée de l'expérience qui porte la preuve, en mois ; absente hors expérience ou sans dates. */
+  evidenceMonths: z.number().int().min(0).optional(),
+});
+export type PositioningSkillMatch = z.infer<typeof positioningSkillMatchSchema>;
+
+export const positioningRubricVerdictSchema = z.enum([
+  'proven',
+  'partial',
+  'mentioned',
+  'unproven',
+  'absent',
+  'unassessed',
+]);
+export type PositioningRubricVerdict = z.infer<typeof positioningRubricVerdictSchema>;
+
+export const positioningRubricCriterionSchema = z.object({
+  keyPointId: z.string(),
+  label: z.string(),
+  tier: jobPostingRequirementTierSchema.optional(),
+  /** Part du score, de 0 à 1 ; 0 pour un critère éliminatoire. */
+  weight: z.number().min(0).max(1),
+  verdict: positioningRubricVerdictSchema,
+  /** Part des points obtenue, de 0 à 1. */
+  factor: z.number().min(0).max(1),
+  /** Points obtenus et points possibles, sur 100. */
+  points: z.number().min(0).max(100),
+  maxPoints: z.number().min(0).max(100),
+});
+export type PositioningRubricCriterion = z.infer<typeof positioningRubricCriterionSchema>;
+
+/**
+ * Le score calculé par le code sur le barème de la mission (phase 15). `method: 'model'` : le
+ * barème n'était pas exploitable, le score affiché reste celui du modèle et `reason` dit pourquoi.
+ */
+export const positioningRubricSchema = z.object({
+  method: z.enum(['rubric', 'model']),
+  reason: z.enum(['no_rubric', 'low_coverage']).optional(),
+  score: z.number().min(0).max(100).optional(),
+  /** Décision portée par les critères éliminatoires. */
+  decision: z.enum(['presentable', 'to_check']).optional(),
+  /** Part du poids que le modèle a réellement évaluée, de 0 à 1. */
+  coverage: z.number().min(0).max(1).optional(),
+  criteria: z.array(positioningRubricCriterionSchema),
+});
+export type PositioningRubric = z.infer<typeof positioningRubricSchema>;
+
 export const positioningAnalysisSchema = z.object({
-  skillMatches: z.array(z.object({
-    skill: z.string(),
-    /** Si la mission fournit des points clés avec `id`, lier l’évaluation à ce point */
-    keyPointId: z.string().optional(),
-    category: z.string().describe("Catégorie libre de la compétence, choisie par l'IA pour regrouper les compétences de manière pertinente (ex: 'Backend', 'Cloud & DevOps', 'Leadership', 'Data', 'Frontend', 'Méthodologie'...). Utiliser des noms courts et parlants en français."),
-    relevance: z.enum(['strong', 'partial', 'missing']),
-    comment: z.string(),
-    note: z.string().describe("Note détaillée expliquant pourquoi cette compétence match ou ne match pas, avec références concrètes au CV"),
-    /** Citation littérale extraite du CV, ou la chaîne NO_EVIDENCE si aucune preuve */
-    evidenceQuote: z.string().optional(),
-  })),
+  skillMatches: z.array(positioningSkillMatchSchema),
   experienceRelevance: z.array(z.object({
     experience: z.string(),
     relevance: z.enum(['high', 'medium', 'low']),
@@ -254,12 +330,19 @@ export const positioningAnalysisSchema = z.object({
     .string()
     .optional()
     .describe('Pourquoi le score est plus ou moins fiable (incertitudes, contradictions, barème incomplet).'),
+  /** Calcul du score sur le barème, écrit par le code après les branches (phase 15). */
+  rubric: positioningRubricSchema.optional(),
+  /** Score proposé par le modèle quand `matchScore` est calculé par le code : gardé pour l'audit. */
+  modelMatchScore: z.number().min(0).max(100).optional(),
 });
 
 export type PositioningAnalysis = z.infer<typeof positioningAnalysisSchema>;
 
 /** Sous-schémas pour analyse de positionnement parallèle (streamText + Output.object) */
-export const positioningSkillMatchesSchema = positioningAnalysisSchema.pick({ skillMatches: true });
+/** Schéma donné au modèle : sans les champs que le code ajoute après vérification. */
+export const positioningSkillMatchesSchema = z.object({
+  skillMatches: z.array(positioningSkillMatchLlmSchema),
+});
 export const positioningExperienceRelevanceSchema = positioningAnalysisSchema.pick({
   experienceRelevance: true,
 });
@@ -448,16 +531,6 @@ export const jobPostingExpectedExpertiseLevelSchema = z.object({
 });
 
 export type JobPostingExpectedExpertiseLevel = z.infer<typeof jobPostingExpectedExpertiseLevelSchema>;
-
-/** Niveau d’exigence REFACTO (rubric) — optionnel pour rétrocompatibilité */
-export const jobPostingRequirementTierSchema = z.enum([
-  'hard_constraint',
-  'must_have',
-  'should_have',
-  'nice_to_have',
-]);
-
-export type JobPostingRequirementTier = z.infer<typeof jobPostingRequirementTierSchema>;
 
 export const jobPostingEvidenceTypeExpectedSchema = z.enum([
   'explicit',
