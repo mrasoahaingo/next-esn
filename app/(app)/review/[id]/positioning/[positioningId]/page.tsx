@@ -79,7 +79,7 @@ import { Trash2 } from 'lucide-react';
 import { Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip';
 import { PageHeader } from '@/components/app/page-header';
 import { cvFileNameOf } from './components/skill-point';
-import { PdfPreview } from '@/app/review/components/PdfPreview';
+import { PdfPreview } from '@/app/(app)/review/components/PdfPreview';
 import { JobInput } from './components/JobInput';
 import { AnalysisView } from './components/AnalysisView';
 import { PositioningAnalysisHistoryPanel } from './components/PositioningAnalysisHistoryPanel';

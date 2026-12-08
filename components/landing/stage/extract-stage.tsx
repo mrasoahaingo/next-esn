@@ -9,7 +9,7 @@ import { InitialsAvatar } from '@/components/app/initials-avatar';
 import { StepDot, type StepDotState } from '@/components/app/step-dot';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { formatExtractionSummary } from '@/app/review/components/format-extraction-summary';
+import { formatExtractionSummary } from '@/app/(app)/review/components/format-extraction-summary';
 import { useRollingNumber } from '@/lib/hooks/useRollingNumber';
 import { formatFileSize } from '@/lib/utils/format';
 import { cn } from '@/lib/utils';

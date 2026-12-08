@@ -14,7 +14,7 @@ import { cn } from '@/lib/utils';
 import { fr } from '@/components/site/fr';
 
 /**
- * Fiabilité : la liste des CVs de l'app (`app/cvs/page.tsx`, panneau
+ * Fiabilité : la liste des CVs de l'app (`app/(app)/cvs/page.tsx`, panneau
  * « Candidats » de `components/cvs/cvs-table.tsx`, dans sa mise en page
  * compacte), faite de ses composants : `CvStepTrack` (trois `StepDot`
  * Extraction, Relecture, Prêt), `StatusBadge`, `ScoreValue`, `InitialsAvatar`,

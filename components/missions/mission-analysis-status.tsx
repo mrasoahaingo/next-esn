@@ -6,7 +6,7 @@ import { StatusBadge } from '@/components/app/status-badge';
 import { Button } from '@/components/ui/button';
 import { WorkflowStepList } from '@/components/workflow/WorkflowStepList';
 import { WorkflowFailureAlert } from '@/components/workflow/WorkflowFailureAlert';
-import { CollapsiblePanel } from '@/app/review/[id]/positioning/[positioningId]/components/CollapsiblePanel';
+import { CollapsiblePanel } from '@/app/(app)/review/[id]/positioning/[positioningId]/components/CollapsiblePanel';
 import type { MissionJobAnalysisState } from './use-mission-job-analysis';
 
 function stepsCount(rows: MissionJobAnalysisState['rows']): string {

@@ -284,13 +284,13 @@ Un SaaS pour les ESN (Entreprises de Services Numériques) qui les aide dans leu
 - Location: `middleware.ts`
 - Triggers: All requests matching configured patterns
 - Responsibilities: Protects routes (auth check), redirects to org selection, blocks non-admin from `/admin`, logs auth failures in dev
-- Location: `app/page.tsx` (40.9K)
+- Location: `app/(site)/page.tsx`
 - Triggers: Authenticated user navigates to `/`
 - Responsibilities: Shows candidate CV upload, extraction status, positioning list, skill coverage charts, mission activity
-- Location: `app/positions/page.tsx`
+- Location: `app/(app)/positions/page.tsx`
 - Triggers: User clicks Positions in sidebar
 - Responsibilities: Lists missions, redirects to detail view if only one exists
-- Location: `app/admin/page.tsx` (11.1K)
+- Location: `app/(app)/admin/page.tsx` (11.1K)
 - Triggers: Super admin user navigates to `/admin`
 - Responsibilities: LLM model/task management, usage analytics, org overrides
 ## Error Handling

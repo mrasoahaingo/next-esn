@@ -18,21 +18,21 @@ import { getFrenchStepShortLabel } from '@/lib/workflow/workflow-step-labels';
 import {
   PositioningStepper,
   type PositioningStep,
-} from '@/app/review/[id]/positioning/[positioningId]/components/PositioningStepper';
-import { ScoreGauge } from '@/app/review/[id]/positioning/[positioningId]/components/ScoreGauge';
-import { SkillPoint } from '@/app/review/[id]/positioning/[positioningId]/components/SkillPoint';
-import { EmailDraftStream } from '@/app/review/[id]/positioning/[positioningId]/components/EmailDraftStream';
-import { WorkflowStatusPanel } from '@/app/review/[id]/positioning/[positioningId]/components/WorkflowStatusPanel';
-import { countStrongSkills } from '@/app/review/[id]/positioning/[positioningId]/components/matching-readout';
+} from '@/app/(app)/review/[id]/positioning/[positioningId]/components/PositioningStepper';
+import { ScoreGauge } from '@/app/(app)/review/[id]/positioning/[positioningId]/components/ScoreGauge';
+import { SkillPoint } from '@/app/(app)/review/[id]/positioning/[positioningId]/components/SkillPoint';
+import { EmailDraftStream } from '@/app/(app)/review/[id]/positioning/[positioningId]/components/EmailDraftStream';
+import { WorkflowStatusPanel } from '@/app/(app)/review/[id]/positioning/[positioningId]/components/WorkflowStatusPanel';
+import { countStrongSkills } from '@/app/(app)/review/[id]/positioning/[positioningId]/components/matching-readout';
 import {
   confidenceBadge,
   formatStrongSkillsCount,
-} from '@/app/review/[id]/positioning/[positioningId]/components/relevance-badge';
+} from '@/app/(app)/review/[id]/positioning/[positioningId]/components/relevance-badge';
 import { fr } from '@/components/site/fr';
 
 /**
  * La grande fenêtre du héros : la page réelle d'un positionnement
- * (`app/review/[id]/positioning/[positioningId]/page.tsx`), recomposée avec les
+ * (`app/(app)/review/[id]/positioning/[positioningId]/page.tsx`), recomposée avec les
  * composants de l'app (PageHeader, PositioningStepper, ScoreGauge, SkillPoint,
  * WorkflowStatusPanel, EmailDraftStream, Panel, StatusBadge, Button). Étape 1 :
  * l'analyse du matching (Score, Compétences, « Citation du CV ») et le bouton

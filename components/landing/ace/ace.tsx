@@ -198,7 +198,7 @@ function ModelTerm(): React.JSX.Element {
   );
 }
 
-/** Les rôles tels que les nomme l'app (`app/settings/team/page.tsx`). */
+/** Les rôles tels que les nomme l'app (`app/(app)/settings/team/page.tsx`). */
 const ROLE_ITEMS = [
   { value: 'org:member', label: 'Membre' },
   { value: 'org:admin', label: 'Admin' },
@@ -270,7 +270,7 @@ function RolesPeek(): React.JSX.Element {
 
 /**
  * En-tête de « Supprimer, vraiment » : le dialogue de confirmation de la fiche CV
- * (`DeleteCandidateDialog`, `app/review/[id]/page.tsx`), posé tel quel, statique.
+ * (`DeleteCandidateDialog`, `app/(app)/review/[id]/page.tsx`), posé tel quel, statique.
  * Au survol de la carte, le bouton « Supprimer » prend son état de survol.
  */
 function DeletePeek(): React.JSX.Element {

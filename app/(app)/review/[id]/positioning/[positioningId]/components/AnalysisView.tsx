@@ -3,7 +3,7 @@
 import { AlertTriangle, Briefcase, ChevronDown, Gauge, Wrench } from 'lucide-react';
 import type { PositioningAnalysis } from '@/lib/schema';
 import type { PositioningAnalysisStreamMeta } from '@/lib/types/positioning-analysis-stream';
-import { SectionShell } from '@/app/review/components/SectionShell';
+import { SectionShell } from '@/app/(app)/review/components/SectionShell';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import {

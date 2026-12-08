@@ -1,11 +1,11 @@
 'use client';
 
 import type { ExtractedCV } from '@/lib/schema';
-import { PersonalInfo } from '@/app/review/components/PersonalInfo';
-import { Summary } from '@/app/review/components/Summary';
-import { Experiences } from '@/app/review/components/Experiences';
-import { Education } from '@/app/review/components/Education';
-import { Skills } from '@/app/review/components/Skills';
+import { PersonalInfo } from '@/app/(app)/review/components/PersonalInfo';
+import { Summary } from '@/app/(app)/review/components/Summary';
+import { Experiences } from '@/app/(app)/review/components/Experiences';
+import { Education } from '@/app/(app)/review/components/Education';
+import { Skills } from '@/app/(app)/review/components/Skills';
 
 interface TailoredCvFormProps {
   data: Partial<ExtractedCV> | null;

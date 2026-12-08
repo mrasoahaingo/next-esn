@@ -13,13 +13,16 @@ export function AuthenticatedShell({ children }: { children: React.ReactNode }) 
   const { isLoaded, userId } = useAuth();
   const pathname = usePathname();
 
-  // Pages publiques (landing, connexion, inscription, 404 d'un chemin inconnu) :
-  // rendues tout de suite, côté serveur comme sans JavaScript, sans attendre
-  // Clerk. Elles portent leur propre `main` et défilent normalement.
+  // Posée par app/(app)/layout.tsx seulement : les pages publiques (groupe
+  // `(site)`, 404 d'un chemin inconnu) n'ont pas de coque. Garde-fou si une page
+  // publique passait par ici : rendue telle quelle, avec son propre `main`.
   if (!isAppPath(pathname)) {
     return <>{children}</>;
   }
 
+  // Le layout `(app)` lit la session côté serveur (`ClerkProvider dynamic`) :
+  // `isLoaded` est vrai dès le rendu serveur, cet écran ne s'affiche plus
+  // qu'en cas de session illisible.
   if (!isLoaded) {
     return (
       <div className="app-canvas flex h-svh items-center justify-center text-muted-foreground text-sm">

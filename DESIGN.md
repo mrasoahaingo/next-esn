@@ -160,7 +160,7 @@ défilement doux sur la landing). Seul **le logo** est commun aux deux mondes (v
    **r31** (même jour, « commence par la colonne d'état des CV ») : première scène reportée dans l'établi, la
    piste d'état des CV (`components/cvs/cv-step-track.tsx`, voir « Signes de vie » dans la seconde partie).
    **r32** (même jour, « continue avec la relecture point par point ») : deuxième scène reportée, les points de
-   l'analyse du positionnement (`app/review/[id]/positioning/[positioningId]/components/SkillPoint.tsx`) : le
+   l'analyse du positionnement (`app/(app)/review/[id]/positioning/[positioningId]/components/SkillPoint.tsx`) : le
    tableau Compétence / Niveau / Commentaire devient une liste de points relus comme dans la fenêtre du héros :
    pastille, compétence, commentaire, **la citation du CV sur une ligne**, ouverte en entier sous le point avec
    le fichier d'origine et la note. Sans preuve (`NO_EVIDENCE`), le point le dit. Les décisions « Valider /
@@ -180,7 +180,7 @@ défilement doux sur la landing). Seul **le logo** est commun aux deux mondes (v
    **réel** dessous (`useUploadCv` passe par `XMLHttpRequest` pour lire la progression : aucun chiffre inventé),
    puis « Création de la fiche… » jusqu'à l'ouverture de la fiche ; le bouton d'en-tête perd son spinner (le mot
    monte en fondu, une jauge fine en bas). Sur la fiche, une section en attente est un squelette à la géométrie
-   de son contenu (`app/review/components/CvSectionSkeleton.tsx` : en-tête et libellés réels, barres à la
+   de son contenu (`app/(app)/review/components/CvSectionSkeleton.tsx` : en-tête et libellés réels, barres à la
    hauteur du champ ou du texte qu'elles remplacent), la section résolue monte en fondu à sa place (220 ms), et
    les onglets portent le point d'état de la piste des CV (`components/app/step-dot.tsx`, partagé avec
    `CvStepTrack` : vide, anneau, coche) au lieu d'un point qui pulse ; leur compteur roule (`useRollingNumber`).
@@ -457,7 +457,7 @@ Le verre a été demandé par l'utilisateur (dérogation explicite à l'interdit
 - Une seule phrase sur les données, partout où l'on s'inscrit (sous le formulaire de connexion et d'inscription,
   et dans l'action finale) : « Vos CV ne sont confiés à des modèles d'IA tiers que pour l'extraction, l'analyse
   et la rédaction. »
-- Les messages d'erreur de Clerk les plus vus sont réécrits en français courant (`app/layout.tsx`), par exemple :
+- Les messages d'erreur de Clerk les plus vus sont réécrits en français courant (`components/root-providers.tsx`), par exemple :
   « Aucun compte n'utilise cette adresse. Vérifiez-la ou créez un compte. »
 
 ## Accessibilité
@@ -493,7 +493,7 @@ Le verre a été demandé par l'utilisateur (dérogation explicite à l'interdit
 |---|---|
 | Styles et jetons (tampon Hallmark en tête) | `app/landing.css` |
 | Landing | `components/landing/*` (`landing.tsx`, nav, héros interactif, fenêtres de la visite, FAQ) |
-| Connexion, inscription | `components/auth/auth-screen.tsx` (coquille et apparence Clerk), `auth-brand-panel.tsx`, `auth-form-a11y.tsx` ; messages Clerk dans `app/layout.tsx` |
+| Connexion, inscription | `components/auth/auth-screen.tsx` (coquille et apparence Clerk), `auth-brand-panel.tsx`, `auth-form-a11y.tsx` ; messages Clerk dans `components/root-providers.tsx` |
 | Routes publiques et protégées | `lib/config/app-routes.ts` (middleware et coque), `middleware.ts`, `components/authenticated-shell.tsx` |
 | 404 | `app/not-found.tsx` |
 | Logo | `components/esneo-full-logo.tsx` (logo script d'origine), classe `.eg-logo` dans `app/landing.css` |
@@ -647,7 +647,7 @@ Sans, rien) : les pages réglages, modèles et administration suivent sans être
   dans un `<details>`.
 - Échec : `Alert` `destructive` avec le message d'étape et « Réessayer » ; l'action qui relancerait un doublon est
   `disabled` avec `Tooltip` (« Une analyse est déjà en cours »).
-- **Un champ retouché par l'IA** (bouton spark de la relecture du CV, `app/review/components/AiTextAssist.tsx`,
+- **Un champ retouché par l'IA** (bouton spark de la relecture du CV, `app/(app)/review/components/AiTextAssist.tsx`,
   2026-12-08) : le spark vit dans la ligne du libellé (ou l'en-tête du panneau pour le résumé, la colonne d'actions
   pour une mission) et ouvre « Corriger l'orthographe » / « Reformuler ». Version IA affichée : le contrôle porte
   `field-ai` (filet azur et voile azur sur le blanc du champ) et une bande dessous dit « Version IA · corrigée »
@@ -680,8 +680,8 @@ Sans, rien) : les pages réglages, modèles et administration suivent sans être
 | Étapes d'un workflow | `components/workflow/WorkflowStepList.tsx` | gelé ce tour ; propositions par message |
 | Mention IA | `components/ai/ai-generation-info.tsx` | gelé ce tour |
 | Coque | `components/unified-sidebar.tsx`, `components/app-header.tsx`, `components/authenticated-shell.tsx` | r37 : toile `app-canvas`, volet et en-tête translucides (`--sidebar`, `--bar`) avec flou de fond |
-| Enveloppe de section (attente / en cours / fini) | `app/review/components/SectionShell.tsx` | l'écran CV ; le positionnement la consomme sans changer son API |
-| Aperçu PDF | `app/review/components/PdfPreview.tsx` | l'écran CV ; le positionnement **réutilise** ce composant au lieu de sa copie locale |
+| Enveloppe de section (attente / en cours / fini) | `app/(app)/review/components/SectionShell.tsx` | l'écran CV ; le positionnement la consomme sans changer son API |
+| Aperçu PDF | `app/(app)/review/components/PdfPreview.tsx` | l'écran CV ; le positionnement **réutilise** ce composant au lieu de sa copie locale |
 | Primitives shadcn | `components/ui/*` | personne pendant la refonte |
 
 ## Honnêteté et copie
@@ -760,7 +760,7 @@ reste (couleurs, typographie, état de l'IA, mouvement, interdits) tient toujour
   jauge de 2 px sous la ligne qui suit la progression réelle de l'envoi (`scaleX`, 220 ms) et s'éteint une fois
   le fichier parti. Le bouton d'en-tête (« Importer un CV ») suit la même logique : plus de spinner, le mot change
   et une jauge fine court au bas du bouton.
-- **Squelette d'une section de la fiche** (r34, `app/review/components/CvSectionSkeleton.tsx`, gold `loading`) :
+- **Squelette d'une section de la fiche** (r34, `app/(app)/review/components/CvSectionSkeleton.tsx`, gold `loading`) :
   à la géométrie du contenu qui vient, avec le vrai en-tête et les vrais libellés (Prénom, Nom, Titre… ;
   Technologies, Savoir-être, Expertises) et des barres à la hauteur de ce qu'elles remplacent (un champ de 32 px,
   une ligne de texte, une pastille de 24 px, une entrée en deux lignes avec sa date). La section résolue monte en
@@ -775,7 +775,7 @@ reste (couleurs, typographie, état de l'IA, mouvement, interdits) tient toujour
   et glissent quand l'ordre change. Dans la synthèse, les sections sont là dès le départ, en squelettes à la
   géométrie du contenu (pastille et ligne du niveau, lignes du résumé, puces des mots-clés, lignes « ? » des
   questions) ; une section résolue monte en fondu à sa place. Jamais de repli de texte pendant le flux.
-- **Brouillon d'e-mail qui s'écrit** (r36, `app/review/[id]/positioning/[positioningId]/components/EmailDraftStream.tsx`,
+- **Brouillon d'e-mail qui s'écrit** (r36, `app/(app)/review/[id]/positioning/[positioningId]/components/EmailDraftStream.tsx`,
   la visite 04 de la landing) : à la place de l'éditeur, la même géométrie (objet, boîte du corps) ; le squelette
   « Rédaction du brouillon… » posé sur la boîte sort en 220 ms au premier mot ; chaque mot entre en fondu seul
   (350 ms, opacité) à sa place, les paragraphes et les listes de l'e-mail respectés (`draftParagraphs`, pur et

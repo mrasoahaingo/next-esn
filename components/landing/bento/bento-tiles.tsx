@@ -14,8 +14,8 @@ import { StatusBadge } from '@/components/app/status-badge';
 import { StepDot, STEP_DOT_WORD } from '@/components/app/step-dot';
 import { cvStatus, cvTrack, positioningStatus } from '@/components/cvs/cv-status';
 import { EXPERTISE_BAND_LABEL, REQUIREMENT_TIER_LABEL, REQUIREMENT_TIER_TONE } from '@/components/missions/mission-format';
-import { ScoreGauge } from '@/app/review/[id]/positioning/[positioningId]/components/ScoreGauge';
-import { confidenceBadge, skillRelevanceBadge } from '@/app/review/[id]/positioning/[positioningId]/components/relevance-badge';
+import { ScoreGauge } from '@/app/(app)/review/[id]/positioning/[positioningId]/components/ScoreGauge';
+import { confidenceBadge, skillRelevanceBadge } from '@/app/(app)/review/[id]/positioning/[positioningId]/components/relevance-badge';
 import type { JobPostingRequirementTier } from '@/lib/schema';
 
 /**
@@ -192,7 +192,7 @@ export function LevelsTile(): React.JSX.Element {
 
 /* ─── 3. Pondération du matching : le récent pèse plus ─────────────────── */
 /* Le panneau « Pondération du matching » des réglages d'organisation
- * (app/settings/organization/page.tsx) : la bascule « Pondération par récence
+ * (app/(app)/settings/organization/page.tsx) : la bascule « Pondération par récence
  * des expériences », puis, une fois activée, les deux champs du mode
  * exponentiel avec les valeurs par défaut (lib/config/matching-weights.ts). */
 type WeightsS = { on: boolean };

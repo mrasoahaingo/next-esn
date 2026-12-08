@@ -1,10 +1,10 @@
 // ─── Routes de l'app ─────────────────────────────────────────────────────────
-// Préfixes des pages de l'app derrière la connexion : un par dossier de `app/`
-// (le groupe `(dashboard)` compte pour `dashboard`), hors pages
-// publiques (`/`, `/sign-in`, `/sign-up`) et hors `/org-selection`, traitée à
-// part. Tout chemin hors de cette liste est public : un chemin inconnu tombe
+// Préfixes des pages de l'app derrière la connexion : un par dossier de
+// `app/(app)/` (le groupe `(dashboard)` compte pour `dashboard`), hors
+// `/org-selection`, traitée à part. Les pages publiques (`/`, `/sign-in`,
+// `/sign-up`) vivent dans `app/(site)/`. Tout chemin hors de cette liste est public : un chemin inconnu tombe
 // sur la vraie 404 au lieu de renvoyer vers la connexion.
-// Ajouter ici tout nouveau dossier de route de l'app, avec son `loading.tsx`
+// Ajouter ici tout nouveau dossier de route de `app/(app)/`, avec son `loading.tsx`
 // (repli partagé : components/route-loading.tsx).
 export const APP_ROUTE_PREFIXES = [
   '/dashboard',
