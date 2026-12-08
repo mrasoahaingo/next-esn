@@ -16,14 +16,23 @@ import {
   positioningGapsSchema,
   positioningQuestionsSchema,
   positioningSynthesisSchema,
+  type PositioningRubric,
 } from '@/lib/schema';
 import {
   analysisPhaseAnswersOnly,
   buildAnalysisUserContent,
   buildMissionPositionHeadline,
   buildPositioningSynthesisUserContent,
+  normalizePositioningAnswers,
   parsePositioningAnswers,
 } from '@/lib/services/positioning.service';
+import { annotateSkillMatchesEvidence, buildEvidenceCorpus } from '@/lib/services/positioning-evidence';
+import {
+  capConfidence,
+  computeRubricScore,
+  rubricConfidenceNote,
+} from '@/lib/services/positioning-rubric-score';
+import { prepareCvForMatchingPrompt } from '@/lib/utils/cv-experience-time';
 import { withMandatoryJobPostingLists } from '@/lib/services/job-posting-analysis.service';
 import { mergeMatchingWeights } from '@/lib/config/matching-weights';
 import { getOrganizationSettings, toPositioningPromptBranding } from '@/lib/utils/org-settings';
@@ -70,7 +79,9 @@ async function fetchAndAnalyze(positioningId: string) {
     );
   }
 
-  const promptOptions = { positionHeadline: buildMissionPositionHeadline(missionRow) };
+  // Même instant pour le prompt et pour la durée des expériences qui portent les preuves.
+  const referenceDate = new Date();
+  const promptOptions = { positionHeadline: buildMissionPositionHeadline(missionRow), referenceDate };
 
   const orgId = positioning.org_id as string | null | undefined;
   const orgSettings = orgId ? await getOrganizationSettings(orgId) : null;
@@ -248,6 +259,26 @@ async function fetchAndAnalyze(positioningId: string) {
       ),
     ]);
 
+    // Preuves et barème (phase 15) : les citations de la branche « compétences » sont
+    // vérifiées contre le CV que le modèle a lu et les réponses du recruteur, puis le score
+    // est calculé sur le barème. Émis avant la synthèse : l'écran voit les citations vérifiées
+    // et le score pendant que le résumé s'écrit.
+    let rubric: PositioningRubric = { method: 'model', reason: 'no_rubric', criteria: [] };
+    await runLocked(async () => {
+      const corpus = buildEvidenceCorpus(prepareCvForMatchingPrompt(cv, referenceDate), {
+        referenceDate,
+        recruiterTexts: Object.values(normalizePositioningAnswers(priorAnswers)),
+      });
+      if (acc.skillMatches) {
+        acc.skillMatches = annotateSkillMatchesEvidence(acc.skillMatches, corpus);
+      }
+      rubric = computeRubricScore({ keyPoints: jobAnalysis?.keyPoints, skillMatches: acc.skillMatches });
+      acc.rubric = rubric;
+      if (rubric.method === 'rubric') acc.matchScore = rubric.score;
+      await emitter.flush();
+    });
+    const scoreIsComputed = rubric.method === 'rubric';
+
     const rSyn = await resolveLlmTask(supabase, {
       taskKey: TASK_KEY.POSITIONING_ANALYSIS_SYNTHESIS,
       orgId: orgId ?? null,
@@ -285,7 +316,10 @@ async function fetchAndAnalyze(positioningId: string) {
             synStarted = true;
             activeBranches.add('synthesis');
           }
-          mergePositioningPartial(acc, partial as Partial<PositioningAnalysis>);
+          const patch = { ...(partial as Partial<PositioningAnalysis>) };
+          // Score calculé : celui que le modèle écrit n'est jamais affiché (il est gardé à part, pour l'audit).
+          if (scoreIsComputed) delete patch.matchScore;
+          mergePositioningPartial(acc, patch);
           await emitter.request();
         });
       }
@@ -297,6 +331,19 @@ async function fetchAndAnalyze(positioningId: string) {
 
       const synUsage = await synthesisResult.usage;
       const synOutput = await synthesisResult.output;
+
+      if (scoreIsComputed) {
+        await runLocked(async () => {
+          acc.matchScore = rubric.score;
+          if (typeof synOutput?.matchScore === 'number') acc.modelMatchScore = synOutput.matchScore;
+          acc.matchScoreConfidence = capConfidence(acc.matchScoreConfidence, rubric);
+          const rubricNote = rubricConfidenceNote(rubric);
+          if (rubricNote) {
+            acc.matchScoreConfidenceNote = [acc.matchScoreConfidenceNote?.trim(), rubricNote].filter(Boolean).join(' ');
+          }
+          await emitter.flush();
+        });
+      }
       await logAiUsage(supabase, {
         operation: 'analysis',
         positioningId: positioningRowId,
