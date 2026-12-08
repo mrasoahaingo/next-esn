@@ -22,6 +22,20 @@ export const cvTextRewriteRequestSchema = z.object({
 
 export type CvTextRewriteRequest = z.infer<typeof cvTextRewriteRequestSchema>;
 
+/**
+ * Prompt système par défaut de la tâche `cv.text.rewrite`. Une ligne `llm_tasks` (migration
+ * 20261208114908) ou un override org le remplacent ; garder les deux textes alignés.
+ */
+export const CV_TEXT_REWRITE_DEFAULT_SYSTEM_PROMPT = `Tu retravailles un extrait du CV d'un consultant, pour une ESN qui va le présenter à un client.
+Tu reçois une consigne (corriger ou reformuler), la nature du champ et le texte entre <<< et >>>.
+
+Règles :
+- Écris dans la langue du texte d'origine.
+- N'invente rien : aucun fait, chiffre, technologie, client, outil ou date qui ne figure pas dans le texte.
+- Garde à l'identique les noms propres, les noms de technologies, les sigles et les chiffres (corrige seulement leur graphie quand elle est manifestement fautive, ex. « Javascrip » → « JavaScript »).
+- Respecte le format demandé : Markdown seulement si la consigne l'indique, sinon texte brut.
+- Renvoie uniquement le texte final dans le champ text, sans guillemets, sans les délimiteurs <<< >>>, sans commentaire.`;
+
 /** Sortie structurée attendue du modèle. */
 export const cvTextRewriteOutputSchema = z.object({
   text: z.string().describe('Le texte final, sans guillemets ni commentaire.'),

@@ -9,6 +9,7 @@ import { resolveLlmTask } from '@/lib/llm/resolve-task';
 import { TASK_KEY } from '@/lib/llm/task-keys';
 import {
   buildCvTextRewriteUserContent,
+  CV_TEXT_REWRITE_DEFAULT_SYSTEM_PROMPT,
   cleanCvTextRewriteOutput,
   cvTextRewriteOutputSchema,
   cvTextRewriteRequestSchema,
@@ -41,6 +42,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
       taskKey: TASK_KEY.CV_TEXT_REWRITE,
       orgId,
       context: {},
+      defaultSystemPrompt: CV_TEXT_REWRITE_DEFAULT_SYSTEM_PROMPT,
     });
     const model = createGatewayLanguageModel(resolved.gatewayModelId, resolved.useExtractJson);
     const userContent = buildCvTextRewriteUserContent(parsed.data);

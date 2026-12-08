@@ -33,9 +33,14 @@ export async function resolveLlmTask(
     taskKey: string;
     orgId: string | null;
     context: Record<string, string>;
+    /**
+     * Prompt système livré avec le code, utilisé si ni `llm_tasks` ni un override org n'en
+     * fournissent (migration de seed pas encore appliquée). La base reste prioritaire.
+     */
+    defaultSystemPrompt?: string;
   },
 ): Promise<ResolvedLlmTask> {
-  const { taskKey, orgId, context } = options;
+  const { taskKey, orgId, context, defaultSystemPrompt } = options;
 
   const { data: taskRow } = await supabase
     .from('llm_tasks')
@@ -60,6 +65,10 @@ export async function resolveLlmTask(
     if (overrideRow.model_id != null) modelUuid = overrideRow.model_id;
     if (overrideRow.system_prompt_template != null) template = overrideRow.system_prompt_template;
     if (overrideRow.use_extract_json_middleware != null) useJson = overrideRow.use_extract_json_middleware;
+  }
+
+  if ((template == null || template.trim() === '') && defaultSystemPrompt?.trim()) {
+    template = defaultSystemPrompt;
   }
 
   if (template == null || template.trim() === '') {

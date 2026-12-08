@@ -52,3 +52,16 @@ describe('cleanCvTextRewriteOutput', () => {
     expect(cleanCvTextRewriteOutput('**Java** et Spring')).toBe('**Java** et Spring');
   });
 });
+
+describe('CV_TEXT_REWRITE_DEFAULT_SYSTEM_PROMPT', () => {
+  it('reste aligné sur le prompt seedé par la migration', async () => {
+    const { readdirSync, readFileSync } = await import('node:fs');
+    const path = await import('node:path');
+    const { CV_TEXT_REWRITE_DEFAULT_SYSTEM_PROMPT } = await import('./cv-text-rewrite.service');
+    const dir = path.resolve(__dirname, '..', '..', 'supabase', 'migrations');
+    const file = readdirSync(dir).find((f) => f.endsWith('_cv_text_rewrite_task.sql'));
+    expect(file).toBeDefined();
+    const sql = readFileSync(path.join(dir, file!), 'utf8');
+    expect(sql).toContain(CV_TEXT_REWRITE_DEFAULT_SYSTEM_PROMPT.replace(/'/g, "''"));
+  });
+});
