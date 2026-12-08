@@ -1,0 +1,183 @@
+import { describe, expect, it } from 'vitest';
+import type { JobPostingAnalysis, PositioningSkillMatch } from '@/lib/schema';
+import {
+  capConfidence,
+  computeRubricScore,
+  rubricConfidenceNote,
+} from '@/lib/services/positioning-rubric-score';
+
+type KeyPoint = JobPostingAnalysis['keyPoints'][number];
+
+const kp = (id: string, over: Partial<KeyPoint> = {}): KeyPoint => ({
+  id,
+  label: id,
+  aspect: 'technical',
+  canonicalSkillKey: undefined,
+  category: 'Technique',
+  importanceRank: 1,
+  roleInMission: '',
+  requirementTier: 'must_have',
+  importanceWeight: undefined,
+  evidenceTypeExpected: undefined,
+  valueSought: undefined,
+  scoringRubricHint: undefined,
+  ...over,
+});
+
+const match = (keyPointId: string, over: Partial<PositioningSkillMatch> = {}): PositioningSkillMatch => ({
+  skill: keyPointId,
+  keyPointId,
+  category: 'Technique',
+  relevance: 'strong',
+  comment: '',
+  note: '',
+  evidenceQuote: 'citation',
+  evidenceStatus: 'verified',
+  evidenceKind: 'practised',
+  ...over,
+});
+
+const KEY_POINTS: KeyPoint[] = [
+  kp('site', { requirementTier: 'hard_constraint', aspect: 'constraints' }),
+  kp('java', { importanceWeight: 0.4 }),
+  kp('lead', { importanceWeight: 0.3 }),
+  kp('postgres', { importanceWeight: 0.2, requirementTier: 'should_have' }),
+  kp('kotlin', { importanceWeight: 0.1, requirementTier: 'nice_to_have' }),
+];
+
+describe('computeRubricScore', () => {
+  it('additionne les points des critères pondérés', () => {
+    const rubric = computeRubricScore({
+      keyPoints: KEY_POINTS,
+      skillMatches: [
+        match('site', { evidenceKind: 'mentioned' }),
+        match('java'),
+        match('lead', { relevance: 'partial' }),
+        match('postgres', { evidenceKind: 'mentioned' }),
+        match('kotlin', { relevance: 'missing', evidenceStatus: 'none' }),
+      ],
+    });
+    expect(rubric.method).toBe('rubric');
+    // 40 + 30 × 0,5 + 20 × 0,5 + 0
+    expect(rubric.score).toBe(65);
+    expect(rubric.decision).toBe('presentable');
+    expect(rubric.coverage).toBe(1);
+    expect(rubric.criteria.map((c) => [c.keyPointId, c.verdict, c.points, c.maxPoints])).toEqual([
+      ['site', 'proven', 0, 0],
+      ['java', 'proven', 40, 40],
+      ['lead', 'partial', 15, 30],
+      ['postgres', 'mentioned', 10, 20],
+      ['kotlin', 'absent', 0, 10],
+    ]);
+  });
+
+  it('ne donne aucun point sans citation retrouvée, même jugé « strong »', () => {
+    const rubric = computeRubricScore({
+      keyPoints: KEY_POINTS,
+      skillMatches: [
+        match('site', { evidenceKind: 'mentioned' }),
+        match('java', { evidenceStatus: 'rejected', evidenceKind: undefined }),
+        match('lead'),
+        match('postgres'),
+        match('kotlin'),
+      ],
+    });
+    expect(rubric.criteria.find((c) => c.keyPointId === 'java')).toMatchObject({ verdict: 'unproven', points: 0 });
+    expect(rubric.score).toBe(60);
+  });
+
+  it('une mention suffit pour un critère de contrainte', () => {
+    const rubric = computeRubricScore({
+      keyPoints: [kp('anglais', { aspect: 'other', importanceWeight: 1 })],
+      skillMatches: [match('anglais', { evidenceKind: 'mentioned' })],
+    });
+    expect(rubric.score).toBe(100);
+  });
+
+  it('un éliminatoire non prouvé met la décision à vérifier sans toucher au score', () => {
+    const rubric = computeRubricScore({
+      keyPoints: KEY_POINTS,
+      skillMatches: [match('site', { relevance: 'missing', evidenceStatus: 'none' }), match('java'), match('lead'), match('postgres'), match('kotlin')],
+    });
+    expect(rubric.score).toBe(100);
+    expect(rubric.decision).toBe('to_check');
+  });
+
+  it('retombe sur des poids par niveau quand un poids manque', () => {
+    const rubric = computeRubricScore({
+      keyPoints: [kp('a', { importanceWeight: 0.9 }), kp('b', { requirementTier: 'nice_to_have' })],
+      skillMatches: [match('a'), match('b', { relevance: 'missing' })],
+    });
+    // must_have 3, nice_to_have 1 → 75 / 25
+    expect(rubric.score).toBe(75);
+  });
+
+  it('rattache par libellé identique quand le modèle a oublié keyPointId', () => {
+    const rubric = computeRubricScore({
+      keyPoints: [kp('java-17', { label: 'Java 17', importanceWeight: 1 })],
+      skillMatches: [match('', { keyPointId: undefined, skill: 'java 17' })],
+    });
+    expect(rubric.score).toBe(100);
+  });
+
+  it('prend la meilleure entrée quand un critère en a plusieurs', () => {
+    const rubric = computeRubricScore({
+      keyPoints: [kp('java', { importanceWeight: 1 })],
+      skillMatches: [match('java', { relevance: 'partial' }), match('java')],
+    });
+    expect(rubric.score).toBe(100);
+  });
+
+  it('garde le score du modèle sans critère pondérable', () => {
+    expect(computeRubricScore({ keyPoints: [], skillMatches: [match('java')] })).toEqual({ method: 'model', reason: 'no_rubric', criteria: [] });
+    expect(computeRubricScore({ keyPoints: null, skillMatches: null }).method).toBe('model');
+    expect(computeRubricScore({ keyPoints: [kp('site', { requirementTier: 'hard_constraint' })], skillMatches: [] }).reason).toBe('no_rubric');
+  });
+
+  it('garde le score du modèle quand trop peu du barème a été évalué', () => {
+    const rubric = computeRubricScore({ keyPoints: KEY_POINTS, skillMatches: [match('java')] });
+    expect(rubric).toMatchObject({ method: 'model', reason: 'low_coverage', coverage: 0.4 });
+    expect(rubric.score).toBeUndefined();
+    expect(rubric.criteria.filter((c) => c.verdict === 'unassessed')).toHaveLength(4);
+  });
+});
+
+describe('capConfidence', () => {
+  const full = computeRubricScore({
+    keyPoints: KEY_POINTS,
+    skillMatches: [match('site', { evidenceKind: 'mentioned' }), match('java'), match('lead'), match('postgres'), match('kotlin')],
+  });
+  const shaky = computeRubricScore({
+    keyPoints: KEY_POINTS,
+    skillMatches: [match('site', { evidenceKind: 'mentioned' }), match('java', { evidenceStatus: 'rejected' }), match('lead'), match('postgres'), match('kotlin')],
+  });
+  const thin = computeRubricScore({
+    keyPoints: KEY_POINTS,
+    skillMatches: [match('site', { evidenceKind: 'mentioned' }), match('java'), match('lead')],
+  });
+
+  it('laisse la fiabilité du modèle quand tout est prouvé', () => {
+    expect(capConfidence('high', full)).toBe('high');
+    expect(capConfidence('low', full)).toBe('low');
+    expect(rubricConfidenceNote(full)).toBeNull();
+  });
+
+  it('plafonne à moyenne dès qu’un critère n’est pas prouvé', () => {
+    expect(capConfidence('high', shaky)).toBe('medium');
+    expect(capConfidence(undefined, shaky)).toBe('medium');
+    expect(rubricConfidenceNote(shaky)).toBe('Calcul sur le barème : 1 critère sans citation retrouvée dans le CV.');
+  });
+
+  it('plafonne à faible quand la couverture est mince', () => {
+    expect(thin).toMatchObject({ method: 'rubric', coverage: 0.7 });
+    expect(capConfidence('high', thin)).toBe('low');
+    expect(rubricConfidenceNote(thin)).toBe('Calcul sur le barème : 2 critères non évalués.');
+  });
+
+  it('ne touche à rien quand le barème n’a pas servi', () => {
+    const fallback = computeRubricScore({ keyPoints: [], skillMatches: [] });
+    expect(capConfidence('high', fallback)).toBe('high');
+    expect(capConfidence(undefined, null)).toBeUndefined();
+    expect(rubricConfidenceNote(fallback)).toBeNull();
+  });
+});
