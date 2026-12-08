@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { positioningSkillMatchesSchema, type JobPostingAnalysis, type PositioningSkillMatch } from '@/lib/schema';
 import {
+  EXPERTISE_LEVEL_KEY_POINT_ID,
+  LEVEL_NOT_MET_SCORE_CAP,
   applyRecruiterVerdict,
+  expertiseLevelKeyPoint,
+  levelScoreCap,
+  scoringKeyPoints,
   capConfidence,
   computeRubricScore,
   criterionState,
@@ -349,5 +354,117 @@ describe('schéma de la branche « compétences »', () => {
     });
     expect(parsed.success).toBe(true);
     expect(parsed.success && parsed.data.skillMatches[0].note).toBe('');
+  });
+});
+
+describe('niveau d’expertise attendu (D-24)', () => {
+  const jobAnalysis = {
+    executiveSummary: '',
+    expectedExpertiseLevel: {
+      summary: 'Autonomie complète sur la conception.',
+      statedLevel: 'Développeur back-end senior',
+      interpretedBand: 'senior',
+      signalsFromPosting: [],
+      hardOnLevel: true,
+      minYearsHint: 6,
+      recruiterCalibrationQuestions: [],
+    },
+    keyPoints: [kp('java', { importanceWeight: 0.6 }), kp('kafka', { importanceWeight: 0.4 })],
+  } as unknown as JobPostingAnalysis;
+  const keyPoints = scoringKeyPoints(jobAnalysis);
+  const level = (over: Partial<PositioningSkillMatch> = {}): PositioningSkillMatch =>
+    match(EXPERTISE_LEVEL_KEY_POINT_ID, { evidenceKind: 'mentioned', ...over });
+  const strongSkills = [match('java'), match('kafka')];
+  const levelOf = (rubric: ReturnType<typeof computeRubricScore>) => rubric.criteria.find((c) => c.level);
+
+  it('fait du niveau un point clé jugé en tête des autres', () => {
+    expect(expertiseLevelKeyPoint(jobAnalysis)).toMatchObject({
+      id: 'expertise-level',
+      label: 'Niveau attendu : senior',
+      requirementTier: 'hard_constraint',
+      valueSought: 'Développeur back-end senior · 6 ans d’expérience au minimum',
+    });
+    expect(keyPoints.map((k) => k.id)).toEqual(['expertise-level', 'java', 'kafka']);
+    const unclear = { ...jobAnalysis, expectedExpertiseLevel: { ...jobAnalysis.expectedExpertiseLevel, interpretedBand: 'unclear' } };
+    expect(expertiseLevelKeyPoint(unclear as never)).toBeNull();
+    expect(scoringKeyPoints({ keyPoints: jobAnalysis.keyPoints }).map((k) => k.id)).toEqual(['java', 'kafka']);
+  });
+
+  it('ne change rien quand le niveau est atteint', () => {
+    const rubric = computeRubricScore({ keyPoints, skillMatches: [level(), ...strongSkills] });
+    expect(rubric).toMatchObject({ score: 100, decision: 'presentable' });
+    expect(rubric.scoreBeforeCap).toBeUndefined();
+    expect(levelOf(rubric)).toMatchObject({ verdict: 'proven', level: true, points: 0, maxPoints: 0 });
+    expect(levelScoreCap(rubric.criteria)).toBeNull();
+  });
+
+  it('« à confirmer » ne touche pas au score, « non atteint » le plafonne sous la zone « partiel »', () => {
+    const oneBelow = computeRubricScore({ keyPoints, skillMatches: [level({ relevance: 'partial' }), ...strongSkills] });
+    expect(oneBelow).toMatchObject({ score: 100, decision: 'to_check' });
+    expect(oneBelow.scoreBeforeCap).toBeUndefined();
+    expect(LEVEL_NOT_MET_SCORE_CAP).toBe(39);
+    const farBelow = computeRubricScore({ keyPoints, skillMatches: [level({ relevance: 'missing', evidenceStatus: 'none' }), ...strongSkills] });
+    // Le modèle peut dire le niveau non atteint ; écarter le profil reste la décision du recruteur.
+    expect(farBelow).toMatchObject({ score: 39, scoreBeforeCap: 100, decision: 'to_check' });
+    expect(criterionState(levelOf(farBelow)!)).toBe('absent');
+  });
+
+  it('ne plafonne que si tous les jugements disent le niveau non atteint', () => {
+    const missing = level({ relevance: 'missing', evidenceStatus: 'none' });
+    const partial = level({ relevance: 'partial' });
+    const score = (levels: PositioningSkillMatch[]) => {
+      const merged = mergeSkillJudgements({ keyPoints, judgements: levels.map((l) => [l, ...strongSkills.map((m) => ({ ...m }))]) });
+      return computeRubricScore({ keyPoints, skillMatches: merged.skillMatches, judgementSplits: merged.splits });
+    };
+    const split = score([missing, { ...missing }, partial]);
+    expect(levelOf(split)).toMatchObject({ verdict: 'partial', judgements: ['absent', 'absent', 'partial'] });
+    expect(split.score).toBe(100);
+    const unanimous = score([missing, { ...missing }, { ...missing }]);
+    expect(levelOf(unanimous)).toMatchObject({ verdict: 'absent' });
+    expect(unanimous).toMatchObject({ score: 39, scoreBeforeCap: 100 });
+  });
+
+  it('ne note pas de plafond quand le barème donne déjà moins', () => {
+    const rubric = computeRubricScore({
+      keyPoints,
+      skillMatches: [level({ relevance: 'missing', evidenceStatus: 'none' }), match('java', { relevance: 'partial' }), match('kafka', { relevance: 'missing', evidenceStatus: 'none' })],
+    });
+    expect(rubric.score).toBe(30);
+    expect(rubric.scoreBeforeCap).toBeUndefined();
+  });
+
+  it('tient le niveau pour « à confirmer » sous le minimum d’années de la fiche', () => {
+    const short = computeRubricScore({ keyPoints, skillMatches: [level(), ...strongSkills], level: { candidateYears: 5, requiredYears: 6 } });
+    expect(levelOf(short)).toMatchObject({ verdict: 'partial' });
+    expect(short).toMatchObject({ score: 100, decision: 'to_check', levelYears: { candidate: 5, required: 6 } });
+    const enough = computeRubricScore({ keyPoints, skillMatches: [level(), ...strongSkills], level: { candidateYears: 9, requiredYears: 6 } });
+    expect(enough.score).toBe(100);
+    expect(enough.levelYears).toBeUndefined();
+  });
+
+  it('n’invente pas de plafond quand le modèle n’a pas jugé le niveau', () => {
+    const rubric = computeRubricScore({ keyPoints, skillMatches: strongSkills });
+    expect(levelOf(rubric)).toBeUndefined();
+    expect(rubric).toMatchObject({ score: 100, decision: 'presentable' });
+  });
+
+  it('suit la correction du recruteur : le plafond tombe, ou le profil est écarté', () => {
+    const farBelow = computeRubricScore({ keyPoints, skillMatches: [level({ relevance: 'missing', evidenceStatus: 'none' }), ...strongSkills] });
+    const confirmed = applyRecruiterVerdict(farBelow, EXPERTISE_LEVEL_KEY_POINT_ID, 'proven');
+    expect(confirmed).toMatchObject({ score: 100, decision: 'presentable' });
+    expect(confirmed.scoreBeforeCap).toBeUndefined();
+    expect(applyRecruiterVerdict(farBelow, EXPERTISE_LEVEL_KEY_POINT_ID, 'partial')).toMatchObject({ score: 100, decision: 'to_check' });
+    const oneBelow = computeRubricScore({ keyPoints, skillMatches: [level({ relevance: 'partial' }), ...strongSkills] });
+    const refused = applyRecruiterVerdict(oneBelow, EXPERTISE_LEVEL_KEY_POINT_ID, 'absent');
+    expect(refused).toMatchObject({ score: 39, scoreBeforeCap: 100, decision: 'blocked' });
+    expect(resetRecruiterVerdicts(refused)).toEqual(oneBelow);
+  });
+
+  it('le dit dans la note de fiabilité', () => {
+    const oneBelow = computeRubricScore({ keyPoints, skillMatches: [level({ relevance: 'partial' }), ...strongSkills] });
+    expect(rubricConfidenceNote(oneBelow)).toBe('Calcul sur le barème : niveau attendu à confirmer.');
+    expect(capConfidence('high', oneBelow)).toBe('medium');
+    const farBelow = computeRubricScore({ keyPoints, skillMatches: [level({ relevance: 'missing', evidenceStatus: 'none' }), ...strongSkills] });
+    expect(rubricConfidenceNote(farBelow)).toBe('Calcul sur le barème : niveau attendu non atteint, score plafonné à 39.');
   });
 });

@@ -8,6 +8,7 @@ import type {
   PositioningSkillMatch,
 } from '@/lib/schema';
 import { tokenizeEvidenceText } from '@/lib/services/positioning-evidence';
+import { SCORE_THRESHOLDS } from '@/lib/utils/score-tone';
 
 // ─── Score sur le barème de la mission (phase 15) ────────────────────────────
 // Le modèle juge chaque point clé (branche « compétences ») ; le code vérifie la
@@ -48,6 +49,65 @@ export const RUBRIC_MODEL_DIVERGENCE = 20;
 export const SKILL_JUDGEMENTS = 3;
 /** Part du poids jugée différemment d'un jugement à l'autre à partir de laquelle la fiabilité est plafonnée. */
 export const SPLIT_WEIGHT_CONFIDENCE_CAP = 0.3;
+
+/** Identifiant réservé du critère « niveau d'expertise attendu » dans `skillMatches` et dans le barème calculé. */
+export const EXPERTISE_LEVEL_KEY_POINT_ID = 'expertise-level';
+/**
+ * Plafond du score quand le niveau attendu n'est pas atteint (D-24). Les prompts donnent au
+ * niveau la priorité sur les technologies : un profil nettement sous le niveau reste dans la
+ * zone « faible » des couleurs de score, quelles que soient ses technologies.
+ *
+ * Seul « non atteint » plafonne. Le modèle est sévère et instable entre « atteint » et « à
+ * confirmer » (un senior de 19 ans d'expérience jugé l'un puis l'autre, mesuré le 2026-12-08) :
+ * un plafond à ce niveau ferait sauter le score de 14 points d'une analyse à l'autre. « À
+ * confirmer » ne touche donc pas au score : il passe la décision à « sous réserve ».
+ */
+export const LEVEL_NOT_MET_SCORE_CAP = SCORE_THRESHOLDS.partial - 1;
+
+const BAND_LABEL: Record<string, string> = {
+  junior: 'junior',
+  confirmed: 'confirmé',
+  senior: 'senior',
+  expert_lead: 'expert ou lead',
+};
+
+/**
+ * Le niveau d'expertise attendu, sous la forme d'un point clé que la branche « compétences »
+ * juge comme les autres. `null` quand la mission n'en dit rien d'exploitable.
+ */
+export function expertiseLevelKeyPoint(jobAnalysis: Partial<JobPostingAnalysis> | null | undefined): KeyPoint | null {
+  const level = jobAnalysis?.expectedExpertiseLevel;
+  const band = level?.interpretedBand;
+  if (!level || !band || band === 'unclear' || !BAND_LABEL[band]) return null;
+  const stated = level.statedLevel?.trim();
+  const sought = [
+    stated && !/^non précisé/i.test(stated) ? stated : null,
+    typeof level.minYearsHint === 'number' && level.minYearsHint > 0
+      ? `${level.minYearsHint} ans d’expérience au minimum`
+      : null,
+  ].filter(Boolean);
+  return {
+    id: EXPERTISE_LEVEL_KEY_POINT_ID,
+    label: `Niveau attendu : ${BAND_LABEL[band]}`,
+    aspect: 'other',
+    canonicalSkillKey: undefined,
+    category: 'Niveau',
+    importanceRank: 0,
+    roleInMission: level.summary ?? '',
+    requirementTier: 'hard_constraint',
+    importanceWeight: undefined,
+    evidenceTypeExpected: undefined,
+    valueSought: sought.length > 0 ? sought.join(' · ') : undefined,
+    scoringRubricHint: undefined,
+  };
+}
+
+/** Les points clés sur lesquels l'analyse est jugée : le niveau attendu d'abord, puis ceux du barème. */
+export function scoringKeyPoints(jobAnalysis: Partial<JobPostingAnalysis> | null | undefined): KeyPoint[] {
+  const level = expertiseLevelKeyPoint(jobAnalysis);
+  const keyPoints = jobAnalysis?.keyPoints ?? [];
+  return level ? [level, ...keyPoints.filter((kp) => kp.id !== EXPERTISE_LEVEL_KEY_POINT_ID)] : [...keyPoints];
+}
 
 /** Aspects qui ne se prouvent pas par une expérience (localisation, langue, disponibilité). */
 const DECLARATIVE_ASPECTS: ReadonlySet<JobPostingKeyPointAspect> = new Set(['constraints', 'other']);
@@ -182,6 +242,8 @@ export function computeRubricScore(input: {
   skillMatches: ReadonlyArray<PositioningSkillMatch> | null | undefined;
   /** Points clés où les jugements diffèrent : leurs verdicts et la part de points moyenne (`mergeSkillJudgements`). */
   judgementSplits?: Record<string, JudgementSplit>;
+  /** Années d'expérience du candidat et minimum demandé par la fiche, pour le critère de niveau. */
+  level?: { candidateYears?: number; requiredYears?: number };
 }): PositioningRubric {
   const keyPoints = input.keyPoints ?? [];
   const skillMatches = input.skillMatches ?? [];
@@ -216,10 +278,43 @@ export function computeRubricScore(input: {
       ...(split ? { judgements: split.verdicts } : {}),
     };
   });
-  const gateCriteria: PositioningRubricCriterion[] = gates.map((kp) => {
-    const { verdict, factor } = bestJudgement(kp, skillMatches);
+  let levelYears: PositioningRubric['levelYears'];
+  const gateCriteria: PositioningRubricCriterion[] = gates.flatMap((kp): PositioningRubricCriterion[] => {
+    const judged = bestJudgement(kp, skillMatches);
     const split = splitOf(kp);
-    return {
+    if (kp.id === EXPERTISE_LEVEL_KEY_POINT_ID) {
+      // Le modèle n'a pas jugé le niveau : pas de critère, donc pas de plafond.
+      if (judged.verdict === 'unassessed') return [];
+      // Garde-fou calculé : sous le minimum d'années que la fiche demande, le niveau reste à confirmer.
+      const { candidateYears, requiredYears } = input.level ?? {};
+      const short =
+        typeof candidateYears === 'number' && typeof requiredYears === 'number' && requiredYears > 0 && candidateYears < requiredYears;
+      if (short) levelYears = { candidate: candidateYears, required: requiredYears };
+      // « Non atteint » plafonne le score : il faut que tous les jugements le disent.
+      const unanimous = !split || split.verdicts.every((v) => v === 'absent');
+      const verdict =
+        judged.verdict === 'absent' && !unanimous
+          ? 'partial'
+          : short && judged.verdict === 'proven'
+            ? 'partial'
+            : judged.verdict;
+      return [
+        {
+          keyPointId: kp.id,
+          label: kp.label,
+          tier: 'hard_constraint',
+          weight: 0,
+          verdict,
+          factor: verdict === 'proven' ? 1 : verdict === 'absent' ? 0 : 0.5,
+          points: 0,
+          maxPoints: 0,
+          level: true,
+          ...(split ? { judgements: split.verdicts } : {}),
+        },
+      ];
+    }
+    const { verdict, factor } = judged;
+    return [{
       keyPointId: kp.id,
       label: kp.label,
       tier: 'hard_constraint',
@@ -229,7 +324,7 @@ export function computeRubricScore(input: {
       points: 0,
       maxPoints: 0,
       ...(split ? { judgements: split.verdicts } : {}),
-    };
+    }];
   });
 
   const criteria = [...gateCriteria, ...weightedCriteria];
@@ -242,8 +337,14 @@ export function computeRubricScore(input: {
     return { method: 'model', reason: 'low_coverage', coverage: Math.round(coverage * 100) / 100, decision, criteria };
   }
 
-  const score = scoreOf(criteria);
-  return { method: 'rubric', score, decision, coverage: Math.min(1, Math.round(coverage * 100) / 100), criteria };
+  return {
+    method: 'rubric',
+    ...scored(criteria),
+    decision,
+    coverage: Math.min(1, Math.round(coverage * 100) / 100),
+    ...(levelYears ? { levelYears } : {}),
+    criteria,
+  };
 }
 
 // ─── Corrections du recruteur (phase 16) ─────────────────────────────────────
@@ -256,8 +357,16 @@ export const RECRUITER_FACTOR: Record<CriterionState, number> = { proven: 1, par
 
 const isGate = (criterion: Pick<PositioningRubricCriterion, 'tier'>): boolean => criterion.tier === 'hard_constraint';
 
-/** Ce que l'analyse seule donne comme position (un éliminatoire non prouvé est « à vérifier », jamais « absent »). */
+/**
+ * Ce que l'analyse seule donne comme position. Un éliminatoire non prouvé est « à vérifier »,
+ * jamais « absent » : un CV muet ne prouve pas le contraire. Le niveau, lui, se juge sur ce
+ * que le CV montre : le modèle peut le dire non atteint.
+ */
 function computedState(criterion: PositioningRubricCriterion): CriterionState {
+  if (criterion.level) {
+    if (criterion.verdict === 'proven') return 'proven';
+    return criterion.verdict === 'absent' ? 'absent' : 'partial';
+  }
   if (isGate(criterion)) return criterion.verdict === 'proven' ? 'proven' : 'partial';
   const factor = criterion.computedFactor ?? criterion.factor;
   if (factor >= 1) return 'proven';
@@ -270,13 +379,27 @@ export function criterionState(criterion: PositioningRubricCriterion): Criterion
 }
 
 function decideFromGates(criteria: ReadonlyArray<PositioningRubricCriterion>): NonNullable<PositioningRubric['decision']> {
-  const states = criteria.filter(isGate).map(criterionState);
-  if (states.includes('absent')) return 'blocked';
-  return states.includes('partial') ? 'to_check' : 'presentable';
+  const gates = criteria.filter(isGate);
+  // Seul le recruteur écarte un profil ; l'analyse, au pire, demande de vérifier.
+  if (gates.some((criterion) => criterion.recruiterVerdict === 'absent')) return 'blocked';
+  return gates.every((criterion) => criterionState(criterion) === 'proven') ? 'presentable' : 'to_check';
 }
 
 function scoreOf(criteria: ReadonlyArray<PositioningRubricCriterion>): number {
   return Math.round(100 * criteria.filter((c) => !isGate(c)).reduce((sum, c) => sum + c.weight * c.factor, 0));
+}
+
+/** Le plafond que le niveau attendu impose au score ; `null` tant qu'il n'est pas dit non atteint. */
+export function levelScoreCap(criteria: ReadonlyArray<PositioningRubricCriterion>): number | null {
+  const level = criteria.find((criterion) => criterion.level);
+  return level && criterionState(level) === 'absent' ? LEVEL_NOT_MET_SCORE_CAP : null;
+}
+
+/** Le score affiché : le total des points, ramené sous le plafond du niveau quand il le dépasse. */
+function scored(criteria: ReadonlyArray<PositioningRubricCriterion>): { score: number; scoreBeforeCap?: number } {
+  const total = scoreOf(criteria);
+  const cap = levelScoreCap(criteria);
+  return cap !== null && total > cap ? { score: cap, scoreBeforeCap: total } : { score: total };
 }
 
 function withFactor(criterion: PositioningRubricCriterion, factor: number): PositioningRubricCriterion {
@@ -303,7 +426,9 @@ export function applyRecruiterVerdict(
     if (verdict === null || verdict === computedState(criterion)) return withFactor(base, computed);
     return { ...withFactor(base, RECRUITER_FACTOR[verdict]), recruiterVerdict: verdict, computedFactor: computed };
   });
-  return { ...rubric, criteria, score: scoreOf(criteria), decision: decideFromGates(criteria) };
+  const { scoreBeforeCap: _uncapped, ...rest } = rubric;
+  void _uncapped;
+  return { ...rest, criteria, ...scored(criteria), decision: decideFromGates(criteria) };
 }
 
 /** Retire toutes les corrections du recruteur. */
@@ -379,7 +504,12 @@ export function rubricConfidenceNote(
   const parts: string[] = [];
   const unproven = count('unproven', false);
   const unassessed = count('unassessed', false);
-  const gatesToCheck = rubric.criteria.filter((c) => c.tier === 'hard_constraint' && c.verdict !== 'proven').length;
+  const gatesToCheck = rubric.criteria.filter((c) => c.tier === 'hard_constraint' && !c.level && c.verdict !== 'proven').length;
+  const level = rubric.criteria.find((c) => c.level);
+  if (level && criterionState(level) !== 'proven') {
+    const capped = typeof rubric.scoreBeforeCap === 'number' ? `, score plafonné à ${rubric.score}` : '';
+    parts.push(`niveau attendu ${criterionState(level) === 'absent' ? 'non atteint' : 'à confirmer'}${capped}`);
+  }
   if (unproven > 0) parts.push(`${plural(unproven, 'critère', 'critères')} sans citation retrouvée dans le CV`);
   if (unassessed > 0) parts.push(`${plural(unassessed, 'critère non évalué', 'critères non évalués')}`);
   if (gatesToCheck > 0) parts.push(`${plural(gatesToCheck, 'critère éliminatoire', 'critères éliminatoires')} à vérifier`);

@@ -95,6 +95,23 @@ describe('règles du barème et score calculé (phase 15)', () => {
     expect(content.endsWith(block)).toBe(true);
   });
 
+  it('demande une entrée pour le niveau d’expertise attendu', () => {
+    const withLevel = {
+      ...jobAnalysis,
+      expectedExpertiseLevel: { summary: '', statedLevel: 'Lead Java', interpretedBand: 'expert_lead', signalsFromPosting: [], hardOnLevel: true, recruiterCalibrationQuestions: [] },
+    } as unknown as JobPostingAnalysis;
+    const block = buildSkillMatchesRubricRulesBlock(withLevel);
+    expect(block).toContain('`keyPointId` = `expertise-level`, `skill` = « Niveau attendu : expert ou lead »');
+    expect(block).toContain('Identifiants attendus dans `keyPointId` : expertise-level, java-17, sur-site-lyon');
+    expect(buildSkillMatchesRubricRulesBlock(jobAnalysis)).not.toContain('expertise-level');
+  });
+
+  it('dit à la synthèse quand le niveau plafonne le score', () => {
+    const block = buildComputedScoreSynthesisBlock({ rubric: { method: 'rubric', score: 39, scoreBeforeCap: 84, criteria: [] } });
+    expect(block).toContain('Le barème donne 84 points');
+    expect(block).toContain('le score est plafonné à 39');
+  });
+
   it('n’ajoute rien sans barème', () => {
     expect(buildSkillMatchesRubricRulesBlock(null)).toBe('');
     expect(buildSkillMatchesRubricRulesBlock({ executiveSummary: '', keyPoints: [] } as unknown as JobPostingAnalysis)).toBe('');

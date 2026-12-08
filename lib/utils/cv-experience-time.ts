@@ -145,6 +145,21 @@ export function formatTotalExperienceYears(
 }
 
 /**
+ * Années d'expérience professionnelle en nombre (union des périodes, arrondi à l'année
+ * inférieure, sans le minimum de 1 de l'affichage). `undefined` sans date exploitable.
+ */
+export function totalExperienceYears(cv: ExtractedCV, referenceDate: Date): number | undefined {
+  const intervals: [number, number][] = [];
+  for (const exp of cv.experiences ?? []) {
+    const iv = experienceToInclusiveMonthInterval(exp, referenceDate);
+    if (iv) intervals.push(iv);
+  }
+  if (intervals.length === 0) return undefined;
+  const months = mergeInclusiveMonthIntervals(intervals).reduce((sum, [a, b]) => sum + (b - a + 1), 0);
+  return months > 0 ? Math.floor(months / 12) : undefined;
+}
+
+/**
  * Nettoie les sorties LLM non strictes (`sanitizeExtractedCv` : « null », markdown des compétences),
  * normalise poste en cours + recalcule `personalInfo.yearsOfExperience` lorsque le calcul est fiable.
  */

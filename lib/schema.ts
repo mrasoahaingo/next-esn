@@ -290,6 +290,8 @@ export const positioningRubricCriterionSchema = z.object({
   recruiterVerdict: z.enum(['proven', 'partial', 'absent']).optional(),
   /** Part des points que l'analyse donnait avant la correction, pour pouvoir y revenir. */
   computedFactor: z.number().min(0).max(1).optional(),
+  /** Vrai pour le critère du niveau d'expertise attendu : il ne donne pas de points, il plafonne le score. */
+  level: z.boolean().optional(),
   /**
    * Les verdicts de chaque jugement quand ils diffèrent (le critère est jugé plusieurs fois
    * et le jugement médian est retenu). Absent quand tous les jugements s'accordent.
@@ -310,6 +312,10 @@ export const positioningRubricSchema = z.object({
   decision: z.enum(['presentable', 'to_check', 'blocked']).optional(),
   /** Part du poids que le modèle a réellement évaluée, de 0 à 1. */
   coverage: z.number().min(0).max(1).optional(),
+  /** Le total des points du barème quand le niveau attendu plafonne le score (`score` est alors le plafond). */
+  scoreBeforeCap: z.number().min(0).max(100).optional(),
+  /** Années d'expérience du candidat face au minimum de la fiche, quand elles sont en dessous. */
+  levelYears: z.object({ candidate: z.number().min(0), required: z.number().min(0) }).optional(),
   criteria: z.array(positioningRubricCriterionSchema),
 });
 export type PositioningRubric = z.infer<typeof positioningRubricSchema>;

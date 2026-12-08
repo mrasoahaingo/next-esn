@@ -35,8 +35,9 @@ import {
   hasScoringRubric,
   mergeSkillJudgements,
   rubricConfidenceNote,
+  scoringKeyPoints,
 } from '@/lib/services/positioning-rubric-score';
-import { prepareCvForMatchingPrompt } from '@/lib/utils/cv-experience-time';
+import { prepareCvForMatchingPrompt, totalExperienceYears } from '@/lib/utils/cv-experience-time';
 import { withMandatoryJobPostingLists } from '@/lib/services/job-posting-analysis.service';
 import { mergeMatchingWeights } from '@/lib/config/matching-weights';
 import { getOrganizationSettings, toPositioningPromptBranding } from '@/lib/utils/org-settings';
@@ -344,21 +345,26 @@ async function fetchAndAnalyze(positioningId: string) {
 
     let rubric: PositioningRubric = { method: 'model', reason: 'no_rubric', criteria: [] };
     await runLocked(async () => {
-      const corpus = buildEvidenceCorpus(prepareCvForMatchingPrompt(cv, referenceDate), {
+      const cvRead = prepareCvForMatchingPrompt(cv, referenceDate);
+      const corpus = buildEvidenceCorpus(cvRead, {
         referenceDate,
         recruiterTexts: Object.values(normalizePositioningAnswers(priorAnswers)),
       });
+      // Le niveau d'expertise attendu est jugé avec les points clés du barème, en tête.
+      const judgedKeyPoints = scoringKeyPoints(jobAnalysis);
       const merged = mergeSkillJudgements({
-        keyPoints: jobAnalysis?.keyPoints,
-        judgements: rawJudgements.map((list) =>
-          annotateSkillMatchesEvidence(list, corpus, jobAnalysis?.keyPoints ?? []),
-        ),
+        keyPoints: judgedKeyPoints,
+        judgements: rawJudgements.map((list) => annotateSkillMatchesEvidence(list, corpus, judgedKeyPoints)),
       });
       acc.skillMatches = merged.skillMatches;
       rubric = computeRubricScore({
-        keyPoints: jobAnalysis?.keyPoints,
+        keyPoints: judgedKeyPoints,
         skillMatches: merged.skillMatches,
         judgementSplits: merged.splits,
+        level: {
+          candidateYears: totalExperienceYears(cvRead, referenceDate),
+          requiredYears: jobAnalysis?.expectedExpertiseLevel?.minYearsHint,
+        },
       });
       acc.rubric = rubric;
       if (rubric.method === 'rubric') acc.matchScore = rubric.score;

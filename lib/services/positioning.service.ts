@@ -7,6 +7,11 @@ import type { ExtractedCV, JobPostingAnalysis, PositioningAnalysis } from '@/lib
 import type { MatchingWeightsConfig } from '@/lib/config/matching-weights';
 import { buildExperienceRecencyContextBlock } from '@/lib/utils/experience-recency';
 import {
+  EXPERTISE_LEVEL_KEY_POINT_ID,
+  expertiseLevelKeyPoint,
+  scoringKeyPoints,
+} from '@/lib/services/positioning-rubric-score';
+import {
   computeReferenceYearsOfExperience,
   prepareCvForMatchingPrompt,
 } from '@/lib/utils/cv-experience-time';
@@ -402,8 +407,14 @@ export function buildMissionAnalysisPromptPrefix(
 export function buildSkillMatchesRubricRulesBlock(
   jobAnalysis: JobPostingAnalysis | null | undefined,
 ): string {
-  const ids = (jobAnalysis?.keyPoints ?? []).map((kp) => kp.id).filter((id) => id.trim().length > 0);
-  if (ids.length === 0) return '';
+  if ((jobAnalysis?.keyPoints ?? []).length === 0) return '';
+  const ids = scoringKeyPoints(jobAnalysis).map((kp) => kp.id).filter((id) => id.trim().length > 0);
+  const level = expertiseLevelKeyPoint(jobAnalysis);
+  // Le niveau attendu est jugé comme un critère à part (D-24) : il ne donne pas de points, il plafonne le score.
+  const levelRule = level
+    ? `
+- Ajoute **une entrée pour le niveau d'expertise attendu** : \`keyPointId\` = \`${EXPERTISE_LEVEL_KEY_POINT_ID}\`, \`skill\` = « ${level.label} ». Juge-la sur le poste actuel du candidat (\`experiences[0]\`, la plus récente), corroboré par le précédent (\`experiences[1]\`), pas sur l'ancienneté totale ni sur le parcours plus ancien : \`strong\` si ce niveau y est tenu ; \`partial\` s'il est un cran en dessous, ou tenu sur une partie seulement du périmètre attendu ; \`missing\` s'il en est nettement en dessous. \`evidenceQuote\` : la ligne du CV qui montre le mieux le niveau tenu (intitulé de poste ou mission).`
+    : '';
   return `
 
 ## Règles de sortie pour skillMatches (barème mission)
@@ -412,7 +423,7 @@ export function buildSkillMatchesRubricRulesBlock(
 - Une citation introuvable dans le CV est rejetée par le système et le critère ne rapporte alors aucun point : mieux vaut NO_EVIDENCE qu'une citation approximative.
 - Préfère une citation tirée d'une **expérience** (ligne de mission) à une simple mention dans la liste de compétences ou le résumé : la première prouve une pratique, la seconde non.
 - \`relevance\` : \`missing\` quand le CV ne dit rien du point clé.
-- Tu peux ajouter d'autres compétences utiles après celles du barème, sans \`keyPointId\`.
+- Tu peux ajouter d'autres compétences utiles après celles du barème, sans \`keyPointId\`.${levelRule}
 
 Identifiants attendus dans \`keyPointId\` : ${ids.join(', ')}
 `;
@@ -485,7 +496,11 @@ export function buildComputedScoreSynthesisBlock(mergedAnalysis: Partial<Positio
   if (!rubric || rubric.method !== 'rubric' || typeof rubric.score !== 'number') return '';
   return `## Score affiché : calculé par le système
 
-Le score affiché à l'utilisateur est **${rubric.score} / 100**. Le système l'a calculé sur le barème de la mission, à partir du verdict de chaque critère et des citations qu'il a retrouvées dans le CV (détail dans \`rubric\` ci-dessous).
+Le score affiché à l'utilisateur est **${rubric.score} / 100**. Le système l'a calculé sur le barème de la mission, à partir du verdict de chaque critère et des citations qu'il a retrouvées dans le CV (détail dans \`rubric\` ci-dessous).${
+    typeof rubric.scoreBeforeCap === 'number'
+      ? ` Le barème donne ${rubric.scoreBeforeCap} points, mais le niveau d'expertise attendu n'est pas atteint : le score est plafonné à ${rubric.score}. Dis-le dans matchSummary.`
+      : ''
+  }
 
 - **matchSummary** explique ce score affiché : les critères prouvés qui pèsent le plus, ceux qui restent sans preuve, et les critères éliminatoires encore à vérifier. N'y écris aucun chiffre de score.
 - N'affirme rien qu'un verdict \`unproven\`, \`absent\` ou \`unassessed\` contredit : sans citation retrouvée, une compétence n'est pas acquise, elle est à vérifier.
