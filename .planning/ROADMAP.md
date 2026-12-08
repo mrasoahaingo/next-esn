@@ -6,7 +6,7 @@
 - ⏸ **v1.1 Réactivité, flux & résilience** — Phases 3–5 (partial — Phase 3 complete, Phases 4–5 not started)
 - ⏸ **v1.2 Multi-langue** — Phases 6–8 (parked 2026-07-03 — Phase 6 shipped, Phases 7–8 documented in `.planning/milestones/v1.2-ROADMAP.md`)
 - ⏸ **v1.3 Prospection** — Phases 9–14 (parked 2026-11-24 — Phase 9 arrêtée avant 09-04 (3/4 plans), code retiré du produit ; détails dans `.planning/milestones/v1.3-ROADMAP.md`)
-- 🚧 **v1.4 Positionnement prouvé** — Phase 15 (lot 1 du cadrage du 2026-12-08 : la fiabilité de l'analyse ; les lots 2, l'écran « Registre », et 3, la fiche client et le barème corrigeable, restent à cadrer)
+- 🚧 **v1.4 Positionnement prouvé** — Phases 15–16 (lot 1 du cadrage du 2026-12-08 : la fiabilité de l'analyse ; lot 2 : l'écran « Registre » ; le lot 3, la fiche client et le barème corrigeable, reste à cadrer)
 
 > **Note:** v1.2 is parked — Phase 6 (DB + Schema Foundation) was shipped; the bulk of language detection and label wiring was covered by quick tasks (see STATE.md). Phases 7–8 remain documented in `.planning/milestones/v1.2-ROADMAP.md` for future resumption.
 
@@ -61,6 +61,7 @@ Archive: `.planning/milestones/v1.3-ROADMAP.md`
 ### 🚧 v1.4 Positionnement prouvé (Phase 15)
 
 - [ ] **Phase 15: Positionnement prouvé** — PROOF-01, PROOF-02, PROOF-03, PROOF-04 — 3/3 plans — code livré le 2026-12-08, vérification en attente d'un vrai passage par le modèle (`15-VERIFICATION.md`)
+- [ ] **Phase 16: Registre du matching** — lot 2 : la lecture du matching par critère, corrigeable par le recruteur — 0/1 plan
 
 ## Phase Details
 
@@ -108,6 +109,23 @@ Plans:
 - [x] `15-02-PLAN.md` — Branchement dans les workflows d'analyse et de génération
 - [x] `15-03-PLAN.md` — Affichage minimal : méthode du score, état des citations, intégrité du CV retravaillé
 
+### Phase 16: Registre du matching
+
+**Goal:** À l'étape 1, un positionnement dont le score est calculé montre ce score comme une addition : chaque critère de la mission avec son exigence, sa preuve dans le CV, son verdict et ses points ; le recruteur corrige un verdict et le score suit.
+**Depends on:** Phase 15
+**Success Criteria** (what must be TRUE):
+
+1. En méthode `rubric`, l'étape 1 affiche le tableau des critères en pleine largeur ; sinon l'écran d'avant est inchangé.
+2. Corriger un verdict recalcule les points, le score et la décision, et l'enregistre dans l'analyse.
+3. La ligne dépliée montre la citation, son origine, ce qu'elle vaut et ses lignes voisines dans l'expérience.
+4. Le prototype `app/prototypes/` est supprimé et `lib/config/app-routes.test.ts` repasse.
+
+**Plans:** 1 plan
+
+Plans:
+
+- [ ] `16-01-PLAN.md` — Le Registre à l'étape 1
+
 ---
 
 ## Progress
@@ -128,3 +146,4 @@ Plans:
 | 13 | v1.3 | 0/TBD | Parked | — |
 | 14 | v1.3 | 0/TBD | Parked | — |
 | 15 | v1.4 | 3/3 | À vérifier | — |
+| 16 | v1.4 | 0/1 | In progress | — |
