@@ -1,6 +1,6 @@
 ---
 phase: 15
-status: human_needed
+status: passed
 verified: 2026-12-08
 ---
 
@@ -8,10 +8,10 @@ verified: 2026-12-08
 
 | # | Critère | État | Preuve |
 |---|---------|------|--------|
-| 1 | Score calculé sur le barème, méthode dite | Fait, non vu en vrai | `computeRubricScore` testé ; branché dans `fetchAndAnalyze` ; rejeu sur 11 analyses réelles |
-| 2 | Aucune citation hors du CV | Fait, non vu en vrai | `verifyEvidenceQuote` testé ; 7 rejets et 13 rétablissements sur 194 citations réelles |
-| 3 | Mentionné contre pratiqué | Fait, non vu en vrai | `judgeCriterion`, `findPractisedPassage` testés |
-| 4 | CV retravaillé conforme, écarts affichés | Fait, non vu en vrai | `enforceTailoredCvIntegrity` testé ; détection confirmée sur des CV retravaillés réels |
+| 1 | Score calculé sur le barème, méthode dite | Vu en vrai | `computeRubricScore` testé ; branché dans `fetchAndAnalyze` ; rejeu sur 11 analyses réelles |
+| 2 | Aucune citation hors du CV | Vu en vrai (aucun rejet à constater avec ce modèle) | `verifyEvidenceQuote` testé ; 7 rejets et 13 rétablissements sur 194 citations réelles |
+| 3 | Mentionné contre pratiqué | Vu en vrai | `judgeCriterion`, `findPractisedPassage` testés |
+| 4 | CV retravaillé conforme, écarts affichés | Vu en vrai (remise d'origine non exercée) | `enforceTailoredCvIntegrity` testé ; détection confirmée sur des CV retravaillés réels |
 | 5 | Pas de régression sans barème | Fait | Repli `model` testé ; 39 analyses réelles sur 50 gardent leur score ; page de démonstration vue à l'écran |
 
 ## Passage par le vrai modèle (2026-12-08, soir)
@@ -42,12 +42,19 @@ Les 22 tâches de la base de dev sont sur `openai/gpt-6-luna` (effet de la migra
 - Correction d'un verdict : enregistrée par `PATCH /api/positioning/[id]` (`recruiterVerdict: proven`), conservée après rechargement, puis retirée par « Revenir à l'analyse ».
 - Constat hors périmètre : pendant l'analyse le statut reste `draft` en dev, parce que la colonne `positionings.workflow_started_at` manque et fait échouer la prise du run.
 
-## Reste à faire par un humain
+## Génération du CV retravaillé en vrai (2026-12-08, nuit)
 
-1. Passer une génération de CV retravaillé en vrai (sa tâche est maintenant sur un modèle accepté) et lire la ligne d'intégrité à l'étape 3.
-2. Regarder à l'écran : la ligne de méthode sous le score, la nature de la preuve sur chaque point, la ligne d'intégrité à l'étape 3.
-3. Juger les seuils sur ces vraies sorties (80 % de recouvrement, moitié des points pour une mention, 20 points d'écart).
+Lancée par le bouton « Générer le CV » de l'étape 3, sur le positionnement de démonstration `471d6980` (24 s, `openai/gpt-6-luna`).
+
+- CV enregistré : 5 expériences sur 5, 48 lignes de mission sur 48, 64 technologies sur 64, **aucun écart** avec le CV d'origine, 36 passages en gras.
+- L'écran dit « Même texte que le CV d'origine, 36 passages mis en gras. » ; modifier le titre dans le formulaire le fait passer à « 1 écart avec le CV d'origine (Titre) », en couleur d'avertissement, et le remettre le fait revenir.
+- Le journal du serveur ne porte pas l'avertissement de remise d'origine : le modèle n'avait rien réécrit. **La remise d'origine par le code n'a donc pas été exercée en vrai** ; elle n'est couverte que par ses tests.
+
+## Reste ouvert
+
+1. Le barème des points : avec `gpt-6-luna`, beaucoup de « partiel » (moitié des points) et environ dix points de variation d'un passage à l'autre.
+2. Le niveau d'expertise attendu ne pèse pas sur le score calculé (D-19 signale l'écart, sans le corriger).
 
 ## Tests
 
-- `npx vitest run` : 471 passent, 1 échoue (`lib/config/app-routes.test.ts`, à cause de la route du prototype `app/prototypes/lecture-matching`, non commitée et hors phase).
+- `npx vitest run` : 489 passent (le prototype est supprimé depuis la phase 16).

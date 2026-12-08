@@ -2,8 +2,8 @@
 gsd_state_version: 1.0
 milestone: v1.4
 milestone_name: Positionnement prouvé
-status: verifying
-stopped_at: Phases 15 et 16 livrées — vérification en attente d'un vrai passage par le modèle
+status: in_progress
+stopped_at: Phases 15 et 16 terminées et vérifiées en vrai — lot 3 à cadrer
 last_updated: "2026-12-08T00:00:00Z"
 last_activity: 2026-12-08 -- phase 16 « Registre du matching » : tableau des critères à l'étape 1, corrections du recruteur, prototype supprimé
 progress:
@@ -27,7 +27,7 @@ See: `.planning/PROJECT.md` (aucun jalon actif — v1.3 parké)
 
 Milestone: v1.4 Positionnement prouvé (lots 1 et 2 du cadrage du 2026-12-08) ; v1.3 Prospection reste parké
 Phase: 16 — Registre du matching, 1/1 plan livré (phase 15 : 3/3)
-Status: À vérifier sur une vraie analyse (`15-VERIFICATION.md`, `16-01-SUMMARY.md`)
+Status: Phases 15 et 16 terminées, vérifiées sur une vraie analyse et une vraie génération (`15-VERIFICATION.md`)
 Last activity: 2026-12-08 -- Phase 16 livrée : le Registre à l'étape 1, corrections du recruteur enregistrées dans l'analyse, prototype supprimé
 
 ## Performance Metrics
@@ -51,11 +51,10 @@ _To be updated after first plans complete._
 ### Pending todos
 
 - Base de dev : les 22 tâches LLM sont sur `openai/gpt-6-luna` depuis le 2026-12-08 (données de la migration `20261124162405_llm_models_gpt6_luna.sql` appliquées à la main ; l'historique des migrations de cette base n'en garde pas trace).
-- Phases 15 et 16 : vues en vrai le 2026-12-08 sur le positionnement de démonstration `471d6980` (mission `abbd47e2`, organisation Himeo). Reste la génération du CV retravaillé à passer en vrai.
+- Phases 15 et 16 : vérifiées en vrai le 2026-12-08 sur le positionnement de démonstration `471d6980` (analyse, Registre, correction, génération du CV retravaillé). La remise d'origine d'un champ réécrit n'a pas été exercée en vrai : le modèle n'a rien réécrit.
 - Calibrage à décider : avec `gpt-6-luna`, les scores calculés sont nettement plus bas que les anciens (beaucoup de « partiel », qui vaut la moitié des points) et varient d'environ 10 points d'un passage à l'autre.
 - Phase 15, point ouvert : le niveau d'expertise attendu ne pèse plus sur le score calculé (il n'entre dans le barème que s'il y figure comme critère) ; l'écart avec le modèle est signalé, pas corrigé. À traiter avec le lot 2 ou 3.
 - Base de dev : la colonne `positionings.workflow_started_at` manque (`PGRST204` à la prise d'un run d'analyse).
-- Phase 16 : voir le Registre dans la vraie page sur une analyse à barème (même blocage que la phase 15), et exercer l'enregistrement d'une correction.
 - Appliquer `supabase/migrations/*_drop_radar.sql` en prod — UNIQUEMENT après accord explicite de l'utilisateur.
 - Appliquer `supabase/migrations/20261208114908_cv_text_rewrite_task.sql` (tâche LLM `cv.text.rewrite`) en prod pour rendre le prompt éditable dans l'admin — déjà appliquée le 2026-12-08 sur `next-esn-local` (hors historique des migrations) ; sans elle, le prompt par défaut du code s'applique. Ne pas utiliser `supabase db push` (appliquerait aussi drop_radar).
 - Crons radar encore présents dans `vercel.json` sur `main` (voir `09-PROXYCURL-AUDIT.md` §7).
