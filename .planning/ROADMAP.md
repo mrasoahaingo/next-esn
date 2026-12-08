@@ -6,7 +6,7 @@
 - ⏸ **v1.1 Réactivité, flux & résilience** — Phases 3–5 (partial — Phase 3 complete, Phases 4–5 not started)
 - ⏸ **v1.2 Multi-langue** — Phases 6–8 (parked 2026-07-03 — Phase 6 shipped, Phases 7–8 documented in `.planning/milestones/v1.2-ROADMAP.md`)
 - ⏸ **v1.3 Prospection** — Phases 9–14 (parked 2026-11-24 — Phase 9 arrêtée avant 09-04 (3/4 plans), code retiré du produit ; détails dans `.planning/milestones/v1.3-ROADMAP.md`)
-- 🚧 **v1.4 Positionnement prouvé** — Phases 15–16 (lot 1 du cadrage du 2026-12-08 : la fiabilité de l'analyse ; lot 2 : l'écran « Registre » ; le lot 3, la fiche client et le barème corrigeable, reste à cadrer)
+- 🚧 **v1.4 Positionnement prouvé** — Phases 15–17 (lot 1 du cadrage du 2026-12-08 : la fiabilité de l'analyse ; lot 2 : l'écran « Registre » ; lot 3 : la fiche client, puis le barème corrigeable, à cadrer en phase 18)
 
 > **Note:** v1.2 is parked — Phase 6 (DB + Schema Foundation) was shipped; the bulk of language detection and label wiring was covered by quick tasks (see STATE.md). Phases 7–8 remain documented in `.planning/milestones/v1.2-ROADMAP.md` for future resumption.
 
@@ -62,6 +62,7 @@ Archive: `.planning/milestones/v1.3-ROADMAP.md`
 
 - [x] **Phase 15: Positionnement prouvé** — PROOF-01, PROOF-02, PROOF-03, PROOF-04 — 3/3 plans — completed 2026-12-08 (vérifiée sur une vraie analyse et une vraie génération)
 - [x] **Phase 16: Registre du matching** — lot 2 : la lecture du matching par critère, corrigeable par le recruteur — 1/1 plan — completed 2026-12-08
+- [ ] **Phase 17: Fiche de synthèse client** — lot 3 : une page PDF, exigences face aux preuves, à joindre au CV — 0/1 plan
 
 ## Phase Details
 
@@ -126,6 +127,23 @@ Plans:
 
 - [x] `16-01-PLAN.md` — Le Registre à l'étape 1
 
+### Phase 17: Fiche de synthèse client
+
+**Goal:** Un positionnement dont le score est calculé produit une fiche d'une page, en PDF, pour le client : chaque critère de la mission, ce que le CV montre avec sa citation, et ce qui reste à confirmer. Sans appel au modèle, sans score.
+**Depends on:** Phases 15 et 16
+**Success Criteria** (what must be TRUE):
+
+1. La fiche liste tous les critères du barème avec un statut et, quand elle existe, la citation vérifiée du CV.
+2. Elle suit les corrections du recruteur et ne contient ni score ni points.
+3. Elle se télécharge depuis le Registre, aux couleurs de l'organisation.
+4. Un positionnement sans barème calculé ne produit pas de fiche et le dit.
+
+**Plans:** 1 plan
+
+Plans:
+
+- [ ] `17-01-PLAN.md` — La fiche de synthèse client en PDF
+
 ---
 
 ## Progress
@@ -147,3 +165,4 @@ Plans:
 | 14 | v1.3 | 0/TBD | Parked | — |
 | 15 | v1.4 | 3/3 | Complete | 2026-12-08 |
 | 16 | v1.4 | 1/1 | Complete | 2026-12-08 |
+| 17 | v1.4 | 0/1 | In progress | — |
