@@ -7,7 +7,12 @@ import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@clerk/nextjs';
-import type { ExtractedCV, PositioningAnalysis, PositioningOutput } from '@/lib/schema';
+import type { ExtractedCV, JobPostingAnalysis, PositioningAnalysis, PositioningOutput } from '@/lib/schema';
+import {
+  applyRecruiterVerdict,
+  resetRecruiterVerdicts,
+  type CriterionState,
+} from '@/lib/services/positioning-rubric-score';
 import type { PositioningAnalysisStreamMeta } from '@/lib/types/positioning-analysis-stream';
 import type { PositioningGenerateStreamMeta } from '@/lib/types/positioning-generate-stream';
 import { usePositioningStore } from '@/lib/stores/positioning.store';
@@ -239,6 +244,42 @@ export default function PositioningWizardPage() {
   );
   const exportPositioning = useExportPositioning();
   const cancelWorkflow = useCancelWorkflow();
+
+  // ─── Registre : corrections des verdicts par le recruteur (phase 16) ───────
+  // La correction s'applique tout de suite à l'écran (store) et s'enregistre dans l'analyse
+  // après une courte pause : plusieurs corrections de suite ne font qu'une écriture.
+  const savePositioning = updatePositioning.mutate;
+  const pendingAnalysisSave = useRef<{ timer: number; analysis: Partial<PositioningAnalysis> } | null>(null);
+  const flushAnalysisSave = useCallback(() => {
+    const pending = pendingAnalysisSave.current;
+    if (!pending) return;
+    window.clearTimeout(pending.timer);
+    pendingAnalysisSave.current = null;
+    if (positioningIdParam) savePositioning({ id: positioningIdParam, analysis: pending.analysis });
+  }, [positioningIdParam, savePositioning]);
+  useEffect(() => flushAnalysisSave, [flushAnalysisSave]);
+
+  const applyRubricCorrection = useCallback(
+    (correct: (rubric: NonNullable<PositioningAnalysis['rubric']>) => NonNullable<PositioningAnalysis['rubric']>) => {
+      const current = usePositioningStore.getState().analysis;
+      if (!current?.rubric || current.rubric.method !== 'rubric') return;
+      const rubric = correct(current.rubric);
+      const next = { ...current, rubric, matchScore: rubric.score ?? current.matchScore };
+      setAnalysis(next);
+      if (pendingAnalysisSave.current) window.clearTimeout(pendingAnalysisSave.current.timer);
+      pendingAnalysisSave.current = { analysis: next, timer: window.setTimeout(flushAnalysisSave, 400) };
+    },
+    [setAnalysis, flushAnalysisSave],
+  );
+  const handleRecruiterVerdict = useCallback(
+    (keyPointId: string, state: CriterionState) =>
+      applyRubricCorrection((rubric) => applyRecruiterVerdict(rubric, keyPointId, state)),
+    [applyRubricCorrection],
+  );
+  const handleResetRecruiterVerdicts = useCallback(
+    () => applyRubricCorrection(resetRecruiterVerdicts),
+    [applyRubricCorrection],
+  );
 
   const [isLoaded, setIsLoaded] = useState(false);
   const [fullscreen, setFullscreen] = useState(false);
@@ -905,7 +946,14 @@ export default function PositioningWizardPage() {
 
   // Navigation
   const isStreaming = analysisBusy || genBusy;
-  const analysisComplete = !!analysis?.matchScore && !analysisBusy;
+  // Un score de 0 (aucune preuve retrouvée) est une analyse terminée, pas une analyse en attente.
+  const analysisComplete = typeof analysis?.matchScore === 'number' && !analysisBusy;
+  /** Le score est calculé sur le barème : les critères se lisent dans le Registre, en pleine largeur. */
+  const registerMode = analysisComplete && analysis?.rubric?.method === 'rubric';
+  const missionKeyPoints = useMemo(() => {
+    const keyPoints = (missionRecord?.job_analysis as Partial<JobPostingAnalysis> | null | undefined)?.keyPoints;
+    return Array.isArray(keyPoints) ? keyPoints : null;
+  }, [missionRecord?.job_analysis]);
 
   /** Relance échouée : analyse vidée + statut `error` — sans cet état, retour muet au formulaire. */
   const analysisFailure = resolvePositioningAnalysisFailure({
@@ -1259,6 +1307,28 @@ export default function PositioningWizardPage() {
 
         <PositioningStepper current={currentStep} onSelect={goToStep} disabledReason={stepDisabledReason} />
 
+        {currentStep === 1 && registerMode && (
+          <AnalysisView
+            sections="verdict"
+            analysis={analysis}
+            isAnalyzing={false}
+            cvFileName={cvFileName}
+            keyPoints={missionKeyPoints}
+            sourceCv={(candidateData?.extracted_data as ExtractedCV | null | undefined) ?? null}
+            onRecruiterVerdict={handleRecruiterVerdict}
+            onResetRecruiterVerdicts={handleResetRecruiterVerdicts}
+            onReAnalyze={handleReAnalyze}
+            reAnalyzeDisabled={!canRunPositioningAnalysis || updatePositioning.isPending}
+            analysisSnapshotRecruiterEntries={analysisSnapshotRecruiterEntries}
+            onRemoveRecruiterAnswerEntry={handleRemoveRecruiterAnswerEntry}
+            recruiterDraftsDifferFromSnapshot={recruiterDraftsDifferFromSnapshot}
+            modelsSummaryLabel={analysisModelsSummaryLabel}
+            modelsByTask={analysisModelsSnapshot?.byTask}
+            aiInfoHistoryHref={`/review/${candidateId}/positioning/${positioningIdParam}`}
+            aiInfoHistoryLinkLabel="Positionnement et historique"
+          />
+        )}
+
         {currentStep === 1 && (
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
             <div className="min-w-0 space-y-4 lg:col-span-7">
@@ -1293,6 +1363,7 @@ export default function PositioningWizardPage() {
               {analysisComplete && (
                 <>
                   <AnalysisView
+                    sections={registerMode ? 'details' : 'all'}
                     analysis={analysis}
                     isAnalyzing={false}
                     cvFileName={cvFileName}
