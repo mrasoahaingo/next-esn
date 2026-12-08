@@ -311,9 +311,13 @@ export function annotateSkillMatchesEvidence(
   const keyPointById = new Map(keyPoints.map((kp) => [kp.id.trim().toLowerCase(), kp]));
   return skillMatches.map((match) => {
     let check = verifyEvidenceQuote(match.evidenceQuote, corpus);
-    // Le modèle a cité le résumé ou la liste de compétences, mais la technologie du critère est
-    // nommée dans une expérience : c'est ce passage-là qui fait preuve (D-17).
-    if ((check.status === 'verified' || check.status === 'repaired') && (check.kind === 'mentioned' || check.kind === 'training')) {
+    // Le modèle a cité le résumé ou la liste de compétences, ou sa citation est introuvable, ou il
+    // juge le critère rempli sans citer : si la technologie du critère est nommée dans une
+    // expérience, c'est ce passage-là qui fait preuve (D-17, D-20).
+    const weakProof =
+      (check.status === 'verified' || check.status === 'repaired') && (check.kind === 'mentioned' || check.kind === 'training');
+    const noProof = (check.status === 'rejected' || check.status === 'none') && match.relevance !== 'missing';
+    if (weakProof || noProof) {
       const keyPoint = keyPointById.get(match.keyPointId?.trim().toLowerCase() ?? '');
       const practised =
         keyPoint?.aspect === 'technical' && keyPoint.canonicalSkillKey

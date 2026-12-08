@@ -213,6 +213,30 @@ describe('annotateSkillMatchesEvidence', () => {
     expect(soft).toMatchObject({ evidenceStatus: 'verified', evidenceKind: 'mentioned' });
   });
 
+  it('prend l’expérience pour preuve quand la citation est introuvable ou absente (D-20)', () => {
+    const keyPoints = [
+      { id: 'kafka', label: 'Kafka', aspect: 'technical', canonicalSkillKey: 'kafka' },
+      { id: 'lead', label: 'Encadrement', aspect: 'soft_skills', canonicalSkillKey: undefined },
+    ] as unknown as Parameters<typeof annotateSkillMatchesEvidence>[2];
+    const [invented, silent, missing, soft] = annotateSkillMatchesEvidence(
+      [
+        match({ keyPointId: 'kafka', evidenceQuote: 'Pilotage d’un cluster Kafka de 300 brokers chez un opérateur' }),
+        match({ keyPointId: 'kafka', evidenceQuote: 'NO_EVIDENCE' }),
+        match({ keyPointId: 'kafka', relevance: 'missing', evidenceQuote: 'NO_EVIDENCE' }),
+        match({ keyPointId: 'lead', skill: 'Encadrement', evidenceQuote: 'Pilotage d’une équipe de 12 développeurs en Inde' }),
+      ],
+      corpus,
+      keyPoints,
+    );
+    const line = 'Mise en place d’un bus d’événements Kafka (12 topics, 40 millions de messages par jour).';
+    expect(invented).toMatchObject({ evidenceStatus: 'repaired', evidenceKind: 'practised', evidenceQuote: line });
+    expect(silent).toMatchObject({ evidenceStatus: 'repaired', evidenceKind: 'practised', evidenceQuote: line });
+    // Le modèle juge le critère absent : le code ne lui cherche pas de preuve.
+    expect(missing).toMatchObject({ evidenceStatus: 'none', evidenceQuote: 'NO_EVIDENCE' });
+    // Critère non technique : une citation inventée reste rejetée.
+    expect(soft).toMatchObject({ evidenceStatus: 'rejected', evidenceQuote: 'NO_EVIDENCE' });
+  });
+
   it('efface les annotations d’un passage précédent', () => {
     const [again] = annotateSkillMatchesEvidence(
       [match({ evidenceQuote: 'rien de tel dans ce CV, vraiment rien', evidenceStatus: 'verified', evidenceKind: 'practised', evidenceMonths: 12 })],
