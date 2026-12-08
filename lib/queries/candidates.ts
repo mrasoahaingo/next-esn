@@ -60,10 +60,13 @@ export function useRewriteCvText(candidateId: string) {
         body: JSON.stringify(request),
       });
       const body = (await res.json().catch(() => null)) as { text?: string; error?: string } | null;
-      if (!res.ok || typeof body?.text !== 'string') {
-        throw new Error(body?.error ?? 'Réécriture impossible');
+      if (res.ok && typeof body?.text === 'string') return body.text;
+      // Message lu dans la bande sous le champ : « Correction impossible : <cause> ».
+      if (body?.error) throw new Error(body.error);
+      if (res.status === 401 || res.status === 403 || res.redirected) {
+        throw new Error('session expirée, rechargez la page');
       }
-      return body.text;
+      throw new Error(res.ok ? 'réponse illisible du serveur' : `erreur ${res.status} du serveur`);
     },
   });
 }

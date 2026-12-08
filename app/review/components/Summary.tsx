@@ -5,7 +5,7 @@ import { MarkdownEditor } from '@/components/markdown-editor';
 import { Field, FieldLabel } from '@/components/ui/field';
 import { CvSectionPanel, type CvSectionStatus } from './CvSectionPanel';
 import { SpacingSlider } from './SpacingSlider';
-import { AiTextAssist } from './AiTextAssist';
+import { CvTextAssist } from './AiTextAssist';
 
 interface SummaryProps {
   data: string | undefined;
@@ -28,42 +28,51 @@ export const Summary = memo(function Summary({
   embedded,
 }: SummaryProps) {
   return (
-    <CvSectionPanel
-      id="cv-section-summary"
-      title="Résumé"
-      icon={AlignLeft}
-      status={status}
-      embedded={embedded}
-      actions={
-        readOnly ? undefined : (
-          <AiTextAssist fieldKey="summary" kind="summary" label="Résumé" value={data} onChange={onChange} size="sm" />
-        )
-      }
-      footer={
-        !readOnly && onSpacingChange ? (
-          <SpacingSlider id="summary-spacing" value={spacingAfter} onChange={onSpacingChange} />
-        ) : undefined
-      }
+    <CvTextAssist
+      fieldKey="summary"
+      kind="summary"
+      label="Résumé"
+      value={data}
+      onChange={onChange}
+      sparkSize="sm"
     >
-      {readOnly ? (
-        data?.trim() ? (
-          <JobDescriptionMarkdown content={data} className="text-sm" />
-        ) : (
-          <p className="text-sm text-muted-foreground">Le résumé apparaîtra ici.</p>
-        )
-      ) : (
-        <Field>
-          <FieldLabel htmlFor="cv-summary-md" className="sr-only">
-            Résumé professionnel (Markdown)
-          </FieldLabel>
-          <MarkdownEditor
-            id="cv-summary-md"
-            value={data ?? ''}
-            onChange={onChange}
-            placeholder="Résumé professionnel : gras, italique, titres, listes…"
-          />
-        </Field>
+      {({ spark, status: assistStatus, controlClassName, busy }) => (
+        <CvSectionPanel
+          id="cv-section-summary"
+          title="Résumé"
+          icon={AlignLeft}
+          status={status}
+          embedded={embedded}
+          actions={readOnly ? undefined : (spark ?? undefined)}
+          footer={
+            !readOnly && onSpacingChange ? (
+              <SpacingSlider id="summary-spacing" value={spacingAfter} onChange={onSpacingChange} />
+            ) : undefined
+          }
+        >
+          {readOnly ? (
+            data?.trim() ? (
+              <JobDescriptionMarkdown content={data} className="text-sm" />
+            ) : (
+              <p className="text-sm text-muted-foreground">Le résumé apparaîtra ici.</p>
+            )
+          ) : (
+            <Field aria-busy={busy || undefined}>
+              <FieldLabel htmlFor="cv-summary-md" className="sr-only">
+                Résumé professionnel (Markdown)
+              </FieldLabel>
+              <MarkdownEditor
+                id="cv-summary-md"
+                value={data ?? ''}
+                onChange={onChange}
+                placeholder="Résumé professionnel : gras, italique, titres, listes…"
+                className={controlClassName}
+              />
+              {assistStatus}
+            </Field>
+          )}
+        </CvSectionPanel>
       )}
-    </CvSectionPanel>
+    </CvTextAssist>
   );
 });

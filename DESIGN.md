@@ -647,7 +647,14 @@ Sans, rien) : les pages réglages, modèles et administration suivent sans être
   dans un `<details>`.
 - Échec : `Alert` `destructive` avec le message d'étape et « Réessayer » ; l'action qui relancerait un doublon est
   `disabled` avec `Tooltip` (« Une analyse est déjà en cours »).
-- Le spinner centré plein écran n'existe qu'au chargement initial d'une route (`components/route-loading.tsx`).
+- **Un champ retouché par l'IA** (bouton spark de la relecture du CV, `app/review/components/AiTextAssist.tsx`,
+  2026-12-08) : le spark vit dans la ligne du libellé (ou l'en-tête du panneau pour le résumé, la colonne d'actions
+  pour une mission) et ouvre « Corriger l'orthographe » / « Reformuler ». Version IA affichée : le contrôle porte
+  `field-ai` (filet azur et voile azur sur le blanc du champ) et une bande dessous dit « Version IA · corrigée »
+  (« · retouchée » si on l'a modifiée), avec la bascule `ToggleGroup` « Original | IA » à droite ; version d'origine :
+  champ nu, « Version d'origine ». La bascule range le texte courant dans le côté quitté, rien ne se perd. La même
+  bande porte l'attente (« Correction en cours… »), le succès sans changement (« Aucune faute trouvée. »), l'échec
+  avec « Réessayer » et la proposition ignorée parce que le texte a bougé : pas de toast, tout reste au champ.
 - Pas de confirmation pour ce qui est réversible ; `AlertDialog` seulement pour supprimer.
 
 ## Mouvement

@@ -1,45 +1,67 @@
 import { create } from 'zustand';
+import type { CvTextRewriteMode } from '@/lib/services/cv-text-rewrite.service';
 
 /**
- * Textes d'origine des champs du CV retravaillés par l'IA (bouton spark de la relecture).
+ * Deux versions par champ du CV retravaillé par l'IA (bouton spark de la relecture) :
+ * l'**original** (le texte avant l'IA) et la version **IA**, plus le côté affiché.
  *
  * Clé = chemin du champ (`summary`, `personalInfo.title`, `experiences.2.description.1`…).
- * On garde la PREMIÈRE valeur vue avant une intervention de l'IA : après plusieurs
- * reformulations, « Restaurer l'original » revient toujours au texte extrait.
+ * Passer d'un côté à l'autre range le texte courant dans le côté qu'on quitte : une retouche
+ * faite sur l'une ou l'autre version n'est jamais perdue par la bascule.
  *
  * Volontairement hors de `extracted_data` : ce JSON part tel quel dans les prompts de
  * positionnement. Mémoire de session seulement (perdue au rechargement de la page).
  */
+export type CvTextSide = 'original' | 'ai';
+
+export type CvTextVersions = {
+  original: string;
+  ai: string;
+  side: CvTextSide;
+  /** Dernière intervention de l'IA sur ce champ. */
+  mode: CvTextRewriteMode;
+};
+
 interface CvTextOriginalsState {
-  originals: Record<string, string>;
-  /** Mémorise l'original d'un champ s'il ne l'est pas déjà. */
-  remember: (key: string, original: string) => void;
-  /** Oublie l'original d'un champ (après restauration). */
-  forget: (key: string) => void;
-  /** Oublie les originaux d'une section dont les index ont bougé (ajout, suppression). */
+  entries: Record<string, CvTextVersions>;
+  /** Pose la proposition de l'IA : `before` est le texte du champ au moment de la demande. */
+  applyRewrite: (key: string, rewrite: { before: string; result: string; mode: CvTextRewriteMode }) => void;
+  /**
+   * Bascule sur `side` ; `current` est le texte du champ, rangé dans le côté qu'on quitte.
+   * Renvoie le texte à afficher, ou `null` si rien ne change.
+   */
+  switchSide: (key: string, side: CvTextSide, current: string) => string | null;
+  /** Oublie les versions d'une section dont les index ont bougé (ajout, suppression). */
   forgetPrefix: (prefix: string) => void;
   /** Changement de CV ou ré-extraction. */
   reset: () => void;
 }
 
-export const useCvTextOriginalsStore = create<CvTextOriginalsState>((set) => ({
-  originals: {},
-  remember: (key, original) =>
-    set((s) => (key in s.originals ? s : { originals: { ...s.originals, [key]: original } })),
-  forget: (key) =>
+export const useCvTextOriginalsStore = create<CvTextOriginalsState>((set, get) => ({
+  entries: {},
+  applyRewrite: (key, { before, result, mode }) =>
     set((s) => {
-      if (!(key in s.originals)) return s;
-      const next = { ...s.originals };
-      delete next[key];
-      return { originals: next };
+      const prev = s.entries[key];
+      // Depuis l'original (ou la première fois), le texte courant devient l'original ;
+      // depuis la version IA, l'original ne bouge pas.
+      const original = !prev || prev.side === 'original' ? before : prev.original;
+      return { entries: { ...s.entries, [key]: { original, ai: result, side: 'ai', mode } } };
     }),
+  switchSide: (key, side, current) => {
+    const prev = get().entries[key];
+    if (!prev || prev.side === side) return null;
+    const next: CvTextVersions =
+      side === 'original' ? { ...prev, ai: current, side } : { ...prev, original: current, side };
+    set((s) => ({ entries: { ...s.entries, [key]: next } }));
+    return side === 'original' ? prev.original : prev.ai;
+  },
   forgetPrefix: (prefix) =>
     set((s) => {
-      const keys = Object.keys(s.originals).filter((k) => k === prefix || k.startsWith(`${prefix}.`));
+      const keys = Object.keys(s.entries).filter((k) => k === prefix || k.startsWith(`${prefix}.`));
       if (keys.length === 0) return s;
-      const next = { ...s.originals };
+      const next = { ...s.entries };
       for (const k of keys) delete next[k];
-      return { originals: next };
+      return { entries: next };
     }),
-  reset: () => set((s) => (Object.keys(s.originals).length === 0 ? s : { originals: {} })),
+  reset: () => set((s) => (Object.keys(s.entries).length === 0 ? s : { entries: {} })),
 }));

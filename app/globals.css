@@ -374,6 +374,20 @@ body {
   box-shadow: var(--pill-quiet-shadow);
 }
 
+/** Champ dont le texte vient de l’IA (bouton spark de la relecture du CV) :
+ *  filet azur et voile azur posé sur le blanc du champ, qui reste dessous.
+ *  Dérivé de `--primary` : juste en clair comme en « Nuit ». */
+@utility field-ai {
+  background-image: linear-gradient(
+    color-mix(in oklch, var(--primary) 8%, transparent),
+    color-mix(in oklch, var(--primary) 8%, transparent)
+  );
+  /* Plus spécifique que `border-input` du contrôle ; au focus, le filet `ring` reprend la main. */
+  &:not(:focus-visible):not(:focus-within) {
+    border-color: color-mix(in oklch, var(--primary) 60%, transparent);
+  }
+}
+
 /** La toile de la coque : la page gris lavande et ses fuites de lumière, en
  *  deux nappes absolues **bornées** (la landing, r23) sous les volets et les
  *  panneaux ; la toile ne défile pas, ses nappes non plus. */

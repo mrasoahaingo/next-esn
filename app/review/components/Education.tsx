@@ -7,7 +7,8 @@ import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTi
 import { Trash2, Plus, GraduationCap } from 'lucide-react';
 import { CvSectionPanel, FIELD_LABEL_CLASS, type CvSectionStatus } from './CvSectionPanel';
 import { SpacingSlider } from './SpacingSlider';
-import { AiTextAssist } from './AiTextAssist';
+import { CvTextAssist } from './AiTextAssist';
+import { focusFieldSoon } from './focus-field-soon';
 import { useCvTextOriginalsStore } from '@/lib/stores/cv-text-originals.store';
 
 type EducationItem = ExtractedCV['education'][number];
@@ -43,7 +44,9 @@ export const Education = memo(function Education({
   };
 
   const handleAdd = () => {
+    const nextIndex = (data || []).length;
     onChange([...(data || []), { degree: '', school: '', year: '' }]);
+    focusFieldSoon(`edu-degree-${nextIndex}`);
   };
 
   const items = Array.isArray(data) ? data : [];
@@ -101,33 +104,41 @@ export const Education = memo(function Education({
                 ) : (
                   <div className="space-y-3">
                     <div className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_1fr_6rem_auto]">
-                      <Field>
-                        <div className="flex items-center justify-between gap-2">
-                          <FieldLabel htmlFor={`edu-degree-${i}`} className={FIELD_LABEL_CLASS}>
-                            Diplôme
-                          </FieldLabel>
-                          <AiTextAssist
-                            className="-my-1"
-                            fieldKey={`education.${i}.degree`}
-                            kind="degree"
-                            label="Diplôme"
-                            value={edu.degree}
-                            onChange={(value) => handleUpdate(i, 'degree', value)}
-                          />
-                        </div>
-                        <Input
-                          id={`edu-degree-${i}`}
-                          value={edu.degree ?? ''}
-                          onChange={(e) => handleUpdate(i, 'degree', e.target.value)}
-                          placeholder="Master informatique"
-                        />
-                      </Field>
+                      <CvTextAssist
+                        fieldKey={`education.${i}.degree`}
+                        kind="degree"
+                        label="Diplôme"
+                        value={edu.degree}
+                        onChange={(value) => handleUpdate(i, 'degree', value)}
+                      >
+                        {({ spark, status: assistStatus, controlClassName, busy }) => (
+                          <Field>
+                            <div className="flex items-center justify-between gap-2">
+                              <FieldLabel htmlFor={`edu-degree-${i}`} className={FIELD_LABEL_CLASS}>
+                                Diplôme
+                              </FieldLabel>
+                              {spark ? <span className="-my-1 inline-flex">{spark}</span> : null}
+                            </div>
+                            <Input
+                              id={`edu-degree-${i}`}
+                              autoComplete="off"
+                              value={edu.degree ?? ''}
+                              onChange={(e) => handleUpdate(i, 'degree', e.target.value)}
+                              placeholder="Master informatique"
+                              aria-busy={busy || undefined}
+                              className={controlClassName}
+                            />
+                            {assistStatus}
+                          </Field>
+                        )}
+                      </CvTextAssist>
                       <Field>
                         <FieldLabel htmlFor={`edu-school-${i}`} className={FIELD_LABEL_CLASS}>
                           École
                         </FieldLabel>
                         <Input
                           id={`edu-school-${i}`}
+                          autoComplete="off"
                           value={edu.school ?? ''}
                           onChange={(e) => handleUpdate(i, 'school', e.target.value)}
                           placeholder="Université de Lyon"
@@ -139,13 +150,16 @@ export const Education = memo(function Education({
                         </FieldLabel>
                         <Input
                           id={`edu-year-${i}`}
+                          autoComplete="off"
+                          inputMode="numeric"
                           value={edu.year ?? ''}
                           onChange={(e) => handleUpdate(i, 'year', e.target.value)}
                           placeholder="2018"
                           className="font-mono tabular-nums"
                         />
                       </Field>
-                      <div className="flex items-end">
+                      {/* Calé sur la ligne des champs (sous les libellés), pas sur le bas de la rangée */}
+                      <div className="flex items-start sm:pt-6">
                         <Button
                           type="button"
                           variant="ghost"

@@ -4,13 +4,15 @@ import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Field, FieldLabel } from '@/components/ui/field';
+import { Switch } from '@/components/ui/switch';
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty';
-import { Trash2, Plus, ChevronDown, ChevronUp, X, Briefcase } from 'lucide-react';
+import { Trash2, Plus, ChevronDown, X, Briefcase } from 'lucide-react';
 import { memo, useState, useRef, useEffect } from 'react';
 import { cn } from '@/lib/utils';
 import { CvSectionPanel, FIELD_LABEL_CLASS, type CvSectionStatus } from './CvSectionPanel';
 import { SpacingSlider } from './SpacingSlider';
-import { AiTextAssist } from './AiTextAssist';
+import { CvTextAssist } from './AiTextAssist';
+import { focusFieldSoon } from './focus-field-soon';
 import { useCvTextOriginalsStore } from '@/lib/stores/cv-text-originals.store';
 
 type ExperienceItem = ExtractedCV['experiences'][number];
@@ -216,28 +218,38 @@ export const Experiences = memo(function Experiences({
       ...(data || []),
     ]);
     setExpandedIndex(0);
+    focusFieldSoon('exp-role-0');
+  };
+
+  /** « Poste actuel » : la fin est aujourd'hui, la date de fin saisie est retirée (le PDF affiche « Present »). */
+  const handleCurrentChange = (index: number, isCurrent: boolean) => {
+    const newData = [...(data || [])];
+    newData[index] = { ...newData[index], isCurrent, endDate: isCurrent ? undefined : newData[index].endDate };
+    onChange(newData);
+    if (!isCurrent) focusFieldSoon(`exp-end-${index}`);
   };
 
   const handleDescriptionChange = (expIndex: number, descIndex: number, value: string) => {
     const newData = [...(data || [])];
     const newDesc = [...(newData[expIndex].description || [])];
     newDesc[descIndex] = value;
-    newData[expIndex].description = newDesc;
+    newData[expIndex] = { ...newData[expIndex], description: newDesc };
     onChange(newData);
   };
 
   const handleAddDescription = (expIndex: number) => {
     const newData = [...(data || [])];
     const newDesc = [...(newData[expIndex].description || []), ''];
-    newData[expIndex].description = newDesc;
+    newData[expIndex] = { ...newData[expIndex], description: newDesc };
     onChange(newData);
+    focusFieldSoon(`exp-desc-${expIndex}-${newDesc.length - 1}`);
   };
 
   const handleRemoveDescription = (expIndex: number, descIndex: number) => {
     const newData = [...(data || [])];
     const newDesc = [...(newData[expIndex].description || [])];
     newDesc.splice(descIndex, 1);
-    newData[expIndex].description = newDesc;
+    newData[expIndex] = { ...newData[expIndex], description: newDesc };
     onChange(newData);
     forgetOriginals(`experiences.${expIndex}.description`);
   };
@@ -273,6 +285,8 @@ export const Experiences = memo(function Experiences({
       Ajouter
     </Button>
   );
+
+
 
   return (
     <CvSectionPanel
@@ -316,52 +330,72 @@ export const Experiences = memo(function Experiences({
             const missionCount = Array.isArray(exp.description)
               ? exp.description.filter((d) => d != null).length
               : 0;
+            const endDateTyped = !!exp.endDate?.trim();
+
+            const headerText = (
+              <span className="min-w-0 flex-1">
+                <span
+                  className={cn(
+                    'block truncate text-sm font-medium',
+                    role ? 'text-foreground' : 'text-muted-foreground',
+                  )}
+                >
+                  {role || (readOnly ? '—' : 'Nouvelle expérience')}
+                </span>
+                <span className="block truncate text-sm font-normal text-muted-foreground">
+                  {company || (readOnly ? '' : 'Entreprise à renseigner')}
+                  {company && exp.location ? ` · ${exp.location}` : ''}
+                </span>
+              </span>
+            );
+            const periodText = period ? (
+              <span className="hidden whitespace-nowrap pt-0.5 font-mono text-xs font-normal tabular-nums text-muted-foreground sm:inline">
+                {period}
+              </span>
+            ) : null;
+
             return (
               <li key={i} className="px-4 py-3">
-                {/* En-tête de ligne : poste, entreprise · lieu, dates en mono ; chevron et corbeille à droite */}
-                <div className="flex items-start justify-between gap-3">
-                  <div className="min-w-0 flex-1">
-                    <h3 className={cn('truncate text-sm font-medium', role ? 'text-foreground' : 'text-muted-foreground')}>
-                      {role || (readOnly ? '—' : 'Nouvelle expérience')}
+                {/* En-tête : poste, entreprise · lieu, dates en mono. Éditable, toute la ligne déplie. */}
+                <div className="flex items-start gap-1">
+                  {readOnly ? (
+                    <h3 className="flex min-w-0 flex-1 items-start gap-3">
+                      {headerText}
+                      {periodText}
                     </h3>
-                    <p className="truncate text-sm text-muted-foreground">
-                      {company || (readOnly ? '' : 'Entreprise à renseigner')}
-                      {company && exp.location ? ` · ${exp.location}` : ''}
-                    </p>
-                  </div>
-
-                  <div className="flex shrink-0 items-center gap-1">
-                    {period ? (
-                      <span className="mr-2 hidden whitespace-nowrap font-mono text-xs tabular-nums text-muted-foreground sm:inline">
-                        {period}
-                      </span>
-                    ) : null}
-                    {!readOnly && (
-                      <>
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="icon-sm"
-                          onClick={() => setExpandedIndex(expanded ? null : i)}
-                          aria-expanded={expanded}
-                          aria-controls={`exp-details-${i}`}
-                          aria-label={expanded ? 'Replier l’expérience' : 'Déplier l’expérience'}
-                        >
-                          {expanded ? <ChevronUp /> : <ChevronDown />}
-                        </Button>
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="icon-sm"
-                          onClick={() => handleRemove(i)}
-                          className="text-muted-foreground hover:text-destructive"
-                          aria-label="Supprimer cette expérience"
-                        >
-                          <Trash2 />
-                        </Button>
-                      </>
-                    )}
-                  </div>
+                  ) : (
+                    <h3 className="min-w-0 flex-1">
+                      <button
+                        type="button"
+                        onClick={() => setExpandedIndex(expanded ? null : i)}
+                        aria-expanded={expanded}
+                        aria-controls={`exp-details-${i}`}
+                        className="-mx-2 -my-1 flex w-[calc(100%+1rem)] items-start gap-3 rounded-md px-2 py-1 text-left transition-colors duration-150 outline-none hover:bg-muted/50 focus-visible:ring-3 focus-visible:ring-ring/50 motion-reduce:transition-none"
+                      >
+                        {headerText}
+                        {periodText}
+                        <ChevronDown
+                          aria-hidden
+                          className={cn(
+                            'mt-0.5 size-4 shrink-0 text-muted-foreground transition-transform duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none',
+                            expanded && 'rotate-180',
+                          )}
+                        />
+                      </button>
+                    </h3>
+                  )}
+                  {!readOnly && (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon-sm"
+                      onClick={() => handleRemove(i)}
+                      className="text-muted-foreground hover:text-destructive"
+                      aria-label={`Supprimer l’expérience ${role || i + 1}`}
+                    >
+                      <Trash2 />
+                    </Button>
+                  )}
                 </div>
                 {period ? (
                   <p className="mt-0.5 font-mono text-xs tabular-nums text-muted-foreground sm:hidden">{period}</p>
@@ -373,72 +407,103 @@ export const Experiences = memo(function Experiences({
                   </p>
                 ) : null}
 
-                {/* Dépliant : tous les champs ; en lecture, les missions seulement */}
-                <div id={`exp-details-${i}`} className={cn('mt-3 space-y-4', !expanded && 'hidden')}>
-                  {!readOnly && (
-                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                      <Field>
-                        <div className="flex items-center justify-between gap-2">
-                          <FieldLabel htmlFor={`exp-role-${i}`} className={FIELD_LABEL_CLASS}>
-                            Poste
+                {/* Dépliant : tous les champs ; en lecture, les missions seulement. Monté une fois
+                    ouvert : un curseur mesuré dans un parent masqué afficherait une piste fausse. */}
+                {expanded ? (
+                  <div id={`exp-details-${i}`} className="mt-3 space-y-5">
+                    {!readOnly && (
+                      <div className="grid grid-cols-1 gap-x-4 gap-y-3 sm:grid-cols-2">
+                        <CvTextAssist
+                          fieldKey={`experiences.${i}.role`}
+                          kind="role"
+                          label="Poste"
+                          value={exp.role}
+                          onChange={(value) => handleUpdate(i, 'role', value)}
+                        >
+                          {({ spark, status: assistStatus, controlClassName, busy }) => (
+                            <Field>
+                              <div className="flex items-center justify-between gap-2">
+                                <FieldLabel htmlFor={`exp-role-${i}`} className={FIELD_LABEL_CLASS}>
+                                  Poste
+                                </FieldLabel>
+                                {spark ? <span className="-my-1 inline-flex">{spark}</span> : null}
+                              </div>
+                              <Input
+                                id={`exp-role-${i}`}
+                                autoComplete="off"
+                                value={exp.role ?? ''}
+                                onChange={(e) => handleUpdate(i, 'role', e.target.value)}
+                                placeholder="Tech lead Java"
+                                aria-busy={busy || undefined}
+                                className={controlClassName}
+                              />
+                              {assistStatus}
+                            </Field>
+                          )}
+                        </CvTextAssist>
+                        <Field>
+                          <FieldLabel htmlFor={`exp-company-${i}`} className={FIELD_LABEL_CLASS}>
+                            Entreprise
                           </FieldLabel>
-                          <AiTextAssist
-                            className="-my-1"
-                            fieldKey={`experiences.${i}.role`}
-                            kind="role"
-                            label="Poste"
-                            value={exp.role}
-                            onChange={(value) => handleUpdate(i, 'role', value)}
+                          <Input
+                            id={`exp-company-${i}`}
+                            autoComplete="off"
+                            value={exp.company ?? ''}
+                            onChange={(e) => handleUpdate(i, 'company', e.target.value)}
+                            placeholder="Nom du client"
                           />
-                        </div>
-                        <Input
-                          id={`exp-role-${i}`}
-                          value={exp.role ?? ''}
-                          onChange={(e) => handleUpdate(i, 'role', e.target.value)}
-                          placeholder="Tech lead Java"
-                        />
-                      </Field>
-                      <Field>
-                        <FieldLabel htmlFor={`exp-company-${i}`} className={FIELD_LABEL_CLASS}>
-                          Entreprise
-                        </FieldLabel>
-                        <Input
-                          id={`exp-company-${i}`}
-                          value={exp.company ?? ''}
-                          onChange={(e) => handleUpdate(i, 'company', e.target.value)}
-                          placeholder="Nom du client"
-                        />
-                      </Field>
-                      <Field>
-                        <FieldLabel htmlFor={`exp-start-${i}`} className={FIELD_LABEL_CLASS}>
-                          Début
-                        </FieldLabel>
-                        <Input
-                          id={`exp-start-${i}`}
-                          value={exp.startDate ?? ''}
-                          onChange={(e) => handleUpdate(i, 'startDate', e.target.value)}
-                          placeholder="01/2022"
-                          className="font-mono tabular-nums"
-                        />
-                      </Field>
-                      <Field>
-                        <FieldLabel htmlFor={`exp-end-${i}`} className={FIELD_LABEL_CLASS}>
-                          Fin
-                        </FieldLabel>
-                        <Input
-                          id={`exp-end-${i}`}
-                          value={exp.endDate ?? ''}
-                          onChange={(e) => handleUpdate(i, 'endDate', e.target.value)}
-                          placeholder="Aujourd’hui"
-                          className="font-mono tabular-nums"
-                        />
-                      </Field>
+                        </Field>
+                        <Field>
+                          <FieldLabel htmlFor={`exp-start-${i}`} className={FIELD_LABEL_CLASS}>
+                            Début
+                          </FieldLabel>
+                          <Input
+                            id={`exp-start-${i}`}
+                            autoComplete="off"
+                            value={exp.startDate ?? ''}
+                            onChange={(e) => handleUpdate(i, 'startDate', e.target.value)}
+                            placeholder="01/2022"
+                            className="font-mono tabular-nums"
+                          />
+                        </Field>
+                        <Field>
+                          <FieldLabel htmlFor={`exp-end-${i}`} className={FIELD_LABEL_CLASS}>
+                            Fin
+                          </FieldLabel>
+                          <Input
+                            id={`exp-end-${i}`}
+                            autoComplete="off"
+                            value={exp.endDate ?? ''}
+                            onChange={(e) => handleUpdate(i, 'endDate', e.target.value)}
+                            placeholder={exp.isCurrent ? 'Aujourd’hui' : '12/2023'}
+                            disabled={!!exp.isCurrent && !endDateTyped}
+                            className="font-mono tabular-nums"
+                          />
+                        </Field>
+                        <Field orientation="horizontal" className="items-center gap-2.5 sm:col-span-2">
+                          <Switch
+                            id={`exp-current-${i}`}
+                            checked={!!exp.isCurrent}
+                            onCheckedChange={(checked) => handleCurrentChange(i, checked)}
+                          />
+                          <FieldLabel htmlFor={`exp-current-${i}`} className="text-sm font-normal text-foreground">
+                            Poste actuel
+                          </FieldLabel>
+                        </Field>
+                        {exp.isCurrent && endDateTyped ? (
+                          <p className="-mt-1 text-xs text-warning sm:col-span-2">
+                            Une date de fin est saisie alors que le poste est marqué actuel : l’expérience est comptée
+                            jusqu’à aujourd’hui. Videz la date ou désactivez « Poste actuel ».
+                          </p>
+                      ) : null}
                       <Field className="sm:col-span-2">
                         <FieldLabel htmlFor={`exp-domain-${i}`} className={FIELD_LABEL_CLASS}>
                           Domaine de l&apos;entreprise
                         </FieldLabel>
                         <Input
                           id={`exp-domain-${i}`}
+                          autoComplete="off"
+                          inputMode="url"
                           value={exp.companyDomain ?? ''}
                           onChange={(e) => handleUpdate(i, 'companyDomain', e.target.value)}
                           placeholder="client.fr"
@@ -449,8 +514,15 @@ export const Experiences = memo(function Experiences({
                   )}
 
                   <div className="space-y-2">
-                    {!readOnly && <p className={FIELD_LABEL_CLASS}>Missions</p>}
-                    <ul className="space-y-2">
+                    {!readOnly && (
+                      <p className={FIELD_LABEL_CLASS}>
+                        Missions
+                        {missionCount > 0 ? (
+                          <span className="ml-1.5 font-mono font-normal tabular-nums">{missionCount}</span>
+                        ) : null}
+                      </p>
+                    )}
+                    <ul className="space-y-2.5">
                       {Array.isArray(exp.description) &&
                         exp.description.map((desc, j) =>
                           desc != null ? (
@@ -463,40 +535,46 @@ export const Experiences = memo(function Experiences({
                                   <span>{desc}</span>
                                 </>
                               ) : (
-                                <>
-                                  <Field className="flex-1">
-                                    <FieldLabel htmlFor={`exp-desc-${i}-${j}`} className="sr-only">
-                                      Mission {j + 1}
-                                    </FieldLabel>
-                                    <Textarea
-                                      id={`exp-desc-${i}-${j}`}
-                                      value={desc}
-                                      onChange={(e) => handleDescriptionChange(i, j, e.target.value)}
-                                      className="min-h-16 text-sm"
-                                    />
-                                  </Field>
-                                  <div className="flex shrink-0 flex-col items-center gap-0.5">
-                                    <Button
-                                      type="button"
-                                      variant="ghost"
-                                      size="icon-sm"
-                                      onClick={() => handleRemoveDescription(i, j)}
-                                      className="mt-0.5 text-muted-foreground hover:text-destructive"
-                                      aria-label={`Supprimer la mission ${j + 1}`}
-                                    >
-                                      <X />
-                                    </Button>
-                                    <AiTextAssist
-                                      className="flex-col"
-                                      size="sm"
-                                      fieldKey={`experiences.${i}.description.${j}`}
-                                      kind="mission"
-                                      label={`Mission ${j + 1}`}
-                                      value={desc}
-                                      onChange={(value) => handleDescriptionChange(i, j, value)}
-                                    />
-                                  </div>
-                                </>
+                                <CvTextAssist
+                                  fieldKey={`experiences.${i}.description.${j}`}
+                                  kind="mission"
+                                  label={`Mission ${j + 1}`}
+                                  value={desc}
+                                  onChange={(value) => handleDescriptionChange(i, j, value)}
+                                  sparkSize="sm"
+                                >
+                                  {({ spark, status: assistStatus, controlClassName, busy }) => (
+                                    <>
+                                      <Field className="min-w-0 flex-1 gap-1.5">
+                                        <FieldLabel htmlFor={`exp-desc-${i}-${j}`} className="sr-only">
+                                          Mission {j + 1}
+                                        </FieldLabel>
+                                        <Textarea
+                                          id={`exp-desc-${i}-${j}`}
+                                          value={desc}
+                                          onChange={(e) => handleDescriptionChange(i, j, e.target.value)}
+                                          placeholder="Une réalisation : verbe d’action, contexte, résultat"
+                                          aria-busy={busy || undefined}
+                                          className={cn('min-h-16 text-sm', controlClassName)}
+                                        />
+                                        {assistStatus}
+                                      </Field>
+                                      <div className="flex shrink-0 flex-col items-center gap-0.5 pt-0.5">
+                                        {spark}
+                                        <Button
+                                          type="button"
+                                          variant="ghost"
+                                          size="icon-sm"
+                                          onClick={() => handleRemoveDescription(i, j)}
+                                          className="text-muted-foreground hover:text-destructive"
+                                          aria-label={`Supprimer la mission ${j + 1}`}
+                                        >
+                                          <X />
+                                        </Button>
+                                      </div>
+                                    </>
+                                  )}
+                                </CvTextAssist>
                               )}
                             </li>
                           ) : null,
@@ -528,6 +606,7 @@ export const Experiences = memo(function Experiences({
                     />
                   )}
                 </div>
+                ) : null}
               </li>
             );
           })}
