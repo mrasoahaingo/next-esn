@@ -50,8 +50,8 @@ _To be updated after first plans complete._
 
 ### Pending todos
 
-- **Base de dev : la migration `20261124162405_llm_models_gpt6_luna.sql` n'est pas appliquée.** Toutes les tâches pointaient sur `google/gemini-3-flash`, que le garde-fou ZDR + UE de `lib/ai.ts` refuse ; les cinq tâches `positioning.analysis.*` ont été repointées à la main le 2026-12-08 sur `openai/gpt-6-luna`. Génération, extraction de CV et analyse de mission échouent encore en dev tant que le reste n'est pas repointé.
-- **Phases 15 et 16 : reste à voir en vrai** le Registre dans la page (aucune mission à barème dans l'organisation de démonstration) et la génération du CV retravaillé. Constats du passage réel : `.planning/phases/15-positionnement-prouve/15-VERIFICATION.md`.
+- Base de dev : les 22 tâches LLM sont sur `openai/gpt-6-luna` depuis le 2026-12-08 (données de la migration `20261124162405_llm_models_gpt6_luna.sql` appliquées à la main ; l'historique des migrations de cette base n'en garde pas trace).
+- Phases 15 et 16 : vues en vrai le 2026-12-08 sur le positionnement de démonstration `471d6980` (mission `abbd47e2`, organisation Himeo). Reste la génération du CV retravaillé à passer en vrai.
 - Calibrage à décider : avec `gpt-6-luna`, les scores calculés sont nettement plus bas que les anciens (beaucoup de « partiel », qui vaut la moitié des points) et varient d'environ 10 points d'un passage à l'autre.
 - Phase 15, point ouvert : le niveau d'expertise attendu ne pèse plus sur le score calculé (il n'entre dans le barème que s'il y figure comme critère) ; l'écart avec le modèle est signalé, pas corrigé. À traiter avec le lot 2 ou 3.
 - Base de dev : la colonne `positionings.workflow_started_at` manque (`PGRST204` à la prise d'un run d'analyse).

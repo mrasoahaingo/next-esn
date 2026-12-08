@@ -33,9 +33,18 @@ verified: 2026-12-08
 - **Le score calculé varie d'un passage à l'autre** : 85 puis 86, 49 puis 39, 55 puis 63 sur les mêmes entrées. Le calcul est exact, le jugement du modèle par critère ne l'est pas.
 - Défaut trouvé et corrigé : la synthèse recopiait le score calculé, ce qui rendait le contrôle d'écart (D-19) inopérant. Elle garde maintenant sa propre estimation (`841f0c4`).
 
+## Dans la vraie page (2026-12-08, nuit)
+
+Les 22 tâches de la base de dev sont sur `openai/gpt-6-luna` (effet de la migration `20261124162405_llm_models_gpt6_luna.sql`, appliqué à la main sur les données). Une mission de démonstration (« Développeur back-end senior Node.js », Mutuelle Arvane, `abbd47e2`) a été créée dans l'organisation Himeo par `POST /api/missions` avec la session de l'utilisateur ; son analyse a produit 13 points clés, dont 2 éliminatoires, poids sommant à 1. Un positionnement du candidat de démonstration (`471d6980`) a été créé par `POST /api/positioning` et analysé par le workflow.
+
+- Analyse réelle : `rubric.method = rubric`, score calculé 69, estimation du modèle 67, décision « à vérifier » (les deux éliminatoires sans trace dans le CV), fiabilité plafonnée à moyenne.
+- Le Registre s'affiche dans la page, thème Nuit compris : somme dessinée, éliminatoires, 13 lignes, nuance « Mentionné, sans expérience qui le montre : moitié des points » sur un critère.
+- Correction d'un verdict : enregistrée par `PATCH /api/positioning/[id]` (`recruiterVerdict: proven`), conservée après rechargement, puis retirée par « Revenir à l'analyse ».
+- Constat hors périmètre : pendant l'analyse le statut reste `draft` en dev, parce que la colonne `positionings.workflow_started_at` manque et fait échouer la prise du run.
+
 ## Reste à faire par un humain
 
-1. Voir le Registre dans la vraie page : il faut un positionnement sur une mission à barème pondéré dans une organisation à laquelle la session a accès (l'organisation de démonstration n'en a pas). La génération du CV retravaillé reste aussi à passer en vrai : sa tâche pointe toujours sur le modèle refusé.
+1. Passer une génération de CV retravaillé en vrai (sa tâche est maintenant sur un modèle accepté) et lire la ligne d'intégrité à l'étape 3.
 2. Regarder à l'écran : la ligne de méthode sous le score, la nature de la preuve sur chaque point, la ligne d'intégrité à l'étape 3.
 3. Juger les seuils sur ces vraies sorties (80 % de recouvrement, moitié des points pour une mention, 20 points d'écart).
 
