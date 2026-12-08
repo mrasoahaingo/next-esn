@@ -10,6 +10,8 @@ import { memo, useState, useRef, useEffect } from 'react';
 import { cn } from '@/lib/utils';
 import { CvSectionPanel, FIELD_LABEL_CLASS, type CvSectionStatus } from './CvSectionPanel';
 import { SpacingSlider } from './SpacingSlider';
+import { AiTextAssist } from './AiTextAssist';
+import { useCvTextOriginalsStore } from '@/lib/stores/cv-text-originals.store';
 
 type ExperienceItem = ExtractedCV['experiences'][number];
 type SkillsData = ExtractedCV['skills'];
@@ -190,13 +192,19 @@ export const Experiences = memo(function Experiences({
     onChange(newData);
   };
 
+  // Les originaux du bouton spark sont indexés par position : une insertion ou une
+  // suppression décale les index, on les oublie plutôt que d'en restaurer un faux.
+  const forgetOriginals = (prefix: string) => useCvTextOriginalsStore.getState().forgetPrefix(prefix);
+
   const handleRemove = (index: number) => {
     const newData = [...(data || [])];
     newData.splice(index, 1);
     onChange(newData);
+    forgetOriginals('experiences');
   };
 
   const handleAdd = () => {
+    forgetOriginals('experiences');
     onChange([
       {
         role: '',
@@ -231,6 +239,7 @@ export const Experiences = memo(function Experiences({
     newDesc.splice(descIndex, 1);
     newData[expIndex].description = newDesc;
     onChange(newData);
+    forgetOriginals(`experiences.${expIndex}.description`);
   };
 
   const handleAddSkill = (expIndex: number, name: string) => {
@@ -369,9 +378,19 @@ export const Experiences = memo(function Experiences({
                   {!readOnly && (
                     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                       <Field>
-                        <FieldLabel htmlFor={`exp-role-${i}`} className={FIELD_LABEL_CLASS}>
-                          Poste
-                        </FieldLabel>
+                        <div className="flex items-center justify-between gap-2">
+                          <FieldLabel htmlFor={`exp-role-${i}`} className={FIELD_LABEL_CLASS}>
+                            Poste
+                          </FieldLabel>
+                          <AiTextAssist
+                            className="-my-1"
+                            fieldKey={`experiences.${i}.role`}
+                            kind="role"
+                            label="Poste"
+                            value={exp.role}
+                            onChange={(value) => handleUpdate(i, 'role', value)}
+                          />
+                        </div>
                         <Input
                           id={`exp-role-${i}`}
                           value={exp.role ?? ''}
@@ -456,16 +475,27 @@ export const Experiences = memo(function Experiences({
                                       className="min-h-16 text-sm"
                                     />
                                   </Field>
-                                  <Button
-                                    type="button"
-                                    variant="ghost"
-                                    size="icon-sm"
-                                    onClick={() => handleRemoveDescription(i, j)}
-                                    className="mt-0.5 text-muted-foreground hover:text-destructive"
-                                    aria-label={`Supprimer la mission ${j + 1}`}
-                                  >
-                                    <X />
-                                  </Button>
+                                  <div className="flex shrink-0 flex-col items-center gap-0.5">
+                                    <Button
+                                      type="button"
+                                      variant="ghost"
+                                      size="icon-sm"
+                                      onClick={() => handleRemoveDescription(i, j)}
+                                      className="mt-0.5 text-muted-foreground hover:text-destructive"
+                                      aria-label={`Supprimer la mission ${j + 1}`}
+                                    >
+                                      <X />
+                                    </Button>
+                                    <AiTextAssist
+                                      className="flex-col"
+                                      size="sm"
+                                      fieldKey={`experiences.${i}.description.${j}`}
+                                      kind="mission"
+                                      label={`Mission ${j + 1}`}
+                                      value={desc}
+                                      onChange={(value) => handleDescriptionChange(i, j, value)}
+                                    />
+                                  </div>
                                 </>
                               )}
                             </li>

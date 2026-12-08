@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@clerk/nextjs';
 import type { WorkflowLastError } from '@/lib/types/workflow-last-error';
+import type { CvTextRewriteRequest } from '@/lib/services/cv-text-rewrite.service';
 import { queryKeys } from './keys';
 
 /** Champs diagnostic workflow renvoyés par l'API candidat (phase 2 / ERR-03). */
@@ -45,6 +46,24 @@ export function useCandidate(id: string) {
       const data = query.state.data as { status: string } | undefined;
       if (data?.status && ACTIVE_CV_STATUSES.includes(data.status)) return 3000;
       return false;
+    },
+  });
+}
+
+/** Bouton spark de la relecture : corrige ou reformule un texte, sans rien écrire sur le candidat. */
+export function useRewriteCvText(candidateId: string) {
+  return useMutation({
+    mutationFn: async (request: CvTextRewriteRequest): Promise<string> => {
+      const res = await fetch(`/api/candidates/${candidateId}/rewrite-text`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(request),
+      });
+      const body = (await res.json().catch(() => null)) as { text?: string; error?: string } | null;
+      if (!res.ok || typeof body?.text !== 'string') {
+        throw new Error(body?.error ?? 'Réécriture impossible');
+      }
+      return body.text;
     },
   });
 }

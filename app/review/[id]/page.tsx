@@ -42,12 +42,14 @@ import { Panel } from '@/components/app/panel';
 import { Resolved } from '@/components/app/resolved';
 import { StepDot, type StepDotState } from '@/components/app/step-dot';
 import { useRollingNumber } from '@/lib/hooks/useRollingNumber';
+import { useCvTextOriginalsStore } from '@/lib/stores/cv-text-originals.store';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { PersonalInfo } from '../components/PersonalInfo';
 import { Skills } from '../components/Skills';
 import { Experiences } from '../components/Experiences';
 import { Education } from '../components/Education';
 import { Summary } from '../components/Summary';
+import { CvTextAssistProvider } from '../components/AiTextAssist';
 import { PdfPreview } from '../components/PdfPreview';
 import { PdfPreviewSync } from '../components/PdfPreviewSync';
 import { CvSectionSkeleton } from '../components/CvSectionSkeleton';
@@ -143,6 +145,7 @@ export default function ReviewPage() {
   const setDirty = useCvBuilderStore((s) => s.setDirty);
 
   const setTemplateConfig = useTemplateStore((s) => s.setTemplateConfig);
+  const resetTextOriginals = useCvTextOriginalsStore((s) => s.reset);
 
   const candidateId = params?.id as string;
 
@@ -267,6 +270,7 @@ export default function ReviewPage() {
       setPdfBlobUrl(null);
       setDirty(false);
       setTemplateConfig(null);
+      resetTextOriginals();
       initializedForId.current = candidateData.id;
 
       fetchTemplateConfig(null).then((config) => {
@@ -318,8 +322,9 @@ export default function ReviewPage() {
 
   const handleRetryExtraction = useCallback(() => {
     setCvData(null);
+    resetTextOriginals();
     submit({ candidateId: params?.id });
-  }, [setCvData, submit, params?.id]);
+  }, [setCvData, resetTextOriginals, submit, params?.id]);
 
   const extractionCancelRunId = candidateData?.workflow_run_id ?? activeRunId;
 
@@ -566,110 +571,112 @@ export default function ReviewPage() {
       {/* Diptyque asymétrique : le dossier à gauche, ce qu'il devient à droite */}
       <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-12">
         <Panel className="min-w-0 lg:col-span-7 lg:self-start" aria-label="Dossier du candidat">
-          <Tabs value={activeTab} onValueChange={(v) => setChosenTab(String(v) as SectionKey)} className="gap-0">
-            {/* Bande d'onglets : défile horizontalement sous md, sans faire défiler la page */}
-            <div className="overflow-x-auto overflow-y-hidden border-b border-border px-4 [scrollbar-width:thin]">
-              <TabsList variant="line" className="h-11 gap-5 p-0">
-                {SECTION_TABS.map((tab) => {
-                  const tabStatus = isLoading ? status(tab.key) : 'done';
-                  return (
-                    <TabsTrigger key={tab.key} value={tab.key} className="h-full flex-none px-0 after:bottom-0">
-                      {isLoading ? <StepDot state={TAB_DOT[tabStatus]} aria-hidden /> : null}
-                      {tab.label}
-                      {tabCounts[tab.key] ? <TabCount value={tabCounts[tab.key] ?? 0} /> : null}
-                      {isLoading ? (
-                        <span className="sr-only">
-                          {tabStatus === 'streaming' ? ' (en cours)' : tabStatus === 'done' ? ' (extraite)' : ' (en attente)'}
-                        </span>
-                      ) : null}
-                    </TabsTrigger>
-                  );
-                })}
-              </TabsList>
-            </div>
+          <CvTextAssistProvider candidateId={candidateId}>
+            <Tabs value={activeTab} onValueChange={(v) => setChosenTab(String(v) as SectionKey)} className="gap-0">
+              {/* Bande d'onglets : défile horizontalement sous md, sans faire défiler la page */}
+              <div className="overflow-x-auto overflow-y-hidden border-b border-border px-4 [scrollbar-width:thin]">
+                <TabsList variant="line" className="h-11 gap-5 p-0">
+                  {SECTION_TABS.map((tab) => {
+                    const tabStatus = isLoading ? status(tab.key) : 'done';
+                    return (
+                      <TabsTrigger key={tab.key} value={tab.key} className="h-full flex-none px-0 after:bottom-0">
+                        {isLoading ? <StepDot state={TAB_DOT[tabStatus]} aria-hidden /> : null}
+                        {tab.label}
+                        {tabCounts[tab.key] ? <TabCount value={tabCounts[tab.key] ?? 0} /> : null}
+                        {isLoading ? (
+                          <span className="sr-only">
+                            {tabStatus === 'streaming' ? ' (en cours)' : tabStatus === 'done' ? ' (extraite)' : ' (en attente)'}
+                          </span>
+                        ) : null}
+                      </TabsTrigger>
+                    );
+                  })}
+                </TabsList>
+              </div>
 
-            <TabsContent value="personalInfo">
-              {showForm && status('personalInfo') !== 'pending' ? (
-                <Resolved live={isLoading}>
-                  <PersonalInfo
-                    embedded
-                    status={status('personalInfo')}
-                    data={safeData?.personalInfo}
-                    onChange={handlePersonalInfo}
-                    readOnly={isLoading}
-                  />
-                </Resolved>
-              ) : (
-                <CvSectionSkeleton section="personalInfo" label={SECTION_LABELS.personalInfo} />
-              )}
-            </TabsContent>
-            <TabsContent value="summary">
-              {showForm && status('summary') !== 'pending' ? (
-                <Resolved live={isLoading}>
-                  <Summary
-                    embedded
-                    status={status('summary')}
-                    data={safeData?.summary}
-                    onChange={handleSummary}
-                    readOnly={isLoading}
-                    spacingAfter={sectionSpacing.summary}
-                    onSpacingChange={(v) => handleSectionSpacing('summary', v)}
-                  />
-                </Resolved>
-              ) : (
-                <CvSectionSkeleton section="summary" label={SECTION_LABELS.summary} />
-              )}
-            </TabsContent>
-            <TabsContent value="skills">
-              {showForm && status('skills') !== 'pending' ? (
-                <Resolved live={isLoading}>
-                  <Skills
-                    embedded
-                    status={status('skills')}
-                    data={safeSkills}
-                    onChange={handleSkills}
-                    readOnly={isLoading}
-                    spacingAfter={sectionSpacing.skills}
-                    onSpacingChange={(v) => handleSectionSpacing('skills', v)}
-                  />
-                </Resolved>
-              ) : (
-                <CvSectionSkeleton section="skills" label={SECTION_LABELS.skills} />
-              )}
-            </TabsContent>
-            <TabsContent value="education">
-              {showForm && status('education') !== 'pending' ? (
-                <Resolved live={isLoading}>
-                  <Education
-                    embedded
-                    status={status('education')}
-                    data={safeEducation}
-                    onChange={handleEducation}
-                    readOnly={isLoading}
-                  />
-                </Resolved>
-              ) : (
-                <CvSectionSkeleton section="education" label={SECTION_LABELS.education} />
-              )}
-            </TabsContent>
-            <TabsContent value="experiences">
-              {showForm && status('experiences') !== 'pending' ? (
-                <Resolved live={isLoading}>
-                  <Experiences
-                    embedded
-                    status={status('experiences')}
-                    data={safeExperiences}
-                    onChange={handleExperiences}
-                    skills={safeSkills}
-                    onSkillsChange={handleSkills}
-                    readOnly={isLoading}
-                  />
-                </Resolved>
-              ) : (
-                <CvSectionSkeleton section="experiences" label={SECTION_LABELS.experiences} />
-              )}
-            </TabsContent>
-          </Tabs>
+              <TabsContent value="personalInfo">
+                {showForm && status('personalInfo') !== 'pending' ? (
+                  <Resolved live={isLoading}>
+                    <PersonalInfo
+                      embedded
+                      status={status('personalInfo')}
+                      data={safeData?.personalInfo}
+                      onChange={handlePersonalInfo}
+                      readOnly={isLoading}
+                    />
+                  </Resolved>
+                ) : (
+                  <CvSectionSkeleton section="personalInfo" label={SECTION_LABELS.personalInfo} />
+                )}
+              </TabsContent>
+              <TabsContent value="summary">
+                {showForm && status('summary') !== 'pending' ? (
+                  <Resolved live={isLoading}>
+                    <Summary
+                      embedded
+                      status={status('summary')}
+                      data={safeData?.summary}
+                      onChange={handleSummary}
+                      readOnly={isLoading}
+                      spacingAfter={sectionSpacing.summary}
+                      onSpacingChange={(v) => handleSectionSpacing('summary', v)}
+                    />
+                  </Resolved>
+                ) : (
+                  <CvSectionSkeleton section="summary" label={SECTION_LABELS.summary} />
+                )}
+              </TabsContent>
+              <TabsContent value="skills">
+                {showForm && status('skills') !== 'pending' ? (
+                  <Resolved live={isLoading}>
+                    <Skills
+                      embedded
+                      status={status('skills')}
+                      data={safeSkills}
+                      onChange={handleSkills}
+                      readOnly={isLoading}
+                      spacingAfter={sectionSpacing.skills}
+                      onSpacingChange={(v) => handleSectionSpacing('skills', v)}
+                    />
+                  </Resolved>
+                ) : (
+                  <CvSectionSkeleton section="skills" label={SECTION_LABELS.skills} />
+                )}
+              </TabsContent>
+              <TabsContent value="education">
+                {showForm && status('education') !== 'pending' ? (
+                  <Resolved live={isLoading}>
+                    <Education
+                      embedded
+                      status={status('education')}
+                      data={safeEducation}
+                      onChange={handleEducation}
+                      readOnly={isLoading}
+                    />
+                  </Resolved>
+                ) : (
+                  <CvSectionSkeleton section="education" label={SECTION_LABELS.education} />
+                )}
+              </TabsContent>
+              <TabsContent value="experiences">
+                {showForm && status('experiences') !== 'pending' ? (
+                  <Resolved live={isLoading}>
+                    <Experiences
+                      embedded
+                      status={status('experiences')}
+                      data={safeExperiences}
+                      onChange={handleExperiences}
+                      skills={safeSkills}
+                      onSkillsChange={handleSkills}
+                      readOnly={isLoading}
+                    />
+                  </Resolved>
+                ) : (
+                  <CvSectionSkeleton section="experiences" label={SECTION_LABELS.experiences} />
+                )}
+              </TabsContent>
+            </Tabs>
+          </CvTextAssistProvider>
         </Panel>
 
         <aside className="min-w-0 lg:sticky lg:top-6 lg:col-span-5 lg:self-start" aria-label="Aperçu PDF">

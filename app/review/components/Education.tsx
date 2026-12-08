@@ -7,6 +7,8 @@ import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTi
 import { Trash2, Plus, GraduationCap } from 'lucide-react';
 import { CvSectionPanel, FIELD_LABEL_CLASS, type CvSectionStatus } from './CvSectionPanel';
 import { SpacingSlider } from './SpacingSlider';
+import { AiTextAssist } from './AiTextAssist';
+import { useCvTextOriginalsStore } from '@/lib/stores/cv-text-originals.store';
 
 type EducationItem = ExtractedCV['education'][number];
 
@@ -36,6 +38,8 @@ export const Education = memo(function Education({
     const newData = [...(data || [])];
     newData.splice(index, 1);
     onChange(newData);
+    // Originaux du bouton spark indexés par position : la suppression décale les index.
+    useCvTextOriginalsStore.getState().forgetPrefix('education');
   };
 
   const handleAdd = () => {
@@ -98,9 +102,19 @@ export const Education = memo(function Education({
                   <div className="space-y-3">
                     <div className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_1fr_6rem_auto]">
                       <Field>
-                        <FieldLabel htmlFor={`edu-degree-${i}`} className={FIELD_LABEL_CLASS}>
-                          Diplôme
-                        </FieldLabel>
+                        <div className="flex items-center justify-between gap-2">
+                          <FieldLabel htmlFor={`edu-degree-${i}`} className={FIELD_LABEL_CLASS}>
+                            Diplôme
+                          </FieldLabel>
+                          <AiTextAssist
+                            className="-my-1"
+                            fieldKey={`education.${i}.degree`}
+                            kind="degree"
+                            label="Diplôme"
+                            value={edu.degree}
+                            onChange={(value) => handleUpdate(i, 'degree', value)}
+                          />
+                        </div>
                         <Input
                           id={`edu-degree-${i}`}
                           value={edu.degree ?? ''}

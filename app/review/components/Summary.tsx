@@ -5,6 +5,7 @@ import { MarkdownEditor } from '@/components/markdown-editor';
 import { Field, FieldLabel } from '@/components/ui/field';
 import { CvSectionPanel, type CvSectionStatus } from './CvSectionPanel';
 import { SpacingSlider } from './SpacingSlider';
+import { AiTextAssist } from './AiTextAssist';
 
 interface SummaryProps {
   data: string | undefined;
@@ -33,6 +34,11 @@ export const Summary = memo(function Summary({
       icon={AlignLeft}
       status={status}
       embedded={embedded}
+      actions={
+        readOnly ? undefined : (
+          <AiTextAssist fieldKey="summary" kind="summary" label="Résumé" value={data} onChange={onChange} size="sm" />
+        )
+      }
       footer={
         !readOnly && onSpacingChange ? (
           <SpacingSlider id="summary-spacing" value={spacingAfter} onChange={onSpacingChange} />
