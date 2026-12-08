@@ -28,7 +28,7 @@ See: `.planning/PROJECT.md` (aucun jalon actif — v1.3 parké)
 Milestone: v1.3 Prospection — PARKED (2026-11-24)
 Phase: aucune phase active (Phase 09 arrêtée avant 09-04, 3/4 plans)
 Status: Parked
-Last activity: 2026-12-08 -- Completed quick task 261208-h9v: section Questions du positionnement refaite
+Last activity: 2026-12-08 -- Completed quick task 261208-q2s: chargement des pages (session Clerk côté serveur, listes allégées)
 
 ## Performance Metrics
 
@@ -90,6 +90,7 @@ _To be updated after first plans complete._
 | 261208-gcl | Boutons spark sur la relecture du CV (titre, résumé, poste, missions, diplôme) : Corriger, Reformuler, Restaurer l'original ; route `rewrite-text`, tâche LLM `cv.text.rewrite` (migration à appliquer), originaux en mémoire de session | 2026-12-08 | 97def6d | [261208-gcl-spark-reformulation-cv](./quick/261208-gcl-spark-reformulation-cv/) |
 | 261208-gy7 | Champ retouché par l'IA visible (field-ai, bande « Version IA / d'origine », bascule Original | IA sans perte, statuts au champ) ; formulaires du CV : en-tête d'expérience cliquable, « Poste actuel », focus à l'ajout, autoComplete off, a11y de l'éditeur, débordements mobiles | 2026-12-08 | 22f5c87 | [261208-gy7-champ-ia-formulaires-cv](./quick/261208-gy7-champ-ia-formulaires-cv/) |
 | 261208-h9v | Section Questions du positionnement : une colonne, état par question, notes « Dans le score / Pas encore », retrait avec Annuler, saisie compacte Ctrl/⌘ + Entrée, relance avec sa raison | 2026-12-08 | 2ed3409 | [261208-h9v-questions-positionnement](./quick/261208-h9v-questions-positionnement/) |
+| 261208-q2s | Chargement des pages : groupes (site)/(app), session Clerk lue côté serveur dans l'app (landing statique), listes API allégées, positionnement sans attente ni PATCH à l'ouverture, Tiptap à la demande | 2026-12-08 | 13c4278 | [261208-q2s-chargement-pages](./quick/261208-q2s-chargement-pages/) |
 | 261204-i5q | Zone de dépôt qui devient la ligne du fichier (jauge d'envoi réelle), squelette de la fiche à la géométrie du contenu, onglets au StepDot, compteurs qui roulent : visite 01 reportée dans l'établi (r34) | 2026-12-04 | f2c89ce | [261204-i5q-zone-depot-squelette-fiche](./quick/261204-i5q-zone-depot-squelette-fiche/) |
 | 261204-inh | Analyse de mission : tableau des points clés à sa géométrie dès le départ, lignes qui montent en fondu par importance, pastille de palier différée, FLIP des groupes ; synthèse en sections squelettes (niveau, résumé, mots-clés, « ? » à clarifier) : visite 02 reportée dans l'établi (r35) | 2026-12-04 | bb925f4 | [261204-inh-analyse-mission-paliers](./quick/261204-inh-analyse-mission-paliers/) |
 | 261204-iy0 | Brouillons d'e-mail qui s'écrivent mot à mot à la géométrie de l'éditeur (EmailDraftStream, draftParagraphs testé), squelette qui sort avant le premier mot, éditeur préchargé : visite 04 reportée dans l'établi (r36), les six scènes sont reportées | 2026-12-04 | 6d98e1b | [261204-iy0-streaming-brouillons](./quick/261204-iy0-streaming-brouillons/) |
