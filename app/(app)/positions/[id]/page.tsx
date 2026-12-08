@@ -323,6 +323,8 @@ export default function MissionDetailPage(): React.JSX.Element {
                   global_skill_keys_understood={mission.global_skill_keys_understood ?? []}
                   onAnalyze={jobAnalysis.analyze}
                   canAnalyze={jobAnalysis.canAnalyze && hasDescription}
+                  mission={{ title: mission.title, company: mission.company }}
+                  jobDescription={mission.job_description}
                 />
               </div>
               <div className="min-w-0 lg:sticky lg:top-6 lg:col-span-5 lg:self-start">

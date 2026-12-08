@@ -88,6 +88,9 @@ import { cvFileNameOf } from './components/skill-point';
 import { PdfPreview } from '@/app/(app)/review/components/PdfPreview';
 import { JobInput } from './components/JobInput';
 import { AnalysisView } from './components/AnalysisView';
+import { Panel } from '@/components/app/panel';
+import { RubricSolidityBand } from '@/components/missions/rubric-solidity-band';
+import { assessRubricSolidity, clientQuestions } from '@/lib/services/rubric-solidity';
 import { PositioningAnalysisHistoryPanel } from './components/PositioningAnalysisHistoryPanel';
 import { WorkflowStatusPanel } from './components/WorkflowStatusPanel';
 import { QuestionsPanel } from './components/QuestionsPanel';
@@ -957,6 +960,23 @@ export default function PositioningWizardPage() {
     return Array.isArray(jobAnalysis?.keyPoints) ? scoringKeyPoints(jobAnalysis) : null;
   }, [missionRecord?.job_analysis]);
 
+  // Solidité du barème de la mission : rappelée dans le Registre quand elle n'est pas « solide ».
+  const rubricNotice = useMemo(() => {
+    const jobAnalysis = missionRecord?.job_analysis as Partial<JobPostingAnalysis> | null | undefined;
+    const solidity = assessRubricSolidity({ jobAnalysis, jobDescription: positioningData?.job_description });
+    if (!solidity || solidity.level === 'solid') return null;
+    return (
+      <Panel>
+        <RubricSolidityBand
+          solidity={solidity}
+          questions={clientQuestions(jobAnalysis, solidity)}
+          mission={{ title: missionRecord?.title, company: missionRecord?.company }}
+          missionHref={positioningMissionId ? `/positions/${positioningMissionId}` : null}
+        />
+      </Panel>
+    );
+  }, [missionRecord, positioningData?.job_description, positioningMissionId]);
+
   /** Relance échouée : analyse vidée + statut `error` — sans cet état, retour muet au formulaire. */
   const analysisFailure = resolvePositioningAnalysisFailure({
     status: positioningData?.status,
@@ -1320,6 +1340,7 @@ export default function PositioningWizardPage() {
             onRecruiterVerdict={handleRecruiterVerdict}
             onResetRecruiterVerdicts={handleResetRecruiterVerdicts}
             matchSheetHref={positioningIdParam ? `/api/positioning/${positioningIdParam}/match-sheet` : null}
+            rubricNotice={rubricNotice}
             onReAnalyze={handleReAnalyze}
             reAnalyzeDisabled={!canRunPositioningAnalysis || updatePositioning.isPending}
             analysisSnapshotRecruiterEntries={analysisSnapshotRecruiterEntries}

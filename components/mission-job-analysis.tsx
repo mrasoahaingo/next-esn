@@ -3,10 +3,12 @@
 import { Fragment, useMemo, useRef, useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@clerk/nextjs';
-import { BookOpen, CheckCircle2, ListChecks } from 'lucide-react';
+import { BookOpen, CheckCircle2, ListChecks, SlidersHorizontal } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
+import { Input } from '@/components/ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Spinner } from '@/components/ui/spinner';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -17,10 +19,27 @@ import { PanelEmpty } from '@/components/dashboard/panel-empty';
 import { RISE, Resolved } from '@/components/app/resolved';
 import { useFlipRows } from '@/lib/hooks/useFlipRows';
 import { cn } from '@/lib/utils';
-import type { JobPostingAnalysis, JobPostingKeyPointExplain, JobPostingKeyPointAspect } from '@/lib/schema';
+import type {
+  JobPostingAnalysis,
+  JobPostingKeyPointExplain,
+  JobPostingKeyPointAspect,
+  JobPostingRequirementTier,
+} from '@/lib/schema';
 import { jobPostingAspectLabel } from '@/lib/services/job-posting-analysis.service';
 import { normalizeSkillKey } from '@/lib/utils/skill-key';
 import { queryKeys } from '@/lib/queries/keys';
+import { useAdjustMissionRubric } from '@/lib/queries/missions';
+import { assessRubricSolidity, clientQuestions } from '@/lib/services/rubric-solidity';
+import {
+  defaultDraftPoints,
+  initialRubricDraft,
+  rubricDraftAdjustments,
+  rubricDraftError,
+  rubricDraftTotal,
+  type RubricDraft,
+  type RubricDraftRow,
+} from '@/lib/services/rubric-adjustment';
+import { RubricSolidityBand } from '@/components/missions/rubric-solidity-band';
 import {
   EVIDENCE_TYPE_LABEL,
   REQUIREMENT_TIER_LABEL,
@@ -40,6 +59,22 @@ export interface MissionJobAnalysisProps {
   /** La fiche est vide ou pas encore analysée : le panneau invite. */
   onAnalyze?: () => void;
   canAnalyze?: boolean;
+  /** Intitulé et client : nomment la mission dans le message au client. */
+  mission?: { title?: string | null; company?: string | null };
+  /** Texte de la fiche : sa longueur entre dans la solidité du barème. */
+  jobDescription?: string | null;
+}
+
+/** Les niveaux d'exigence proposés à l'ajustement, du plus fort au plus faible. */
+const TIER_OPTIONS: ReadonlyArray<JobPostingRequirementTier> = ['hard_constraint', 'must_have', 'should_have', 'nice_to_have'];
+const DRAFT_TIER_LABEL: Record<RubricDraftRow['tier'], string> = { ...REQUIREMENT_TIER_LABEL, none: 'Hors barème' };
+
+/** « 8 déc. » : la date du dernier ajustement du barème. */
+function formatAdjustedDate(iso: string | undefined): string | null {
+  if (!iso) return null;
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return null;
+  return date.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
 }
 
 const SKELETON = 'motion-reduce:animate-none';
@@ -114,6 +149,8 @@ export function MissionJobAnalysis({
   global_skill_keys_understood,
   onAnalyze,
   canAnalyze = true,
+  mission,
+  jobDescription,
 }: MissionJobAnalysisProps): React.JSX.Element {
   const queryClient = useQueryClient();
   const { orgId } = useAuth();
@@ -197,6 +234,67 @@ export function MissionJobAnalysis({
 
   const showTable = keyPointsByCategory.length > 0;
 
+  // ─── Solidité du barème et ajustement (phase 18) ───────────────────────────
+  const solidity = useMemo(
+    () => (isStreaming ? null : assessRubricSolidity({ jobAnalysis: analysis, jobDescription })),
+    [isStreaming, analysis, jobDescription],
+  );
+  const questions = useMemo(() => (solidity ? clientQuestions(analysis, solidity) : []), [analysis, solidity]);
+
+  const adjustRubric = useAdjustMissionRubric();
+  const [draft, setDraft] = useState<RubricDraft | null>(null);
+  // Une nouvelle analyse refait le barème : la saisie en cours ne vaut plus rien.
+  const [draftStreaming, setDraftStreaming] = useState(isStreaming);
+  if (draftStreaming !== isStreaming) {
+    setDraftStreaming(isStreaming);
+    if (isStreaming) setDraft(null);
+  }
+  const editing = draft !== null && !isStreaming;
+  const keyPoints = analysis?.keyPoints;
+  const adjustments = useMemo(
+    () => (draft && keyPoints ? rubricDraftAdjustments(keyPoints, draft) : []),
+    [draft, keyPoints],
+  );
+  const draftError = draft ? rubricDraftError(draft) : null;
+  const draftTotal = draft ? rubricDraftTotal(draft) : 0;
+  const adjustedOn = formatAdjustedDate(analysis?.rubricAdjustedAt);
+
+  const setDraftRow = (id: string, patch: Partial<RubricDraftRow>): void => {
+    setDraft((current) => (current ? { ...current, [id]: { ...current[id], ...patch } } : current));
+  };
+  const setDraftTier = (id: string, tier: RubricDraftRow['tier']): void => {
+    setDraft((current) => {
+      if (!current) return current;
+      const row = current[id];
+      const weighted = tier !== 'none' && tier !== 'hard_constraint';
+      // Un critère qui entre dans le score reçoit la moyenne des autres, à corriger au besoin.
+      const points = weighted ? row.points.trim() || defaultDraftPoints(current) : row.points;
+      return { ...current, [id]: { tier, points } };
+    });
+  };
+  const saveDraft = (): void => {
+    if (!draft || draftError || adjustments.length === 0) return;
+    adjustRubric.mutate(
+      { missionId, keyPoints: adjustments },
+      {
+        onSuccess: (result) => {
+          setDraft(null);
+          if (!result.changed) {
+            toast.info('Barème inchangé.');
+            return;
+          }
+          const moved = result.scoreChanges.length;
+          const recalculated =
+            result.positioningsUpdated === 0
+              ? 'Aucun positionnement à recalculer.'
+              : `${result.positioningsUpdated} positionnement${result.positioningsUpdated > 1 ? 's' : ''} recalculé${result.positioningsUpdated > 1 ? 's' : ''}, ${moved === 0 ? 'aucun score ne change' : `${moved} score${moved > 1 ? 's' : ''} modifié${moved > 1 ? 's' : ''}`}.`;
+          toast.success(`Barème enregistré. ${recalculated}`);
+        },
+        onError: (error) => toast.error(error instanceof Error ? error.message : 'Le barème n’a pas pu être enregistré.'),
+      },
+    );
+  };
+
   return (
     <Panel aria-labelledby="key-points-title">
       <PanelHeader
@@ -204,16 +302,61 @@ export function MissionJobAnalysis({
         icon={ListChecks}
         title="Points clés et barème"
         count={totalPoints > 0 ? totalPoints : undefined}
-        description={showTable ? 'Cochez « Compris » pour les critères que vous maîtrisez : ils le restent sur toutes les missions.' : undefined}
+        description={
+          !showTable
+            ? undefined
+            : editing
+              ? 'Changez le niveau d’exigence ou les points d’un critère. À l’enregistrement, les positionnements de la mission sont recalculés sans nouvelle analyse.'
+              : adjustedOn
+                ? `Barème ajusté le ${adjustedOn} : une nouvelle analyse de la fiche le remplacera.`
+                : 'Cochez « Compris » pour les critères que vous maîtrisez : ils le restent sur toutes les missions.'
+        }
         actions={
           isStreaming ? (
             <StatusBadge tone="info" pulse>
               En cours
             </StatusBadge>
+          ) : editing ? (
+            <>
+              <span className="font-mono text-xs tabular-nums text-muted-foreground" aria-live="polite">
+                {draftTotal === 100 ? '100 points' : `${draftTotal} points, ramenés à 100`}
+              </span>
+              <Button type="button" variant="ghost" size="sm" onClick={() => setDraft(null)} disabled={adjustRubric.isPending}>
+                Annuler
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                onClick={saveDraft}
+                disabled={adjustRubric.isPending || adjustments.length === 0 || draftError !== null}
+                title={draftError ?? (adjustments.length === 0 ? 'Aucun changement à enregistrer.' : undefined)}
+              >
+                {adjustRubric.isPending ? <Spinner data-icon="inline-start" /> : null}
+                Enregistrer
+              </Button>
+            </>
+          ) : showTable && keyPoints ? (
+            <Button type="button" variant="outline" size="sm" onClick={() => setDraft(initialRubricDraft(keyPoints))}>
+              <SlidersHorizontal data-icon="inline-start" />
+              Ajuster le barème
+            </Button>
           ) : undefined
         }
       />
       <PanelBody padded={false}>
+        {showTable && solidity ? (
+          <RubricSolidityBand
+            solidity={solidity}
+            questions={questions}
+            mission={mission ?? {}}
+            className="border-b border-(--glass-line)"
+          />
+        ) : null}
+        {editing && draftError ? (
+          <p role="alert" className="border-b border-(--glass-line) px-4 py-2 text-xs text-destructive">
+            {draftError}
+          </p>
+        ) : null}
         {showTable ? (
           <Table>
             <TableHeader>
@@ -242,6 +385,8 @@ export function MissionJobAnalysis({
                     const understood = global_skill_keys_understood.includes(skillKey);
                     const weight = kp.requirementTier !== 'hard_constraint' ? formatWeight(kp.importanceWeight) : null;
                     const checkboxId = `understood-${kp.id}`;
+                    const draftRow = editing ? draft?.[kp.id] : undefined;
+                    const draftWeighted = !!draftRow && draftRow.tier !== 'none' && draftRow.tier !== 'hard_constraint';
                     return (
                       <TableRow key={kp.id} data-flip-key={`kp:${kp.id}`} className={cn('align-top hover:bg-muted/50', isStreaming && RISE)}>
                         <TableCell className="max-w-0 whitespace-normal py-2.5 pl-4">
@@ -268,6 +413,46 @@ export function MissionJobAnalysis({
                           </div>
                         </TableCell>
                         <TableCell className="py-2.5">
+                          {draftRow ? (
+                            <div className="flex flex-col items-start gap-1.5">
+                              <Select
+                                value={draftRow.tier}
+                                onValueChange={(value: string | null) => {
+                                  if (value) setDraftTier(kp.id, value as RubricDraftRow['tier']);
+                                }}
+                                disabled={adjustRubric.isPending}
+                              >
+                                <SelectTrigger size="sm" className="h-8 w-36 text-xs" aria-label={`Niveau d’exigence : ${kp.label}`}>
+                                  <SelectValue>{(value: string) => DRAFT_TIER_LABEL[value as RubricDraftRow['tier']] ?? value}</SelectValue>
+                                </SelectTrigger>
+                                <SelectContent>
+                                  {draftRow.tier === 'none' ? <SelectItem value="none">{DRAFT_TIER_LABEL.none}</SelectItem> : null}
+                                  {TIER_OPTIONS.map((tier) => (
+                                    <SelectItem key={tier} value={tier}>
+                                      {REQUIREMENT_TIER_LABEL[tier]}
+                                    </SelectItem>
+                                  ))}
+                                </SelectContent>
+                              </Select>
+                              {draftWeighted ? (
+                                <label className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                                  <Input
+                                    type="number"
+                                    inputMode="numeric"
+                                    min={1}
+                                    max={100}
+                                    step={1}
+                                    value={draftRow.points}
+                                    onChange={(event) => setDraftRow(kp.id, { points: event.target.value })}
+                                    disabled={adjustRubric.isPending}
+                                    aria-label={`Points : ${kp.label}`}
+                                    className="h-8 w-16 px-2 text-sm tabular-nums"
+                                  />
+                                  points
+                                </label>
+                              ) : null}
+                            </div>
+                          ) : (
                           <div className="flex flex-col items-start gap-1">
                             <span className="flex items-center gap-1.5">
                               <span className="font-mono text-xs tabular-nums text-muted-foreground">#{kp.importanceRank}</span>
@@ -286,6 +471,7 @@ export function MissionJobAnalysis({
                               <span className="font-mono text-xs tabular-nums text-muted-foreground">poids {weight}</span>
                             ) : null}
                           </div>
+                          )}
                         </TableCell>
                         <TableCell className="hidden py-2.5 text-xs text-muted-foreground lg:table-cell">
                           {kp.evidenceTypeExpected ? EVIDENCE_TYPE_LABEL[kp.evidenceTypeExpected] : '—'}

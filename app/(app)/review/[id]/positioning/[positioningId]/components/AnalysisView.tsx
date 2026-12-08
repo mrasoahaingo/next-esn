@@ -82,6 +82,8 @@ interface AnalysisViewProps {
   registerDisabled?: boolean;
   /** Adresse du PDF « fiche de synthèse client » (Registre). */
   matchSheetHref?: string | null;
+  /** Rappel posé entre le score et le Registre (solidité du barème de la mission, phase 18). */
+  rubricNotice?: React.ReactNode;
 }
 
 const GATE_STATE_TONE: Record<CriterionState, 'ok' | 'warn' | 'err'> = { proven: 'ok', partial: 'warn', absent: 'err' };
@@ -358,6 +360,7 @@ export function AnalysisView({
   onResetRecruiterVerdicts,
   registerDisabled,
   matchSheetHref,
+  rubricNotice,
 }: AnalysisViewProps) {
   if (!analysis && !isAnalyzing) return null;
 
@@ -491,6 +494,8 @@ export function AnalysisView({
         )}
       </Panel>
       ) : null}
+
+      {showVerdict && rubric ? rubricNotice : null}
 
       {/* Registre : les critères du barème, un par ligne (phase 16) */}
       {showVerdict && rubric ? (
