@@ -84,6 +84,18 @@ describe('verifyEvidenceQuote', () => {
     expect(verifyEvidenceQuote('Kafka', corpus)).toMatchObject({ status: 'verified', kind: 'practised' });
   });
 
+  it('rend la ligne entière quand la citation n’est qu’un mot trouvé dans une ligne', () => {
+    const noTags = buildEvidenceCorpus(
+      { ...CV, experiences: CV.experiences.map((exp) => ({ ...exp, skills: undefined })) },
+      { referenceDate: REF },
+    );
+    expect(verifyEvidenceQuote('Kafka', noTags).quote).toBe(
+      'Mise en place d’un bus d’événements Kafka (12 topics, 40 millions de messages par jour).',
+    );
+    // Dans une liste de compétences, le mot reste le mot.
+    expect(verifyEvidenceQuote('PostgreSQL', noTags).quote).toBe('PostgreSQL');
+  });
+
   it('ne confond pas « Java » et « JavaScript »', () => {
     const onlyJs = buildEvidenceCorpus({ ...CV, experiences: [], summary: '' }, { referenceDate: REF });
     expect(verifyEvidenceQuote('Java', onlyJs).status).toBe('rejected');

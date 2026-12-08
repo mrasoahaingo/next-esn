@@ -197,7 +197,12 @@ export function verifyEvidenceQuote(
   const weakest = foundValues.reduce((a, b) =>
     KIND_PRIORITY[b.check.kind ?? 'mentioned'] < KIND_PRIORITY[a.check.kind ?? 'mentioned'] ? b : a,
   );
-  return { ...weakest.check, quote: foundValues.map((entry) => entry.value).join(', ') };
+  // Une seule valeur : on garde sa forme vérifiée (la ligne entière si ce n'était qu'un mot).
+  const kept =
+    foundValues.length === 1
+      ? (foundValues[0].check.quote ?? foundValues[0].value)
+      : foundValues.map((entry) => entry.value).join(', ');
+  return { ...weakest.check, quote: kept };
 }
 
 /**
@@ -223,7 +228,11 @@ function verifyPlainQuote(
     if (!fragments.every((fragment) => containsTokenSequence(candidate.tokens, fragment))) continue;
     if (better(candidate, exact)) exact = candidate;
   }
-  if (exact) return found('verified', trimmed, exact);
+  if (exact) {
+    // Un mot seul (« PostgreSQL ») trouvé dans une ligne du CV : la ligne entière se lit mieux que le mot.
+    const isBareWord = fragments.flat().length <= 2 && !exact.joined && exact.tokens.length > 3;
+    return found('verified', isBareWord ? exact.text : trimmed, exact);
+  }
 
   const wanted = new Set(fragments.flat().filter((token) => !STOPWORDS.has(token)));
   if (wanted.size < EVIDENCE_REPAIR_MIN_TOKENS) return { status: 'rejected' };
