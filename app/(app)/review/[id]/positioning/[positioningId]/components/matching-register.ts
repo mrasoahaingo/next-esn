@@ -14,6 +14,7 @@ import type {
 } from '@/lib/schema';
 import { tokenizeEvidenceText } from '@/lib/services/positioning-evidence';
 import {
+  LEVEL_NOT_MET_SCORE_CAP,
   criterionState,
   skillMatchesForKeyPoint,
   type CriterionState,
@@ -37,6 +38,11 @@ const GATE_STATE_LABEL: Record<CriterionState, string> = {
   partial: 'À vérifier',
   absent: 'Non satisfait',
 };
+const LEVEL_STATE_LABEL: Record<CriterionState, string> = {
+  proven: 'Atteint',
+  partial: 'À confirmer',
+  absent: 'Non atteint',
+};
 
 const VERDICT_LABEL: Record<PositioningRubricVerdict, string> = {
   proven: 'Prouvé',
@@ -47,9 +53,9 @@ const VERDICT_LABEL: Record<PositioningRubricVerdict, string> = {
   unassessed: 'Non évalué',
 };
 
-/** Le libellé d'une position du sélecteur : un éliminatoire se dit « satisfait », pas « prouvé ». */
-export function registerStateLabel(state: CriterionState, isGate: boolean): string {
-  return (isGate ? GATE_STATE_LABEL : STATE_LABEL)[state];
+/** Le libellé d'une position du sélecteur : un éliminatoire se dit « satisfait », le niveau « atteint ». */
+export function registerStateLabel(state: CriterionState, isGate: boolean, isLevel = false): string {
+  return (isLevel ? LEVEL_STATE_LABEL : isGate ? GATE_STATE_LABEL : STATE_LABEL)[state];
 }
 
 /** « 9 », « 2,5 » : les points d'un critère, à la française. */
@@ -82,6 +88,8 @@ export interface RegisterRow {
   sought: string | null;
   tierLabel: string;
   isGate: boolean;
+  /** Le critère du niveau d'expertise attendu : pas de points, un plafond sur le score. */
+  isLevel: boolean;
   state: CriterionState;
   /** Sous le sélecteur : la nuance de l'analyse, ou la trace d'une correction. */
   nuance: string | null;
@@ -141,7 +149,29 @@ function splitNuance(criterion: PositioningRubricCriterion): string | null {
     : `Jugements partagés (${verdicts}) : points moyennés`;
 }
 
-function nuanceFor(criterion: PositioningRubricCriterion): string | null {
+/** Sous le sélecteur du niveau : pourquoi il n'est pas atteint, et ce que cela fait au score. */
+function levelNuance(criterion: PositioningRubricCriterion, rubric: PositioningRubric): string | null {
+  const state = criterionState(criterion);
+  const cap = `le score ne dépasse pas ${LEVEL_NOT_MET_SCORE_CAP}`;
+  if (criterion.recruiterVerdict) {
+    const before = LEVEL_STATE_LABEL[criterionState({ ...criterion, recruiterVerdict: undefined })];
+    return `Corrigé par vous · l’analyse disait « ${before} »${state === 'absent' ? ` · ${cap}` : ''}`;
+  }
+  if (state === 'proven') return null;
+  if (state === 'absent') return `Nettement sous le niveau attendu : ${cap}`;
+  if (rubric.levelYears) {
+    const { candidate, required } = rubric.levelYears;
+    return `${candidate} an${candidate > 1 ? 's' : ''} d’expérience pour ${required} demandé${required > 1 ? 's' : ''} : niveau à confirmer`;
+  }
+  if (criterion.verdict === 'unproven') return 'Citation introuvable dans le CV : niveau à confirmer';
+  return 'Le CV ne montre pas tout le niveau attendu : à confirmer, sans effet sur le score';
+}
+
+function nuanceFor(criterion: PositioningRubricCriterion, rubric: PositioningRubric): string | null {
+  if (criterion.level) {
+    const parts = [levelNuance(criterion, rubric), criterion.recruiterVerdict ? null : splitNuance(criterion)].filter(Boolean);
+    return parts.length > 0 ? parts.join(' · ') : null;
+  }
   if (criterion.recruiterVerdict) {
     return `Corrigé par vous · l’analyse disait « ${VERDICT_LABEL[criterion.verdict]} »`;
   }
@@ -205,10 +235,11 @@ export function buildRegisterRows(input: {
       keyPointId: criterion.keyPointId,
       label: criterion.label,
       sought: keyPoint?.valueSought?.trim() || keyPoint?.roleInMission?.trim() || null,
-      tierLabel: criterion.tier ? TIER_LABEL[criterion.tier] : 'Pondéré',
+      tierLabel: criterion.level ? 'Niveau' : criterion.tier ? TIER_LABEL[criterion.tier] : 'Pondéré',
       isGate: isGate(criterion),
+      isLevel: !!criterion.level,
       state: criterionState(criterion),
-      nuance: nuanceFor(criterion),
+      nuance: nuanceFor(criterion, rubric),
       corrected: !!criterion.recruiterVerdict,
       points: criterion.points,
       maxPoints: criterion.maxPoints,

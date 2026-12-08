@@ -11,6 +11,7 @@ import type { ExtractedCV, JobPostingAnalysis, PositioningAnalysis, PositioningO
 import {
   applyRecruiterVerdict,
   resetRecruiterVerdicts,
+  scoringKeyPoints,
   type CriterionState,
 } from '@/lib/services/positioning-rubric-score';
 import type { PositioningAnalysisStreamMeta } from '@/lib/types/positioning-analysis-stream';
@@ -950,9 +951,10 @@ export default function PositioningWizardPage() {
   const analysisComplete = typeof analysis?.matchScore === 'number' && !analysisBusy;
   /** Le score est calculé sur le barème : les critères se lisent dans le Registre, en pleine largeur. */
   const registerMode = analysisComplete && analysis?.rubric?.method === 'rubric';
+  // Les points clés du Registre : le niveau d'expertise attendu en tête, puis ceux du barème.
   const missionKeyPoints = useMemo(() => {
-    const keyPoints = (missionRecord?.job_analysis as Partial<JobPostingAnalysis> | null | undefined)?.keyPoints;
-    return Array.isArray(keyPoints) ? keyPoints : null;
+    const jobAnalysis = missionRecord?.job_analysis as Partial<JobPostingAnalysis> | null | undefined;
+    return Array.isArray(jobAnalysis?.keyPoints) ? scoringKeyPoints(jobAnalysis) : null;
   }, [missionRecord?.job_analysis]);
 
   /** Relance échouée : analyse vidée + statut `error` — sans cet état, retour muet au formulaire. */

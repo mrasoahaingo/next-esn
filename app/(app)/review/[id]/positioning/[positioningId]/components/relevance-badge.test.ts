@@ -104,7 +104,7 @@ describe('decisionBadge (phase 16)', () => {
   it('nomme la décision des critères éliminatoires', () => {
     expect(decisionBadge('presentable')).toEqual({ label: 'Présentable', tone: 'ok' });
     expect(decisionBadge('to_check')).toEqual({ label: 'Présentable sous réserve', tone: 'warn' });
-    expect(decisionBadge('blocked')).toEqual({ label: 'Écarté par un critère éliminatoire', tone: 'err' });
+    expect(decisionBadge('blocked')).toEqual({ label: 'Écarté par le recruteur', tone: 'err' });
     expect(decisionBadge(undefined)).toBeNull();
   });
 
@@ -119,5 +119,24 @@ describe('decisionBadge (phase 16)', () => {
       ],
     });
     expect(line?.gates).toEqual({ label: '1 critère éliminatoire non satisfait', tone: 'err' });
+  });
+});
+
+describe('score plafonné par le niveau', () => {
+  it('le dit sous le score, sans compter le niveau parmi les éliminatoires', () => {
+    const line = scoreMethodLine({
+      method: 'rubric',
+      score: 39,
+      scoreBeforeCap: 84,
+      decision: 'to_check',
+      criteria: [
+        { keyPointId: 'expertise-level', label: 'Niveau attendu : senior', tier: 'hard_constraint', level: true, weight: 0, verdict: 'absent', factor: 0, points: 0, maxPoints: 0 },
+        { keyPointId: 'java', label: 'Java', tier: 'must_have', weight: 1, verdict: 'proven', factor: 0.84, points: 84, maxPoints: 100 },
+      ],
+    });
+    expect(line?.text).toBe(
+      'Calculé sur le barème de la mission : 1 critère sur 1 avec une preuve retrouvée dans le CV. Le barème donne 84 points ; le niveau attendu n’étant pas atteint, le score est plafonné à 39.',
+    );
+    expect(line?.gates).toBeNull();
   });
 });

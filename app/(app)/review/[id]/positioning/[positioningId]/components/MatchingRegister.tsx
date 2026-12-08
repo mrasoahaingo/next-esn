@@ -96,7 +96,7 @@ function VerdictSwitch({
             row.state === state && STATE_TEXT[state],
           )}
         >
-          {registerStateLabel(state, row.isGate)}
+          {registerStateLabel(state, row.isGate, row.isLevel)}
         </ToggleGroupItem>
       ))}
     </ToggleGroup>
@@ -106,6 +106,8 @@ function VerdictSwitch({
 interface MatchingRegisterProps {
   rows: ReadonlyArray<RegisterRow>;
   score: number;
+  /** Total des points du barème quand le niveau attendu plafonne le score. */
+  scoreBeforeCap?: number;
   correctedCount: number;
   cvFileName?: string | null;
   /** Corrige le verdict d'un critère ; absent, le tableau se lit sans se modifier. */
@@ -124,6 +126,7 @@ interface MatchingRegisterProps {
 export function MatchingRegister({
   rows,
   score,
+  scoreBeforeCap,
   correctedCount,
   cvFileName,
   onVerdictChange,
@@ -203,7 +206,7 @@ export function MatchingRegister({
                       />
                     ) : (
                       <span className={cn('text-xs font-medium', STATE_TEXT[row.state])}>
-                        {registerStateLabel(row.state, row.isGate)}
+                        {registerStateLabel(row.state, row.isGate, row.isLevel)}
                       </span>
                     )}
                     {row.nuance ? <p className="mt-1 max-w-56 pl-2 text-xs text-muted-foreground">{row.nuance}</p> : null}
@@ -307,7 +310,16 @@ export function MatchingRegister({
           <span>Verdicts de l’analyse, non corrigés.</span>
         )}
         <span className="shrink-0 font-mono text-sm tabular-nums text-foreground">
-          Total <span className={cn('font-semibold', scoreToneText(score))}>{score}</span> / 100
+          {typeof scoreBeforeCap === 'number' ? (
+            <>
+              Total {scoreBeforeCap} / 100, plafonné à{' '}
+              <span className={cn('font-semibold', scoreToneText(score))}>{score}</span> par le niveau
+            </>
+          ) : (
+            <>
+              Total <span className={cn('font-semibold', scoreToneText(score))}>{score}</span> / 100
+            </>
+          )}
         </span>
       </PanelFooter>
     </Panel>

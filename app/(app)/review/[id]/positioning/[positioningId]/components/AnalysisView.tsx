@@ -145,14 +145,16 @@ function RegisterScoreBody({
 
       {gates.length > 0 ? (
         <div className="min-w-0 md:col-span-2 xl:col-span-1">
-          <h3 className="text-xs font-semibold text-muted-foreground">Critères éliminatoires</h3>
+          <h3 className="text-xs font-semibold text-muted-foreground">
+            {gates.some((gate) => gate.level) ? 'Niveau et critères éliminatoires' : 'Critères éliminatoires'}
+          </h3>
           <ul className="mt-2 flex flex-col gap-2">
             {gates.map((gate) => {
               const state = criterionState(gate);
               return (
                 <li key={gate.keyPointId} className="flex items-center justify-between gap-3">
                   <span className="min-w-0 text-sm text-foreground">{gate.label}</span>
-                  <StatusBadge tone={GATE_STATE_TONE[state]}>{registerStateLabel(state, true)}</StatusBadge>
+                  <StatusBadge tone={GATE_STATE_TONE[state]}>{registerStateLabel(state, true, !!gate.level)}</StatusBadge>
                 </li>
               );
             })}
@@ -492,6 +494,7 @@ export function AnalysisView({
         <MatchingRegister
           rows={buildRegisterRows({ rubric, skillMatches: skills, keyPoints, cv: sourceCv })}
           score={analysis?.matchScore ?? rubric.score ?? 0}
+          scoreBeforeCap={rubric.scoreBeforeCap}
           correctedCount={countRegisterCorrections(rubric)}
           cvFileName={cvFileName}
           onVerdictChange={onRecruiterVerdict}

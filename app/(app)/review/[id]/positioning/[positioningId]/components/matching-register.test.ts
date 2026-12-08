@@ -125,6 +125,53 @@ describe('buildRegisterRows', () => {
   });
 });
 
+describe('ligne du niveau attendu', () => {
+  const levelKp = kp('expertise-level', { label: 'Niveau attendu : senior', requirementTier: 'hard_constraint', aspect: 'other', valueSought: 'Développeur back-end senior · 6 ans d’expérience au minimum' });
+  const keyPoints = [levelKp, ...KEY_POINTS];
+  const levelEntry = (over: Partial<PositioningSkillMatch> = {}) => match('expertise-level', { skill: 'Niveau attendu : senior', evidenceQuote: 'Référente de 3 développeurs.', ...over });
+
+  it('se lit comme un niveau', () => {
+    const rubric = computeRubricScore({ keyPoints, skillMatches: [levelEntry({ relevance: 'partial' }), ...SKILLS] });
+    const row = buildRegisterRows({ rubric, skillMatches: [levelEntry({ relevance: 'partial' }), ...SKILLS], keyPoints })[0];
+    expect(row).toMatchObject({
+      label: 'Niveau attendu : senior',
+      tierLabel: 'Niveau',
+      isLevel: true,
+      isGate: true,
+      state: 'partial',
+      sought: 'Développeur back-end senior · 6 ans d’expérience au minimum',
+      nuance: 'Le CV ne montre pas tout le niveau attendu : à confirmer, sans effet sur le score',
+    });
+    expect(registerStateLabel('proven', true, true)).toBe('Atteint');
+    expect(registerStateLabel('partial', true, true)).toBe('À confirmer');
+    expect(registerStateLabel('absent', true, true)).toBe('Non atteint');
+  });
+
+  it('explique un niveau tenu mais sous le minimum d’années', () => {
+    const skills = [levelEntry(), ...SKILLS];
+    const rubric = computeRubricScore({ keyPoints, skillMatches: skills, level: { candidateYears: 5, requiredYears: 6 } });
+    expect(buildRegisterRows({ rubric, skillMatches: skills, keyPoints })[0].nuance).toBe(
+      '5 ans d’expérience pour 6 demandés : niveau à confirmer',
+    );
+  });
+
+  it('trace la correction du recruteur sur le niveau', () => {
+    const skills = [levelEntry({ relevance: 'missing', evidenceQuote: 'NO_EVIDENCE', evidenceStatus: 'none' }), ...SKILLS];
+    const rubric = computeRubricScore({ keyPoints, skillMatches: skills });
+    expect(buildRegisterRows({ rubric, skillMatches: skills, keyPoints })[0].nuance).toBe(
+      'Nettement sous le niveau attendu : le score ne dépasse pas 39',
+    );
+    const corrected = applyRecruiterVerdict(rubric, 'expertise-level', 'partial');
+    expect(buildRegisterRows({ rubric: corrected, skillMatches: skills, keyPoints })[0].nuance).toBe(
+      'Corrigé par vous · l’analyse disait « Non atteint »',
+    );
+    const refused = applyRecruiterVerdict(computeRubricScore({ keyPoints, skillMatches: [levelEntry(), ...SKILLS] }), 'expertise-level', 'absent');
+    expect(buildRegisterRows({ rubric: refused, skillMatches: [levelEntry(), ...SKILLS], keyPoints })[0].nuance).toBe(
+      'Corrigé par vous · l’analyse disait « Atteint » · le score ne dépasse pas 39',
+    );
+  });
+});
+
 describe('buildRegisterSegments', () => {
   it('rend un segment par critère pondéré, large comme son poids', () => {
     expect(buildRegisterSegments(rubric).map((s) => [s.label, s.widthPercent, s.factor, s.state])).toEqual([

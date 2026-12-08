@@ -86,7 +86,7 @@ export type ScoreMethodLine = {
  */
 export function scoreMethodLine(rubric: PositioningRubric | null | undefined): ScoreMethodLine | null {
   if (!rubric) return null;
-  const gateStates = rubric.criteria.filter((c) => c.tier === 'hard_constraint').map(criterionState);
+  const gateStates = rubric.criteria.filter((c) => c.tier === 'hard_constraint' && !c.level).map(criterionState);
   const failed = gateStates.filter((state) => state === 'absent').length;
   const toCheck = gateStates.filter((state) => state === 'partial').length;
   const many = (n: number, rest: string): string => `${n} critère${n > 1 ? 's' : ''} éliminatoire${n > 1 ? 's' : ''} ${rest}`;
@@ -102,8 +102,12 @@ export function scoreMethodLine(rubric: PositioningRubric | null | undefined): S
   if (rubric.method === 'rubric') {
     const weighted = rubric.criteria.filter((c) => c.tier !== 'hard_constraint');
     const withProof = weighted.filter((c) => c.factor > 0).length;
+    const capped =
+      typeof rubric.scoreBeforeCap === 'number'
+        ? ` Le barème donne ${rubric.scoreBeforeCap} points ; le niveau attendu n’étant pas atteint, le score est plafonné à ${rubric.score}.`
+        : '';
     return {
-      text: `Calculé sur le barème de la mission : ${withProof} critère${withProof > 1 ? 's' : ''} sur ${weighted.length} avec une preuve retrouvée dans le CV.`,
+      text: `Calculé sur le barème de la mission : ${withProof} critère${withProof > 1 ? 's' : ''} sur ${weighted.length} avec une preuve retrouvée dans le CV.${capped}`,
       gates,
     };
   }
@@ -125,7 +129,7 @@ export function decisionBadge(decision: PositioningRubric['decision'] | null | u
     case 'to_check':
       return { label: 'Présentable sous réserve', tone: 'warn' };
     case 'blocked':
-      return { label: 'Écarté par un critère éliminatoire', tone: 'err' };
+      return { label: 'Écarté par le recruteur', tone: 'err' };
     default:
       return null;
   }
