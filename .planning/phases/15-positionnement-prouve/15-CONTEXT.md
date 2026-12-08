@@ -30,10 +30,18 @@
 - **D-09 — Les éliminatoires ne donnent pas de points**, ils donnent la décision : `presentable` si tous sont prouvés, `to_check` sinon. Pas de verdict « écarté » dans ce lot : un CV muet sur un critère ne prouve pas que le critère n'est pas rempli.
 - **D-10 — Repli honnête.** Sans barème (aucun critère pondérable), ou si plus de 40 % du poids n'a pas été évalué par le modèle, le score du modèle est gardé et l'analyse le dit (`method: 'model'`, avec la raison).
 - **D-11 — La synthèse reçoit le score calculé** et ne le recalcule pas ; le code réécrit `matchScore` de toute façon. Le score proposé par le modèle est conservé à côté (`modelMatchScore`) pour l'audit.
-- **D-12 — Fiabilité plafonnée par le code** : `medium` au plus si un critère est non prouvé, non évalué ou si un éliminatoire reste à vérifier ; `low` si la couverture est sous 60 %.
+- **D-12 — Fiabilité plafonnée par le code** : `medium` au plus si un critère est non prouvé, non évalué ou si un éliminatoire reste à vérifier ; `low` si la couverture est trop mince (seuil précisé plus bas).
 - **D-13 — CV retravaillé : le code remet le texte d'origine** dans tout champ dont le texte, hors `**`, diffère du CV source (structure différente → tableau d'origine). `personalInfo.yearsOfExperience` est exclu (valeur calculée). Le compte des écarts n'est pas stocké : il se recalcule à l'affichage à partir des deux CV.
 - **D-14 — Affichage minimal**, sans nouvel écran : une ligne de méthode sous le score, l'état et la nature de la citation sur chaque point, une ligne d'intégrité à l'étape « CV retravaillé ». L'écran « Registre » est le lot 2.
 - **D-15 — Tous les nouveaux champs sont optionnels** : les analyses déjà enregistrées se lisent sans changement, la landing (qui réutilise `SkillPoint`) aussi.
+
+### Ajustées après un rejeu sur 50 analyses réelles (lecture seule, base de dev)
+
+- **D-12 précisée** : `low` quand moins de 80 % du poids est évalué (sous 60 %, le barème ne sert pas du tout, D-10).
+- **D-16 — Citations recopiées avec la syntaxe JSON.** Le modèle lit le CV en JSON et cite parfois `"skills": ["OpenAI"]` : seules les valeurs sont vérifiées, une par une, et la citation gardée ne contient que celles du CV. L'en-tête d'une expérience (intitulé, entreprise, lieu, dates) entre aussi dans le corpus. Citations rejetées : de 22 à 7 sur l'échantillon.
+- **D-17 — Une technologie pratiquée compte comme pratiquée**, même si le modèle a cité le résumé : pour un critère technique, si sa clé canonique est nommée dans une expérience, la preuve devient ce passage-là.
+- **D-18 — Un point clé sans niveau d'exigence ni poids n'est pas un critère.** Les anciens barèmes listent à plat du contexte (rémunération, culture d'entreprise) : sans aucun critère pondérable, le score du modèle est gardé.
+- **D-19 — Un grand écart avec le modèle se signale.** À 20 points d'écart ou plus entre le score proposé par le modèle et le score calculé, la fiabilité est plafonnée à `medium` et la note le dit. Le score calculé ne change pas.
 
 ## Hors périmètre
 
@@ -43,6 +51,9 @@
 - Toute migration de base ou de prompt.
 
 ## Points ouverts, assumés
+
+- **Le niveau attendu ne pèse plus sur le score calculé.** Les prompts donnaient au niveau d'expertise une « priorité absolue » ; le barème ne le compte que s'il y figure comme critère. D-19 signale l'écart, sans le corriger. À traiter avec le lot 2 ou 3 (par exemple un critère de niveau ajouté d'office au barème).
+- **Aucun vrai passage par le modèle n'a pu être fait** : la passerelle IA refuse le modèle de la branche « questions » (« No provider for google/gemini-3-flash supports the requested inference region »). L'effet des nouvelles consignes sur les citations du modèle reste donc à constater.
 
 - Les seuils (80 % de recouvrement, 40 % de poids non évalué, facteur 0,5 pour « mentionné ») sont des choix de départ, nommés en constantes ; ils n'ont pas été calibrés sur des analyses réelles.
 - Les scores vont baisser sur les positionnements où le modèle affirmait sans citer : c'est l'effet voulu, mais il sera visible des utilisateurs à la prochaine réanalyse.

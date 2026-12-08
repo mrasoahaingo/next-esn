@@ -270,7 +270,7 @@ async function fetchAndAnalyze(positioningId: string) {
         recruiterTexts: Object.values(normalizePositioningAnswers(priorAnswers)),
       });
       if (acc.skillMatches) {
-        acc.skillMatches = annotateSkillMatchesEvidence(acc.skillMatches, corpus);
+        acc.skillMatches = annotateSkillMatchesEvidence(acc.skillMatches, corpus, jobAnalysis?.keyPoints ?? []);
       }
       rubric = computeRubricScore({ keyPoints: jobAnalysis?.keyPoints, skillMatches: acc.skillMatches });
       acc.rubric = rubric;
@@ -336,8 +336,8 @@ async function fetchAndAnalyze(positioningId: string) {
         await runLocked(async () => {
           acc.matchScore = rubric.score;
           if (typeof synOutput?.matchScore === 'number') acc.modelMatchScore = synOutput.matchScore;
-          acc.matchScoreConfidence = capConfidence(acc.matchScoreConfidence, rubric);
-          const rubricNote = rubricConfidenceNote(rubric);
+          acc.matchScoreConfidence = capConfidence(acc.matchScoreConfidence, rubric, acc.modelMatchScore);
+          const rubricNote = rubricConfidenceNote(rubric, acc.modelMatchScore);
           if (rubricNote) {
             acc.matchScoreConfidenceNote = [acc.matchScoreConfidenceNote?.trim(), rubricNote].filter(Boolean).join(' ');
           }

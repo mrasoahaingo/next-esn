@@ -33,6 +33,9 @@ export const RUBRIC_MIN_COVERAGE = 0.6;
 /** Sous cette part, la fiabilité est plafonnée à « faible » (D-12). */
 export const RUBRIC_FULL_CONFIDENCE_COVERAGE = 0.8;
 
+/** Écart, en points, à partir duquel le score du modèle et le score calculé se contredisent (D-19). */
+export const RUBRIC_MODEL_DIVERGENCE = 20;
+
 /** Aspects qui ne se prouvent pas par une expérience (localisation, langue, disponibilité). */
 const DECLARATIVE_ASPECTS: ReadonlySet<JobPostingKeyPointAspect> = new Set(['constraints', 'other']);
 
@@ -101,7 +104,13 @@ export function computeRubricScore(input: {
   const keyPoints = input.keyPoints ?? [];
   const skillMatches = input.skillMatches ?? [];
   const gates = keyPoints.filter((kp) => kp.requirementTier === 'hard_constraint');
-  const weighted = keyPoints.filter((kp) => kp.requirementTier !== 'hard_constraint');
+  // Un point clé sans niveau d'exigence ni poids n'est pas un critère : c'est du contexte
+  // (rémunération, culture d'entreprise) que les anciens barèmes listaient à plat (D-18).
+  const weighted = keyPoints.filter(
+    (kp) =>
+      kp.requirementTier !== 'hard_constraint' &&
+      (kp.requirementTier !== undefined || (typeof kp.importanceWeight === 'number' && kp.importanceWeight > 0)),
+  );
 
   if (weighted.length === 0) return { method: 'model', reason: 'no_rubric', criteria: [] };
 
@@ -150,12 +159,30 @@ export function rubricConfidenceCap(rubric: PositioningRubric | null | undefined
   return 'high';
 }
 
+/**
+ * Écart entre le score que le modèle proposait et le score calculé, quand il est assez grand
+ * pour compter (D-19). Le barème ne voit pas tout (le niveau attendu, par exemple) : un grand
+ * écart ne change pas le score, il demande une relecture.
+ */
+export function scoreDivergence(
+  rubric: PositioningRubric | null | undefined,
+  modelScore: number | null | undefined,
+): number | null {
+  if (!rubric || rubric.method !== 'rubric' || typeof rubric.score !== 'number' || typeof modelScore !== 'number') {
+    return null;
+  }
+  const gap = Math.abs(Math.round(modelScore) - rubric.score);
+  return gap >= RUBRIC_MODEL_DIVERGENCE ? gap : null;
+}
+
 /** La fiabilité du modèle, ramenée sous le plafond du calcul. */
 export function capConfidence(
   model: Confidence | undefined,
   rubric: PositioningRubric | null | undefined,
+  modelScore?: number | null,
 ): Confidence | undefined {
-  const cap = rubricConfidenceCap(rubric);
+  let cap = rubricConfidenceCap(rubric);
+  if (cap === 'high' && scoreDivergence(rubric, modelScore) !== null) cap = 'medium';
   if (!cap) return model;
   if (!model) return cap;
   return CONFIDENCE_ORDER.indexOf(model) <= CONFIDENCE_ORDER.indexOf(cap) ? model : cap;
@@ -164,7 +191,10 @@ export function capConfidence(
 const plural = (n: number, one: string, many: string): string => `${n} ${n > 1 ? many : one}`;
 
 /** Ce que le calcul a relevé, en une phrase : s'ajoute à la note de fiabilité du modèle. */
-export function rubricConfidenceNote(rubric: PositioningRubric | null | undefined): string | null {
+export function rubricConfidenceNote(
+  rubric: PositioningRubric | null | undefined,
+  modelScore?: number | null,
+): string | null {
   if (!rubric || rubric.method !== 'rubric') return null;
   const count = (verdict: PositioningRubricVerdict, gate: boolean): number =>
     rubric.criteria.filter((c) => c.verdict === verdict && (c.tier === 'hard_constraint') === gate).length;
@@ -175,6 +205,10 @@ export function rubricConfidenceNote(rubric: PositioningRubric | null | undefine
   if (unproven > 0) parts.push(`${plural(unproven, 'critère', 'critères')} sans citation retrouvée dans le CV`);
   if (unassessed > 0) parts.push(`${plural(unassessed, 'critère non évalué', 'critères non évalués')}`);
   if (gatesToCheck > 0) parts.push(`${plural(gatesToCheck, 'critère éliminatoire', 'critères éliminatoires')} à vérifier`);
+  const gap = scoreDivergence(rubric, modelScore);
+  if (gap !== null) {
+    parts.push(`le modèle proposait ${Math.round(modelScore as number)}, soit ${gap} points d’écart avec le calcul, à relire`);
+  }
   if (parts.length === 0) return null;
   return `Calcul sur le barème : ${parts.join(' ; ')}.`;
 }

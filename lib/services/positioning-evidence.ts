@@ -1,5 +1,6 @@
 import type {
   ExtractedCV,
+  JobPostingAnalysis,
   PositioningEvidenceKind,
   PositioningEvidenceStatus,
   PositioningSkillMatch,
@@ -100,6 +101,12 @@ export function buildEvidenceCorpus(
     corpus.push(...passage(exp.role, 'practised', origin, { months }));
     corpus.push(...passage(exp.company, 'practised', origin, { months }));
     for (const tag of exp.skills ?? []) corpus.push(...passage(tag, 'practised', origin, { months }));
+    // L'en-tête de l'expérience (intitulé, entreprise, lieu, dates) : le modèle le cite souvent d'un bloc.
+    const header = [exp.role, exp.company, exp.location, exp.startDate, exp.endDate]
+      .map((part) => part?.trim())
+      .filter(Boolean)
+      .join(', ');
+    corpus.push(...passage(header, 'practised', origin, { months }));
     if (lines.length > 1) {
       corpus.push(...passage(lines.join(' '), 'practised', origin, { months, joined: true }));
     }
@@ -159,12 +166,46 @@ function found(status: 'verified' | 'repaired', quote: string, source: EvidenceP
   };
 }
 
+/** `"skills": ["OpenAI", "Mistral"]` → ['OpenAI', 'Mistral'] ; `null` si la citation n'a pas la forme d'un extrait JSON. */
+function jsonQuoteValues(quote: string): string[] | null {
+  if (!/"[A-Za-z_][A-Za-z0-9_]*"\s*:/.test(quote)) return null;
+  // Les chaînes sont lues dans l'ordre ; celles que suit un « : » sont des clés, pas du texte du CV.
+  return [...quote.matchAll(/"([^"]*)"(\s*:)?/g)]
+    .filter((match) => match[2] === undefined)
+    .map((match) => match[1].trim())
+    .filter(Boolean);
+}
+
 /**
- * Vérifie une citation (D-03) : retrouvée telle quelle (aux accents, à la casse et à la
+ * Vérifie une citation (D-03, D-16). Le modèle lit le CV en JSON et recopie parfois la
+ * syntaxe avec le texte (`"skills": ["OpenAI"]`) : seules les valeurs sont alors vérifiées,
+ * une par une, et la citation enregistrée ne garde que celles qui sont dans le CV.
+ */
+export function verifyEvidenceQuote(
+  quote: string | undefined | null,
+  corpus: ReadonlyArray<EvidencePassage>,
+): EvidenceVerification {
+  if (typeof quote !== 'string' || NO_EVIDENCE.test(quote)) return { status: 'none' };
+  const values = jsonQuoteValues(quote);
+  if (!values) return verifyPlainQuote(quote, corpus);
+
+  const foundValues = values
+    .map((value) => ({ value, check: verifyPlainQuote(value, corpus) }))
+    .filter((entry) => entry.check.status === 'verified');
+  if (foundValues.length === 0) return { status: 'rejected' };
+  // La preuve vaut ce que vaut sa valeur la plus faible (une mention ne devient pas une pratique).
+  const weakest = foundValues.reduce((a, b) =>
+    KIND_PRIORITY[b.check.kind ?? 'mentioned'] < KIND_PRIORITY[a.check.kind ?? 'mentioned'] ? b : a,
+  );
+  return { ...weakest.check, quote: foundValues.map((entry) => entry.value).join(', ') };
+}
+
+/**
+ * Vérifie une citation en texte : retrouvée telle quelle (aux accents, à la casse et à la
  * ponctuation près, les « … » du modèle coupant la citation en morceaux), sinon remplacée
  * par le passage réel qui contient au moins 80 % de ses mots, sinon rejetée.
  */
-export function verifyEvidenceQuote(
+function verifyPlainQuote(
   quote: string | undefined | null,
   corpus: ReadonlyArray<EvidencePassage>,
 ): EvidenceVerification {
@@ -206,17 +247,79 @@ export function verifyEvidenceQuote(
   return { status: 'rejected' };
 }
 
+type KeyPoint = JobPostingAnalysis['keyPoints'][number];
+
+const squash = (text: string): string => text.toLowerCase().replace(/[^a-z0-9]/g, '');
+
+/**
+ * Le passage d'expérience qui nomme une technologie (clé canonique du barème : « nodejs »,
+ * « spring-boot »), quelle que soit sa graphie dans le CV (« Node.js », « Spring Boot »).
+ * Une ligne de mission est préférée à une simple étiquette, puis l'expérience la plus longue.
+ */
+export function findPractisedPassage(
+  canonicalSkillKey: string,
+  corpus: ReadonlyArray<EvidencePassage>,
+): EvidencePassage | undefined {
+  const target = squash(canonicalSkillKey);
+  if (target.length < 2) return undefined;
+  let best: EvidencePassage | undefined;
+  for (const candidate of corpus) {
+    if (candidate.kind !== 'practised' || candidate.joined) continue;
+    const parts = candidate.tokens.map(squash);
+    let named = false;
+    for (let i = 0; i < parts.length && !named; i++) {
+      let window = '';
+      for (let j = i; j < parts.length && j < i + 3; j++) {
+        window += parts[j];
+        if (window === target) {
+          named = true;
+          break;
+        }
+        if (window.length >= target.length) break;
+      }
+    }
+    if (!named) continue;
+    const isLine = (p: EvidencePassage): number => (p.tokens.length > 3 ? 1 : 0);
+    if (!best || isLine(candidate) > isLine(best) || (isLine(candidate) === isLine(best) && (candidate.months ?? 0) > (best.months ?? 0))) {
+      best = candidate;
+    }
+  }
+  return best;
+}
+
 /**
  * Annote chaque entrée de la branche « compétences » : état de sa citation, nature et
  * origine de la preuve. Une citation introuvable est retirée (`NO_EVIDENCE`) : elle ne
- * doit plus s'afficher comme une citation du CV.
+ * doit plus s'afficher comme une citation du CV. Avec le barème (`keyPoints`), une
+ * technologie seulement mentionnée là où le modèle l'a citée est rattachée à l'expérience
+ * qui la nomme.
  */
 export function annotateSkillMatchesEvidence(
   skillMatches: ReadonlyArray<PositioningSkillMatch>,
   corpus: ReadonlyArray<EvidencePassage>,
+  keyPoints: ReadonlyArray<KeyPoint> = [],
 ): PositioningSkillMatch[] {
+  const keyPointById = new Map(keyPoints.map((kp) => [kp.id.trim().toLowerCase(), kp]));
   return skillMatches.map((match) => {
-    const check = verifyEvidenceQuote(match.evidenceQuote, corpus);
+    let check = verifyEvidenceQuote(match.evidenceQuote, corpus);
+    // Le modèle a cité le résumé ou la liste de compétences, mais la technologie du critère est
+    // nommée dans une expérience : c'est ce passage-là qui fait preuve (D-17).
+    if ((check.status === 'verified' || check.status === 'repaired') && (check.kind === 'mentioned' || check.kind === 'training')) {
+      const keyPoint = keyPointById.get(match.keyPointId?.trim().toLowerCase() ?? '');
+      const practised =
+        keyPoint?.aspect === 'technical' && keyPoint.canonicalSkillKey
+          ? findPractisedPassage(keyPoint.canonicalSkillKey, corpus)
+          : undefined;
+      if (practised) {
+        check = {
+          status: 'repaired',
+          quote: practised.text,
+          kind: 'practised',
+          origin: practised.origin,
+          ...(practised.months !== undefined ? { months: practised.months } : {}),
+        };
+      }
+    }
     const base: PositioningSkillMatch = { ...match, evidenceStatus: check.status };
     delete base.evidenceKind;
     delete base.evidenceOrigin;

@@ -116,6 +116,29 @@ describe('verifyEvidenceQuote', () => {
     expect(verifyEvidenceQuote('Pilotage d’une équipe de 12 développeurs en Inde', corpus).status).toBe('rejected');
   });
 
+  it('ne vérifie que les valeurs d’une citation recopiée avec la syntaxe JSON', () => {
+    expect(verifyEvidenceQuote('"skills": ["Java", "Kafka"]', corpus)).toMatchObject({
+      status: 'verified',
+      kind: 'practised',
+      quote: 'Java, Kafka',
+    });
+    // Une valeur absente du CV est écartée ; la preuve vaut sa valeur la plus faible.
+    expect(verifyEvidenceQuote('"skills": ["Kafka", "PostgreSQL", "Terraform"]', corpus)).toMatchObject({
+      status: 'verified',
+      kind: 'mentioned',
+      quote: 'Kafka, PostgreSQL',
+    });
+    expect(verifyEvidenceQuote('"name": "Terraform"', corpus).status).toBe('rejected');
+  });
+
+  it('retrouve une citation faite de l’en-tête d’une expérience', () => {
+    expect(verifyEvidenceQuote('Développeuse back-end @ Néoflux', corpus)).toMatchObject({
+      status: 'verified',
+      kind: 'practised',
+      months: 30,
+    });
+  });
+
   it('traite NO_EVIDENCE, le vide et l’absence comme « pas de citation »', () => {
     for (const quote of ['NO_EVIDENCE', 'no evidence', '   ', '', undefined, null]) {
       expect(verifyEvidenceQuote(quote, corpus).status).toBe('none');
@@ -146,6 +169,36 @@ describe('annotateSkillMatchesEvidence', () => {
     expect(invented).toMatchObject({ evidenceStatus: 'rejected', evidenceQuote: 'NO_EVIDENCE' });
     expect(invented.evidenceKind).toBeUndefined();
     expect(none).toMatchObject({ evidenceStatus: 'none', evidenceQuote: 'NO_EVIDENCE' });
+  });
+
+  it('rattache une technologie citée dans le résumé à l’expérience qui la nomme', () => {
+    const keyPoints = [
+      { id: 'kafka', label: 'Kafka', aspect: 'technical', canonicalSkillKey: 'kafka' },
+      { id: 'spring', label: 'Spring Boot', aspect: 'technical', canonicalSkillKey: 'spring-boot' },
+      { id: 'postgres', label: 'PostgreSQL', aspect: 'technical', canonicalSkillKey: 'postgresql' },
+      { id: 'aise', label: 'À l’aise', aspect: 'soft_skills', canonicalSkillKey: undefined },
+    ] as unknown as Parameters<typeof annotateSkillMatchesEvidence>[2];
+    const [kafka, spring, postgres, soft] = annotateSkillMatchesEvidence(
+      [
+        match({ keyPointId: 'kafka', evidenceQuote: 'à l’aise avec Kafka' }),
+        match({ keyPointId: 'spring', skill: 'Spring Boot', evidenceQuote: 'Développeuse Java depuis 8 ans' }),
+        match({ keyPointId: 'postgres', skill: 'PostgreSQL', evidenceQuote: 'PostgreSQL' }),
+        match({ keyPointId: 'aise', skill: 'Aisance', evidenceQuote: 'à l’aise avec Kafka' }),
+      ],
+      corpus,
+      keyPoints,
+    );
+    expect(kafka).toMatchObject({
+      evidenceStatus: 'repaired',
+      evidenceKind: 'practised',
+      evidenceQuote: 'Mise en place d’un bus d’événements Kafka (12 topics, 40 millions de messages par jour).',
+    });
+    // « spring-boot » retrouve « Spring Boot 3 » ; l'expérience la plus longue l'emporte.
+    expect(spring).toMatchObject({ evidenceKind: 'practised', evidenceMonths: 70 });
+    // Nommée nulle part dans une expérience : reste une mention.
+    expect(postgres).toMatchObject({ evidenceStatus: 'verified', evidenceKind: 'mentioned' });
+    // Critère non technique : pas de rattachement.
+    expect(soft).toMatchObject({ evidenceStatus: 'verified', evidenceKind: 'mentioned' });
   });
 
   it('efface les annotations d’un passage précédent', () => {

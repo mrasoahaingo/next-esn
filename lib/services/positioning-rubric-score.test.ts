@@ -4,6 +4,7 @@ import {
   capConfidence,
   computeRubricScore,
   rubricConfidenceNote,
+  scoreDivergence,
 } from '@/lib/services/positioning-rubric-score';
 
 type KeyPoint = JobPostingAnalysis['keyPoints'][number];
@@ -128,6 +129,22 @@ describe('computeRubricScore', () => {
     expect(rubric.score).toBe(100);
   });
 
+  it('ignore les points clés sans niveau ni poids : du contexte, pas des critères', () => {
+    const context = kp('remuneration', { requirementTier: undefined, aspect: 'context_client' });
+    const rubric = computeRubricScore({
+      keyPoints: [kp('java', { importanceWeight: 1 }), context],
+      skillMatches: [match('java'), match('remuneration', { relevance: 'missing', evidenceStatus: 'none' })],
+    });
+    expect(rubric.score).toBe(100);
+    expect(rubric.criteria.map((c) => c.keyPointId)).toEqual(['java']);
+    // Un ancien barème, tout à plat, n'est pas un barème de score.
+    expect(computeRubricScore({ keyPoints: [context, kp('culture', { requirementTier: undefined })], skillMatches: [] })).toEqual({
+      method: 'model',
+      reason: 'no_rubric',
+      criteria: [],
+    });
+  });
+
   it('garde le score du modèle sans critère pondérable', () => {
     expect(computeRubricScore({ keyPoints: [], skillMatches: [match('java')] })).toEqual({ method: 'model', reason: 'no_rubric', criteria: [] });
     expect(computeRubricScore({ keyPoints: null, skillMatches: null }).method).toBe('model');
@@ -172,6 +189,19 @@ describe('capConfidence', () => {
     expect(thin).toMatchObject({ method: 'rubric', coverage: 0.7 });
     expect(capConfidence('high', thin)).toBe('low');
     expect(rubricConfidenceNote(thin)).toBe('Calcul sur le barème : 2 critères non évalués.');
+  });
+
+  it('signale un grand écart avec le score du modèle sans changer le score', () => {
+    expect(full.score).toBe(100);
+    expect(scoreDivergence(full, 95)).toBeNull();
+    expect(scoreDivergence(full, 80)).toBe(20);
+    expect(capConfidence('high', full, 95)).toBe('high');
+    expect(capConfidence('high', full, 60)).toBe('medium');
+    expect(capConfidence('low', full, 60)).toBe('low');
+    expect(rubricConfidenceNote(full, 60)).toBe(
+      'Calcul sur le barème : le modèle proposait 60, soit 40 points d’écart avec le calcul, à relire.',
+    );
+    expect(scoreDivergence(computeRubricScore({ keyPoints: [], skillMatches: [] }), 10)).toBeNull();
   });
 
   it('ne touche à rien quand le barème n’a pas servi', () => {
