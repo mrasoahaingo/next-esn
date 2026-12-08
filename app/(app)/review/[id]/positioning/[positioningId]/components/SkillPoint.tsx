@@ -6,7 +6,7 @@ import type { PositioningAnalysis } from '@/lib/schema';
 import { StatusBadge } from '@/components/app/status-badge';
 import { cn } from '@/lib/utils';
 import { skillRelevanceBadge } from './relevance-badge';
-import { evidenceOf } from './skill-point';
+import { evidenceKindLabel, evidenceLineLabel, evidenceOf } from './skill-point';
 
 type SkillMatch = NonNullable<PositioningAnalysis['skillMatches']>[number];
 
@@ -49,6 +49,10 @@ export function SkillPoint({
   const note = skill.note?.trim() ?? '';
   const evidence = evidenceOf(skill.evidenceQuote);
   const category = skill.category?.trim() ?? '';
+  // Phase 15 : ce que le code a retrouvé dans le CV, et ce que la preuve vaut.
+  const lineLabel = evidenceLineLabel(skill.evidenceStatus, !!evidence);
+  const kindLabel = evidence ? evidenceKindLabel(skill.evidenceKind, skill.evidenceMonths) : null;
+  const origin = skill.evidenceOrigin?.trim() || null;
   const detailId = `${id}-detail`;
   const hasDetail = !!evidence || !!note;
 
@@ -58,6 +62,7 @@ export function SkillPoint({
         {badge ? <StatusBadge tone={badge.tone}>{badge.label}</StatusBadge> : null}
         <span className="min-w-0 text-sm font-medium text-foreground">{skill.skill}</span>
         {category ? <span className="text-xs text-muted-foreground">· {category}</span> : null}
+        {kindLabel ? <span className="text-xs text-muted-foreground">· {kindLabel}</span> : null}
       </div>
       {comment ? <p className="mt-1 text-sm text-muted-foreground">{comment}</p> : null}
 
@@ -70,7 +75,7 @@ export function SkillPoint({
           onClick={() => setOpen(!open)}
           {...lineData}
         >
-          <span className="shrink-0 font-semibold text-primary">{evidence ? 'Citation du CV' : 'Aucune citation dans le CV'}</span>
+          <span className="shrink-0 font-semibold text-primary">{lineLabel}</span>
           {evidence ? (
             <span className={cn('min-w-0', open ? 'sr-only' : 'truncate')}>{`« ${evidence} »`}</span>
           ) : (
@@ -78,7 +83,7 @@ export function SkillPoint({
           )}
         </button>
       ) : (
-        <p className="mt-1.5 text-xs text-muted-foreground">Aucune citation dans le CV</p>
+        <p className="mt-1.5 text-xs text-muted-foreground">{lineLabel}</p>
       )}
 
       {open && hasDetail ? (
@@ -90,7 +95,7 @@ export function SkillPoint({
             <>
               <p className="flex items-center gap-1.5 font-mono text-xs text-muted-foreground">
                 <FileText className="size-3 shrink-0" aria-hidden />
-                <span className="truncate">{cvFileName ?? 'CV d’origine'}</span>
+                <span className="truncate">{[cvFileName ?? 'CV d’origine', origin].filter(Boolean).join(' · ')}</span>
               </p>
               <p className="mt-1 text-sm leading-relaxed text-foreground">{`« ${evidence} »`}</p>
             </>

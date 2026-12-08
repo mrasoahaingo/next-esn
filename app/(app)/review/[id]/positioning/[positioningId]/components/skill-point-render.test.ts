@@ -32,4 +32,28 @@ describe('SkillPoint', () => {
     );
     expect(html).toMatch(/<button[^>]*data-target="quote-kafka"[^>]*>.*Citation du CV/);
   });
+
+  it('dit ce que vaut la preuve et d’où elle vient (phase 15)', () => {
+    const html = renderToStaticMarkup(
+      createElement(SkillPoint, {
+        skill: { ...skill, evidenceStatus: 'repaired', evidenceKind: 'practised', evidenceMonths: 70, evidenceOrigin: 'Assurances Mérival, Référente technique' },
+        cvFileName: 'CV_Camille_Durand.pdf',
+        open: true,
+      }),
+    );
+    expect(html).toContain('Pratiqué, 5 ans 10 mois');
+    expect(html).toContain('Citation du CV, rétablie');
+    expect(html).toContain('CV_Camille_Durand.pdf · Assurances Mérival, Référente technique');
+  });
+
+  it('ne présente pas comme citation ce que le code n’a pas retrouvé (phase 15)', () => {
+    const html = renderToStaticMarkup(
+      createElement(SkillPoint, {
+        skill: { ...skill, evidenceQuote: 'NO_EVIDENCE', evidenceStatus: 'rejected', note: 'Le modèle affirmait une pratique.' },
+      }),
+    );
+    expect(html).toContain('Citation introuvable dans le CV');
+    expect(html).not.toContain('Pratiqué');
+    expect(html).not.toContain('NO_EVIDENCE');
+  });
 });
