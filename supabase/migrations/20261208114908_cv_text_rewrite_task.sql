@@ -3,6 +3,28 @@
 -- La consigne (corriger ou reformuler) et la nature du champ arrivent dans le message utilisateur
 -- (lib/services/cv-text-rewrite.service.ts) ; le prompt système porte les règles communes.
 -- Idempotente : ON CONFLICT DO NOTHING, un second passage ne réécrit pas un prompt modifié par un admin.
+--
+-- llm_tasks.model_id est NOT NULL : on garantit d'abord le modèle (même ligne que la migration
+-- 20261124162405_llm_models_gpt6_luna, sans réécrire un tarif saisi), pour qu'elle passe aussi sur
+-- une base où la bascule vers gpt-6-luna n'a pas encore été appliquée.
+
+INSERT INTO llm_models (
+  gateway_model_id,
+  display_name,
+  input_usd_per_1m,
+  output_usd_per_1m,
+  cache_read_usd_per_1m,
+  notes
+)
+VALUES (
+  'openai/gpt-6-luna',
+  'GPT-6 Luna',
+  0.11,
+  0.55,
+  0.011,
+  'Zone UE, fournisseur openai, ZDR — palier > 272 001 tokens non modélisé (0,22 / 0,825).'
+)
+ON CONFLICT (gateway_model_id) DO NOTHING;
 
 INSERT INTO llm_tasks (task_key, label, description, model_id, system_prompt_template, use_extract_json_middleware)
 VALUES (
