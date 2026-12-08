@@ -101,6 +101,23 @@ describe('buildRegisterRows', () => {
     expect(countRegisterCorrections(rubric)).toBe(0);
   });
 
+  it('dit quand les jugements de l’analyse étaient partagés', () => {
+    const split = computeRubricScore({
+      keyPoints: KEY_POINTS,
+      skillMatches: SKILLS,
+      judgementSplits: {
+        kafka: { verdicts: ['proven', 'partial', 'proven'], factor: 2.5 / 3 },
+        postgres: { verdicts: ['mentioned', 'absent', 'mentioned'], factor: 1 / 3 },
+      },
+    });
+    const rows = buildRegisterRows({ rubric: split, skillMatches: SKILLS });
+    expect(rows[1]).toMatchObject({ nuance: 'Jugements partagés (prouvé, partiel, prouvé) : points moyennés', points: 50, state: 'partial' });
+    expect(rows[2].nuance).toBe(
+      'Mentionné, sans expérience qui le montre : moitié des points · Jugements partagés (mentionné, absent, mentionné) : points moyennés',
+    );
+    expect(rows[0].nuance).toBe('Le CV n’en dit rien');
+  });
+
   it('ne rend rien quand le barème n’a pas servi', () => {
     expect(buildRegisterRows({ rubric: null, skillMatches: SKILLS })).toEqual([]);
     expect(buildRegisterRows({ rubric: { method: 'model', reason: 'no_rubric', criteria: [] }, skillMatches: SKILLS })).toEqual([]);

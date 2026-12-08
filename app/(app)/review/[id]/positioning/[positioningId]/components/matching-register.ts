@@ -132,10 +132,24 @@ export function locateEvidenceContext(cv: ExtractedCV | null | undefined, quote:
   return null;
 }
 
+/** « Jugements partagés (prouvé, partiel, prouvé) : points moyennés » quand les jugements de l'analyse diffèrent. */
+function splitNuance(criterion: PositioningRubricCriterion): string | null {
+  if (!criterion.judgements || criterion.judgements.length < 2) return null;
+  const verdicts = criterion.judgements.map((verdict) => VERDICT_LABEL[verdict].toLowerCase()).join(', ');
+  return criterion.tier === 'hard_constraint'
+    ? `Jugements partagés (${verdicts})`
+    : `Jugements partagés (${verdicts}) : points moyennés`;
+}
+
 function nuanceFor(criterion: PositioningRubricCriterion): string | null {
   if (criterion.recruiterVerdict) {
     return `Corrigé par vous · l’analyse disait « ${VERDICT_LABEL[criterion.verdict]} »`;
   }
+  const parts = [verdictNuance(criterion), splitNuance(criterion)].filter(Boolean);
+  return parts.length > 0 ? parts.join(' · ') : null;
+}
+
+function verdictNuance(criterion: PositioningRubricCriterion): string | null {
   switch (criterion.verdict) {
     case 'mentioned':
       return isGate(criterion)
