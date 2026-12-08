@@ -2,25 +2,28 @@
 
 import Link from 'next/link';
 import { Tags } from 'lucide-react';
+import { Measure } from '@/components/app/measure';
 import { Panel, PanelBody, PanelFooter, PanelHeader } from '@/components/app/panel';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { plural } from './dashboard-format';
 import type { DashboardData, SkillCoverage, SkillDemand } from './dashboard-stats';
 import { PanelEmpty } from './panel-empty';
 
-const LEGEND = [
+/** Une teinte, trois clartés : fort plein, partiel à mi-clarté, manquant en gris de piste. */
+const SEGMENTS = [
   { key: 'strong', label: 'Fort', swatch: 'bg-primary' },
-  { key: 'partial', label: 'Partiel', swatch: 'bg-primary/50' },
-  { key: 'missing', label: 'Manquant', swatch: 'bg-border' },
+  { key: 'partial', label: 'Partiel', swatch: 'bg-primary/45' },
+  { key: 'missing', label: 'Manquant', swatch: 'bg-muted-foreground/20' },
 ] as const;
 
 const FOOTER_LINK =
-  'rounded-sm text-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
+  'shrink-0 whitespace-nowrap rounded-sm text-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
 
 /**
- * Compétences demandées, dans un panneau : une barre à trois segments par
- * compétence, triées par fréquence, la couverture globale en compteur et la
- * légende dans l'en-tête. En pied, les technologies assimilées sur le profil.
+ * Compétences demandées, dans un panneau, triées par fréquence : le nom et le
+ * taux sur une ligne, une barre à trois segments dessous. La couverture globale
+ * en compteur et la légende dans l'en-tête. En pied, les technologies
+ * assimilées sur le profil.
  */
 export function SkillsDemand({
   skills,
@@ -39,14 +42,14 @@ export function SkillsDemand({
         id="skills-demand-title"
         icon={Tags}
         title="Compétences demandées"
-        count={coverage.rate == null ? undefined : `Couverture ${coverage.rate} %`}
+        count={coverage.rate == null ? undefined : <Measure text={`Couverture ${coverage.rate} %`} />}
         description={
           skills.length > 0 ? `Sur ${analyzedCount} ${plural(analyzedCount, 'analyse')} de positionnement` : undefined
         }
         actions={
           skills.length > 0 ? (
             <ul className="hidden items-center gap-3 text-xs text-muted-foreground sm:flex" aria-label="Légende">
-              {LEGEND.map((l) => (
+              {SEGMENTS.map((l) => (
                 <li key={l.key} className="flex items-center gap-1.5">
                   <span className={`inline-block size-2 rounded-sm ${l.swatch}`} aria-hidden="true" />
                   {l.label}
@@ -65,34 +68,38 @@ export function SkillsDemand({
             action={{ label: 'Créer un positionnement', href: '/cvs' }}
           />
         ) : (
-          <ul className="grid gap-x-8 gap-y-3 md:grid-cols-2">
+          <ul className="grid gap-x-8 gap-y-4 md:grid-cols-2">
             {skills.map((s) => (
-              <li key={s.skill} className="flex items-center gap-3">
-                <span className="w-28 shrink-0 truncate text-sm text-foreground sm:w-36" title={s.skill}>
-                  {s.skill}
+              <li key={s.skill} className="min-w-0">
+                {/* Le nom d'abord, entier tant qu'il tient : c'est lui qu'on lit. La barre passe dessous. */}
+                <div className="flex items-baseline justify-between gap-3">
+                  <span className="min-w-0 truncate text-sm text-foreground" title={s.skill}>
+                    {s.skill}
+                  </span>
+                  <Tooltip>
+                    <TooltipTrigger className="shrink-0 cursor-help rounded-sm text-xs font-medium text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
+                      <Measure text={`${s.matchRate} %`} unitClassName="text-muted-foreground" />
+                    </TooltipTrigger>
+                    <TooltipContent side="left">
+                      <p>
+                        {s.strong} fort · {s.partial} partiel · {s.missing} manquant. Évalué dans {s.total}{' '}
+                        {plural(s.total, 'positionnement')}.
+                      </p>
+                    </TooltipContent>
+                  </Tooltip>
+                </div>
+                {/* Trois segments séparés, à la part de chaque évaluation : on lit la composition, pas une jauge. */}
+                <span className="mt-1.5 flex h-1.5 gap-0.5 overflow-hidden rounded-full" aria-hidden="true">
+                  {SEGMENTS.map((segment) =>
+                    s[segment.key] > 0 ? (
+                      <span
+                        key={segment.key}
+                        className={`h-full ${segment.swatch}`}
+                        style={{ flexGrow: s[segment.key], flexBasis: 0 }}
+                      />
+                    ) : null,
+                  )}
                 </span>
-                <span className="flex h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-muted" aria-hidden="true">
-                  {s.strong > 0 ? (
-                    <span className="h-full bg-primary" style={{ width: `${(s.strong / s.total) * 100}%` }} />
-                  ) : null}
-                  {s.partial > 0 ? (
-                    <span className="h-full bg-primary/50" style={{ width: `${(s.partial / s.total) * 100}%` }} />
-                  ) : null}
-                  {s.missing > 0 ? (
-                    <span className="h-full bg-border" style={{ width: `${(s.missing / s.total) * 100}%` }} />
-                  ) : null}
-                </span>
-                <Tooltip>
-                  <TooltipTrigger className="w-12 shrink-0 cursor-help rounded-sm text-right font-mono text-xs font-medium tabular-nums text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
-                    {s.matchRate}&nbsp;%
-                  </TooltipTrigger>
-                  <TooltipContent side="left">
-                    <p>
-                      {s.strong} fort · {s.partial} partiel · {s.missing} manquant. Évalué dans {s.total}{' '}
-                      {plural(s.total, 'positionnement')}.
-                    </p>
-                  </TooltipContent>
-                </Tooltip>
               </li>
             ))}
           </ul>

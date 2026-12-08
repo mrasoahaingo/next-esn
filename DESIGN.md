@@ -799,4 +799,26 @@ liste des CV, avec ses positionnements, ses scores et ses annulations, vit déso
   jour, actions), recherche, filtres par statut, import ; c'est l'ancienne liste de la barre latérale, à sa place.
 - Tableau de bord : cartes KPI, panneau « Derniers positionnements » en tableau, panneaux « Pipeline des CV »,
   « À reprendre », « Distribution des scores », « Compétences demandées », sans zone creuse.
+- **Tableau de bord, r40** (2026-12-09, quick `261208-x5w`, « améliore le dashboard ») : l'écran dit quoi faire
+  avant de dire ce qui s'est passé. Sous les KPI, à gauche (8/12) : **« À reprendre »** en tête, la file de
+  travail (échecs, extraction en cours, import non lancé, puis les fiches de CV à relire, la dernière modifiée
+  d'abord), cinq lignes, le compteur dit toute la file et le pied mène à `/cvs?status=reviewing` ; puis
+  « Derniers positionnements » et « Compétences demandées ». À droite (4/12) : « Pipeline des CV », « Distribution
+  des scores », « Temps passé ». Règles nées de ce tour, valables pour tout écran de l'app :
+  - **Une seule pilule azur visible** : quand le volet montre « Importer un CV », l'en-tête de page ne le répète
+    pas ; il le montre sur téléphone (volet hors écran) et quand le volet est replié en rail
+    (`md:hidden md:group-has-data-[collapsible=icon]/sidebar-wrapper:inline-flex`).
+  - **Une mesure et son unité** (`components/app/measure.tsx`, `Measure`) : le nombre en Geist Mono, l'unité et les
+    mots en Geist, l'espace du sans (« 61 % », « 1,9 j », « 28 min 48 s », « il y a 2 h »). À côté d'un grand
+    chiffre, l'unité est plus petite et grise. Jamais une phrase entière en mono.
+  - **Une répartition = une barre empilée** (pipeline, compétences) : segments en `flex-grow` à la part de chaque
+    valeur, séparés de 2 px, sans animation ; le pipeline prend les tons des pastilles (ambre « En relecture »,
+    jade « Prêt »), les compétences une seule teinte en trois clartés. Les lignes dessous donnent le compte et
+    sont des liens vers la liste filtrée ; une étape vide reste à sa place, en retrait.
+  - **Un libellé qu'on lit ne se tronque pas à côté de sa barre** : le nom et le taux sur une ligne, la barre
+    dessous (compétences) ; sur téléphone, la piste d'état d'un CV garde ses trois points et cède son mot au nom.
+  - **Pas de bibliothèque de graphiques pour quatre barres** : la distribution des scores est en CSS, la meilleure
+    tranche en haut, le compte au bout de chaque barre (lisible sans survol). recharts reste aux graphiques du
+    positionnement.
+  - Une colonne de grille qui contient du texte tronqué porte `min-w-0`, sinon elle déborde sous 400 px.
 - Édition du CV, positionnement : les mêmes compositions qu'en v1, chaque bloc devenu panneau.

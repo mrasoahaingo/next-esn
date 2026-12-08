@@ -4,21 +4,16 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { GitCompare } from 'lucide-react';
 import { InitialsAvatar } from '@/components/app/initials-avatar';
-import { Panel, PanelBody, PanelFooter, PanelHeader } from '@/components/app/panel';
+import { Measure } from '@/components/app/measure';
+import { Panel, PanelBody, PanelHeader } from '@/components/app/panel';
 import { StatusBadge } from '@/components/app/status-badge';
 import { buttonVariants } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { positioningStatus } from '@/components/cvs/cv-status';
 import { ScoreValue } from '@/components/app/score-value';
 import { cn } from '@/lib/utils';
-import {
-  candidateDisplayName,
-  formatDurationMs,
-  formatDurationSeconds,
-  formatRelativeDate,
-  jobTitleFromDescription,
-} from './dashboard-format';
-import type { DashboardPositioning, TimeByOperation } from './dashboard-stats';
+import { candidateDisplayName, formatRelativeDate, jobTitleFromDescription } from './dashboard-format';
+import type { DashboardPositioning } from './dashboard-stats';
 import { PanelEmpty } from './panel-empty';
 
 const ROW_LINK =
@@ -28,19 +23,15 @@ const ROW_LINK =
  * Derniers positionnements analysés, en tableau dans un panneau : avatar et
  * candidat, mission, score en mono coloré par `scoreTone()`, statut, date
  * relative. La ligne entière est cliquable ; le nom est le lien réel (clavier).
- * Le pied donne le temps passé par opération quand il est mesuré.
  */
 export function RecentPositionings({
   items,
   analyzedCount,
-  timeByOperation,
 }: {
   items: DashboardPositioning[];
   analyzedCount: number;
-  timeByOperation: TimeByOperation;
 }): React.JSX.Element {
   const router = useRouter();
-  const timeEntries = buildTimeEntries(timeByOperation);
 
   return (
     <Panel aria-labelledby="recent-positionings-title">
@@ -105,9 +96,9 @@ export function RecentPositionings({
                         {status.label}
                       </StatusBadge>
                     </TableCell>
-                    <TableCell className="py-2.5 pr-4 text-right font-mono text-xs tabular-nums text-muted-foreground">
+                    <TableCell className="py-2.5 pr-4 text-right text-xs text-muted-foreground">
                       <time dateTime={p.created_at} title={new Date(p.created_at).toLocaleString('fr-FR')}>
-                        {formatRelativeDate(p.created_at)}
+                        <Measure text={formatRelativeDate(p.created_at)} />
                       </time>
                     </TableCell>
                   </TableRow>
@@ -117,33 +108,6 @@ export function RecentPositionings({
           </Table>
         )}
       </PanelBody>
-      {timeEntries.length > 0 ? (
-        <PanelFooter className="flex-wrap">
-          <span className="shrink-0">Temps par opération</span>
-          <dl className="flex min-w-0 flex-wrap gap-x-3 gap-y-0.5 font-mono tabular-nums">
-            {timeEntries.map((entry) => (
-              <div key={entry.label} className="flex gap-1">
-                <dt>{entry.label}</dt>
-                <dd className="text-foreground">{entry.value}</dd>
-              </div>
-            ))}
-          </dl>
-        </PanelFooter>
-      ) : null}
     </Panel>
   );
-}
-
-function buildTimeEntries(time: TimeByOperation): { label: string; value: string }[] {
-  const entries: { label: string; value: string }[] = [];
-  if (time.aiExtractionMs > 0) entries.push({ label: 'Extraction IA', value: formatDurationMs(time.aiExtractionMs) });
-  if (time.aiAnalysisMs > 0) entries.push({ label: 'Analyse IA', value: formatDurationMs(time.aiAnalysisMs) });
-  if (time.aiGenerationMs > 0) entries.push({ label: 'Génération IA', value: formatDurationMs(time.aiGenerationMs) });
-  if (time.userReviewSeconds > 0) {
-    entries.push({ label: 'Relecture', value: formatDurationSeconds(time.userReviewSeconds) });
-  }
-  if (time.userPositioningSeconds > 0) {
-    entries.push({ label: 'Édition', value: formatDurationSeconds(time.userPositioningSeconds) });
-  }
-  return entries;
 }

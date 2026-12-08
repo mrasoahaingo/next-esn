@@ -3,6 +3,7 @@ import {
   buildCvPipeline,
   buildScoreDistribution,
   buildSkillDemand,
+  buildTimeGroups,
   buildToReview,
   computeDashboardStats,
   computeSkillCoverage,
@@ -98,6 +99,34 @@ describe('computeDashboardStats', () => {
   });
 });
 
+describe('buildTimeGroups', () => {
+  it('sépare l’IA et l’équipe, avec un sous-total, sans ligne à zéro', () => {
+    const groups = buildTimeGroups(computeDashboardStats(data).timeByOperation);
+    expect(groups).toEqual([
+      {
+        label: 'IA',
+        totalMs: 120_000,
+        rows: [
+          { label: 'Extraction des CV', ms: 60_000 },
+          { label: 'Analyse des positionnements', ms: 60_000 },
+        ],
+      },
+      {
+        label: 'Vous',
+        totalMs: 120_000,
+        rows: [
+          { label: 'Relecture des CV', ms: 90_000 },
+          { label: 'Édition des positionnements', ms: 30_000 },
+        ],
+      },
+    ]);
+  });
+
+  it('ne rend aucun groupe sans mesure', () => {
+    expect(buildTimeGroups(computeDashboardStats(EMPTY_DASHBOARD_DATA).timeByOperation)).toEqual([]);
+  });
+});
+
 describe('buildScoreDistribution', () => {
   it('range les scores dans quatre tranches, toujours dans le même ordre', () => {
     const { analyzed } = computeDashboardStats(data);
@@ -144,20 +173,65 @@ describe('buildCvPipeline', () => {
 });
 
 describe('buildToReview', () => {
-  it('liste les CV en cours ou en échec et les positionnements en échec, échecs d’abord', () => {
-    const items = buildToReview(data);
+  it('range la file : échecs, extraction en cours, import non lancé, puis fiches à relire', () => {
+    const { items, total, reviewTotal } = buildToReview(data);
     expect(items.map((i) => `${i.kind}:${i.id}`)).toEqual([
       'positioning:p4',
       'cv:c4',
-      'cv:c5',
       'cv:c3',
+      'cv:c5',
+      'cv:c2',
     ]);
     expect(items[1]).toMatchObject({ href: '/review/c4', reason: 'Extraction en échec', tone: 'error' });
     expect(items[0].href).toBe('/review/c1/positioning/p4');
+    expect(items[4]).toMatchObject({ href: '/review/c2', reason: 'Fiche à relire', tone: 'review', status: 'reviewing' });
+    expect(total).toBe(5);
+    expect(reviewTotal).toBe(1);
+  });
+
+  it('compte toute la file, au-delà de la limite, et remonte la fiche modifiée en dernier', () => {
+    const queue = buildToReview(
+      {
+        ...data,
+        candidates: [
+          candidate({ id: 'r1', status: 'reviewing', created_at: '2026-11-20T08:00:00Z' }),
+          candidate({ id: 'r2', status: 'reviewing', created_at: '2026-11-18T08:00:00Z', updated_at: '2026-11-25T08:00:00Z' }),
+          candidate({
+            id: 'r3',
+            status: 'reviewing',
+            created_at: '2026-11-19T08:00:00Z',
+            extracted_data: { personalInfo: { firstName: 'Lina', title: ' Développeuse Java ' } },
+          }),
+          candidate({ id: 'ok', status: 'ready' }),
+        ],
+        positionings: [],
+      },
+      2,
+    );
+    expect(queue.items.map((i) => i.id)).toEqual(['r2', 'r1']);
+    expect(queue.total).toBe(3);
+    expect(queue.reviewTotal).toBe(3);
+    expect(buildToReview({ ...data, positionings: [] }, 10).items.find((i) => i.id === 'c2')?.candidateTitle).toBeUndefined();
+    expect(
+      buildToReview(
+        {
+          ...data,
+          candidates: [
+            candidate({
+              id: 'r3',
+              status: 'reviewing',
+              extracted_data: { personalInfo: { firstName: 'Lina', title: ' Développeuse Java ' } },
+            }),
+          ],
+          positionings: [],
+        },
+        2,
+      ).items[0],
+    ).toMatchObject({ candidateName: 'Lina', candidateTitle: 'Développeuse Java' });
   });
 
   it('nomme le candidat seulement quand son état civil est extrait', () => {
-    const items = buildToReview({
+    const { items } = buildToReview({
       ...data,
       candidates: [
         { id: 'x1', status: 'error', created_at: '2026-11-24T09:00:00Z', extracted_data: { personalInfo: { firstName: 'Noé', lastName: 'Petit' } } },
@@ -169,7 +243,7 @@ describe('buildToReview', () => {
   });
 
   it('respecte la limite', () => {
-    expect(buildToReview(data, 2)).toHaveLength(2);
+    expect(buildToReview(data, 2).items).toHaveLength(2);
   });
 });
 

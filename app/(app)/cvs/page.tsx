@@ -2,7 +2,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { AlertTriangle, RotateCcw } from 'lucide-react';
 import { toast } from 'sonner';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
@@ -18,6 +18,7 @@ import { CvsToolbar } from '@/components/cvs/cvs-toolbar';
 import { positioningResetStatus } from '@/components/cvs/cv-status';
 import {
   countByFilter,
+  CV_FILTERS,
   filterCandidates,
   groupPositioningsByCandidate,
   type CvFilter,
@@ -46,7 +47,12 @@ export default function CvsPage(): React.JSX.Element {
   const retryExtraction = useRetryExtraction();
 
   const [query, setQuery] = useState('');
-  const [filter, setFilter] = useState<CvFilter>('all');
+  // Un lien du tableau de bord (pipeline, « À reprendre ») ouvre la liste déjà filtrée : `/cvs?status=reviewing`.
+  const searchParams = useSearchParams();
+  const [filter, setFilter] = useState<CvFilter>(() => {
+    const requested = searchParams.get('status');
+    return (CV_FILTERS as readonly string[]).includes(requested ?? '') ? (requested as CvFilter) : 'all';
+  });
   const [expanded, setExpanded] = useState<Set<string>>(() => new Set());
 
   const candidates: CvListCandidate[] = useMemo(

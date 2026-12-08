@@ -1,14 +1,7 @@
-'use client';
-
 import { BarChart3 } from 'lucide-react';
 import { Panel, PanelBody, PanelHeader } from '@/components/app/panel';
-import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from '@/components/ui/chart';
-import { Bar, BarChart, XAxis, YAxis } from 'recharts';
+import { cn } from '@/lib/utils';
 import { PanelEmpty } from './panel-empty';
-
-const scoreDistributionConfig: ChartConfig = {
-  count: { label: 'Positionnements', color: 'var(--primary)' },
-};
 
 interface ScoreDistributionChartProps {
   scoreDistribution: { range: string; count: number }[];
@@ -16,14 +9,18 @@ interface ScoreDistributionChartProps {
 }
 
 /**
- * Distribution des scores de matching en quatre tranches, dans un panneau.
- * Une seule teinte, `primary`.
+ * Distribution des scores de matching en quatre tranches, dans un panneau : la
+ * meilleure tranche en haut, une barre par tranche à l'échelle de la plus
+ * fournie, le compte au bout. Une seule teinte, `primary` ; quatre barres ne
+ * demandent pas une bibliothèque de graphiques, et le compte se lit sans survol.
  */
 export function ScoreDistributionChart({
   scoreDistribution,
   analyzedCount,
 }: ScoreDistributionChartProps): React.JSX.Element {
-  const hasData = scoreDistribution.some((d) => d.count > 0);
+  const max = Math.max(0, ...scoreDistribution.map((d) => d.count));
+  const hasData = max > 0;
+  const rows = [...scoreDistribution].reverse();
 
   return (
     <Panel aria-labelledby="score-distribution-title">
@@ -35,21 +32,39 @@ export function ScoreDistributionChart({
       />
       <PanelBody padded={hasData}>
         {hasData ? (
-          <ChartContainer config={scoreDistributionConfig} className="h-[150px] w-full">
-            <BarChart data={scoreDistribution} layout="vertical" margin={{ left: 0, right: 12, top: 4, bottom: 4 }}>
-              <XAxis type="number" hide allowDecimals={false} />
-              <YAxis
-                type="category"
-                dataKey="range"
-                width={52}
-                tick={{ fontSize: 12, fill: 'var(--muted-foreground)', fontFamily: 'var(--font-mono)' }}
-                axisLine={false}
-                tickLine={false}
-              />
-              <ChartTooltip cursor={false} content={<ChartTooltipContent hideIndicator />} />
-              <Bar dataKey="count" fill="var(--color-count)" radius={[0, 4, 4, 0]} barSize={16} isAnimationActive={false} />
-            </BarChart>
-          </ChartContainer>
+          <ol className="flex flex-col gap-3">
+            {rows.map((row) => (
+              <li
+                key={row.range}
+                className="grid grid-cols-[3.25rem_minmax(0,1fr)_1.5rem] items-center gap-3"
+              >
+                <span
+                  className={cn(
+                    'font-mono text-xs tabular-nums',
+                    row.count > 0 ? 'text-foreground' : 'text-muted-foreground',
+                  )}
+                >
+                  {row.range.replace('-', '–')}
+                </span>
+                <span className="h-2 overflow-hidden rounded-full bg-muted" aria-hidden="true">
+                  {row.count > 0 ? (
+                    <span
+                      className="block h-full min-w-1.5 rounded-full bg-primary"
+                      style={{ width: `${(row.count / max) * 100}%` }}
+                    />
+                  ) : null}
+                </span>
+                <span
+                  className={cn(
+                    'text-right font-mono text-sm tabular-nums',
+                    row.count > 0 ? 'text-foreground' : 'text-muted-foreground',
+                  )}
+                >
+                  {row.count}
+                </span>
+              </li>
+            ))}
+          </ol>
         ) : (
           <PanelEmpty
             icon={BarChart3}

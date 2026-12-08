@@ -33,6 +33,7 @@ export function CvStepTrack({
   onRetry,
   retryPending = false,
   compact = false,
+  labelClassName,
   className,
 }: {
   status: string;
@@ -43,6 +44,8 @@ export function CvStepTrack({
   retryPending?: boolean;
   /** Sans la ligne d'indication ni la cause : les points et le mot seulement. */
   compact?: boolean;
+  /** Classes du mot de l'étape (le masquer sur téléphone quand la ligne dit déjà l'état, par exemple). */
+  labelClassName?: string;
   className?: string;
 }): React.JSX.Element {
   const track = cvTrack(status);
@@ -73,6 +76,7 @@ export function CvStepTrack({
           className={cn(
             'truncate text-xs font-medium animate-in fade-in slide-in-from-bottom-1 duration-200 ease-out motion-reduce:animate-none',
             LABEL[track.tone],
+            labelClassName,
           )}
         >
           {track.label}

@@ -129,6 +129,42 @@ export function computeDashboardStats(data: DashboardData): DashboardStats {
   };
 }
 
+// ─── Temps passé ────────────────────────────────────────────────────
+
+export interface TimeGroup {
+  /** « IA » ou « Vous ». */
+  label: string;
+  totalMs: number;
+  rows: { label: string; ms: number }[];
+}
+
+/** Les durées mesurées, en deux groupes : ce que l'IA a passé, ce que l'équipe a passé. Rien à zéro n'est listé. */
+export function buildTimeGroups(time: TimeByOperation): TimeGroup[] {
+  const groups: Omit<TimeGroup, 'totalMs'>[] = [
+    {
+      label: 'IA',
+      rows: [
+        { label: 'Extraction des CV', ms: time.aiExtractionMs },
+        { label: 'Analyse des positionnements', ms: time.aiAnalysisMs },
+        { label: 'Rédaction', ms: time.aiGenerationMs },
+      ],
+    },
+    {
+      label: 'Vous',
+      rows: [
+        { label: 'Relecture des CV', ms: time.userReviewSeconds * 1000 },
+        { label: 'Édition des positionnements', ms: time.userPositioningSeconds * 1000 },
+      ],
+    },
+  ];
+  return groups
+    .map((g) => {
+      const rows = g.rows.filter((r) => r.ms > 0);
+      return { label: g.label, rows, totalMs: rows.reduce((sum, r) => sum + r.ms, 0) };
+    })
+    .filter((g) => g.rows.length > 0);
+}
+
 // ─── Distribution des scores ────────────────────────────────────────
 
 export const SCORE_BUCKETS = ['0-39', '40-59', '60-79', '80-100'] as const;
@@ -246,54 +282,78 @@ export interface ToReviewItem {
   /** « CV » ou « Positionnement ». */
   kind: 'cv' | 'positioning';
   reason: string;
-  /** Ton du statut : échec ou en cours. */
-  tone: 'error' | 'pending';
+  /** Ton du statut : échec, travail en cours, ou fiche qui attend la relecture. */
+  tone: 'error' | 'pending' | 'review';
   created_at: string;
   /** Nom du candidat quand il est connu. */
   candidateName?: string;
+  /** Titre du candidat (« Développeur Java senior ») quand il est extrait. */
+  candidateTitle?: string;
   /** Statut brut du CV (r31) : la piste d'état le lit. */
   status?: string;
 }
 
-const CV_REASONS: Record<string, { reason: string; tone: ToReviewItem['tone'] }> = {
-  error: { reason: 'Extraction en échec', tone: 'error' },
-  extracting: { reason: 'Extraction en cours', tone: 'pending' },
-  uploaded: { reason: 'Importé, extraction non lancée', tone: 'pending' },
+export interface ToReviewQueue {
+  /** Les premières lignes, dans l'ordre de la file. */
+  items: ToReviewItem[];
+  /** Tout ce qui attend, au-delà de la limite d'affichage. */
+  total: number;
+  /** Dont les fiches de CV à relire. */
+  reviewTotal: number;
+}
+
+/** Rang dans la file : ce qui a échoué, ce que l'IA fait en ce moment, ce qui n'est pas lancé, ce qui attend une relecture. */
+const CV_REASONS: Record<string, { reason: string; tone: ToReviewItem['tone']; rank: number }> = {
+  error: { reason: 'Extraction en échec', tone: 'error', rank: 0 },
+  extracting: { reason: 'Extraction en cours', tone: 'pending', rank: 1 },
+  uploaded: { reason: 'Importé, extraction non lancée', tone: 'pending', rank: 2 },
+  reviewing: { reason: 'Fiche à relire', tone: 'review', rank: 3 },
 };
 
-export function buildToReview(data: DashboardData, limit = 5): ToReviewItem[] {
-  const items: ToReviewItem[] = [];
+export function buildToReview(data: DashboardData, limit = 5): ToReviewQueue {
+  const ranked: { item: ToReviewItem; rank: number; date: string }[] = [];
   for (const c of data.candidates) {
     const entry = CV_REASONS[c.status];
     if (!entry) continue;
-    items.push({
-      id: c.id,
-      href: `/review/${c.id}`,
-      kind: 'cv',
-      created_at: c.created_at,
-      candidateName: knownCandidateName(c.extracted_data),
-      status: c.status,
-      ...entry,
+    ranked.push({
+      rank: entry.rank,
+      // Une fiche à relire se classe par sa dernière modification : celle qu'on vient de toucher remonte.
+      date: entry.tone === 'review' ? (c.updated_at ?? c.created_at) : c.created_at,
+      item: {
+        id: c.id,
+        href: `/review/${c.id}`,
+        kind: 'cv',
+        created_at: c.created_at,
+        candidateName: knownCandidateName(c.extracted_data),
+        candidateTitle: c.extracted_data?.personalInfo?.title?.trim() || undefined,
+        status: c.status,
+        reason: entry.reason,
+        tone: entry.tone,
+      },
     });
   }
   for (const p of data.positionings) {
     if (p.status !== 'error') continue;
-    items.push({
-      id: p.id,
-      href: `/review/${p.candidate_id}/positioning/${p.id}`,
-      kind: 'positioning',
-      reason: 'Analyse en échec',
-      tone: 'error',
-      created_at: p.created_at,
-      candidateName: knownCandidateName(p.candidates?.extracted_data),
+    ranked.push({
+      rank: 0,
+      date: p.created_at,
+      item: {
+        id: p.id,
+        href: `/review/${p.candidate_id}/positioning/${p.id}`,
+        kind: 'positioning',
+        reason: 'Analyse en échec',
+        tone: 'error',
+        created_at: p.created_at,
+        candidateName: knownCandidateName(p.candidates?.extracted_data),
+      },
     });
   }
-  return items
-    .sort((a, b) => {
-      if (a.tone !== b.tone) return a.tone === 'error' ? -1 : 1;
-      return b.created_at.localeCompare(a.created_at);
-    })
-    .slice(0, limit);
+  ranked.sort((a, b) => a.rank - b.rank || b.date.localeCompare(a.date));
+  return {
+    items: ranked.slice(0, limit).map((r) => r.item),
+    total: ranked.length,
+    reviewTotal: ranked.filter((r) => r.item.tone === 'review').length,
+  };
 }
 
 /** Nom du candidat seulement quand l'état civil est extrait ; sinon `undefined` (la ligne dira « CV »). */
