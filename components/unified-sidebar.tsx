@@ -4,6 +4,7 @@
 
 import { useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
+import dynamic from 'next/dynamic';
 import { usePathname, useRouter } from 'next/navigation';
 import { useAuth, UserButton, useUser } from '@clerk/nextjs';
 import {
@@ -32,7 +33,13 @@ import { useOrgBranding } from '@/components/org-branding-provider';
 import { EsneoFullLogo } from '@/components/esneo-full-logo';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { CommandPalette } from '@/components/command-palette';
-import { NewMissionDialog } from '@/components/new-mission-dialog';
+
+// Chargé à la première ouverture : le dialogue embarque l'éditeur de fiche
+// (Tiptap, ~350 Ko), inutile sur les pages qui ne créent pas de mission.
+const NewMissionDialog = dynamic(
+  () => import('@/components/new-mission-dialog').then((m) => m.NewMissionDialog),
+  { ssr: false },
+);
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
@@ -129,6 +136,8 @@ export function UnifiedSidebar(): React.JSX.Element | null {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [showNewMission, setShowNewMission] = useState(false);
+  // Monté à la première ouverture puis gardé, pour l'animation de fermeture.
+  const [newMissionRequested, setNewMissionRequested] = useState(false);
 
   const { isDemoMode, toggleDemoMode } = useDemoModeStore();
   const { isSuperAdmin } = useSuperAdmin();
@@ -286,7 +295,12 @@ export function UnifiedSidebar(): React.JSX.Element | null {
                   <Upload />
                   Importer un CV
                 </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => setShowNewMission(true)}>
+                <DropdownMenuItem
+                  onClick={() => {
+                    setNewMissionRequested(true);
+                    setShowNewMission(true);
+                  }}
+                >
                   <Briefcase />
                   Nouvelle mission
                 </DropdownMenuItem>
@@ -366,7 +380,9 @@ export function UnifiedSidebar(): React.JSX.Element | null {
       </Sidebar>
 
       <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} />
-      <NewMissionDialog open={showNewMission} onOpenChange={setShowNewMission} onCreated={closeMobile} />
+      {newMissionRequested ? (
+        <NewMissionDialog open={showNewMission} onOpenChange={setShowNewMission} onCreated={closeMobile} />
+      ) : null}
     </>
   );
 }
