@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { getSupabase } from '@/lib/utils/supabase';
 import { requireOrgId } from '@/lib/utils/auth';
+import { MISSION_LIST_COLUMNS, toMissionListItem } from '@/lib/utils/list-payloads';
 import { launchMissionJobPostingAnalysisAfterContentChange } from '@/lib/services/job-posting-analyze-trigger';
 
 const createMissionSchema = z.object({
@@ -17,19 +18,13 @@ export async function GET() {
 
     const { data, error } = await supabase
       .from('missions')
-      .select('*, positionings(id)')
+      .select(MISSION_LIST_COLUMNS)
       .eq('org_id', orgId)
       .order('created_at', { ascending: false });
 
     if (error) throw error;
 
-    const missions = (data ?? []).map((m) => ({
-      ...m,
-      positioning_count: m.positionings?.length ?? 0,
-      positionings: undefined,
-    }));
-
-    return NextResponse.json(missions);
+    return NextResponse.json((data ?? []).map(toMissionListItem));
   } catch (error: unknown) {
     if (error instanceof NextResponse) return error;
     return NextResponse.json({ error: (error as Error).message }, { status: 500 });

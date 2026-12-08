@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { getSupabase } from '@/lib/utils/supabase';
 import { requireOrgId } from '@/lib/utils/auth';
+import { POSITIONING_LIST_COLUMNS, toPositioningListItem } from '@/lib/utils/list-payloads';
 import { triggerMissionPositioningAnalysis } from '@/lib/services/positioning-analyze-trigger';
 import {
   isPositioningWorkflowRunActive,
@@ -21,12 +22,17 @@ export async function GET() {
 
     const { data, error } = await supabase
       .from('positionings')
-      .select('id, candidate_id, mission_id, job_description, status, analysis, workflow_run_id, created_at, candidates(id, extracted_data), missions(id, title, company)')
+      .select(POSITIONING_LIST_COLUMNS)
       .eq('org_id', orgId)
       .order('created_at', { ascending: false });
 
     if (error) throw error;
-    return NextResponse.json(data);
+    // Supabase type `candidates` en tableau faute de types générés : une ligne a au plus un candidat.
+    return NextResponse.json(
+      (data ?? []).map((row) =>
+        toPositioningListItem(row as unknown as Parameters<typeof toPositioningListItem>[0]),
+      ),
+    );
   } catch (error: unknown) {
     if (error instanceof NextResponse) return error;
     return NextResponse.json({ error: (error as Error).message }, { status: 500 });
