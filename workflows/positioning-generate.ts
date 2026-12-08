@@ -27,7 +27,7 @@ import {
   buildMissionPositionHeadline,
   parsePositioningAnswers,
 } from '@/lib/services/positioning.service';
-import { computeReferenceYearsOfExperience } from '@/lib/utils/cv-experience-time';
+import { computeReferenceYearsOfExperience, prepareCvForMatchingPrompt } from '@/lib/utils/cv-experience-time';
 import { withMandatoryJobPostingLists } from '@/lib/services/job-posting-analysis.service';
 import { mergeMatchingWeights } from '@/lib/config/matching-weights';
 import { getOrganizationSettings, toPositioningPromptBranding } from '@/lib/utils/org-settings';
@@ -43,6 +43,7 @@ import { resolveLlmTask } from '@/lib/llm/resolve-task';
 import { TASK_KEY, type TaskKey } from '@/lib/llm/task-keys';
 import { sanitizeForJsonb, type JsonbSanitizeMeta } from '@/lib/utils/pg-jsonb-safe';
 import { sanitizeExtractedCv } from '@/lib/utils/cv-sanitize';
+import { enforceTailoredCvIntegrity } from '@/lib/services/tailored-cv-integrity';
 
 async function fetchAndGenerate(
   positioningId: string,
@@ -382,10 +383,30 @@ async function fetchAndGenerate(
     async function finalizeTailoredCv(): Promise<void> {
       if (!acc.tailoredCv) return;
       const tailoredCv = sanitizeExtractedCv(acc.tailoredCv);
-      if (referenceYears !== undefined && tailoredCv.personalInfo) {
-        tailoredCv.personalInfo = { ...tailoredCv.personalInfo, yearsOfExperience: referenceYears };
+      // Le CV retravaillé est le CV d'origine avec du gras, rien d'autre (phase 15, D-13) :
+      // tout champ réécrit, ajouté ou retiré par le modèle reprend le texte d'origine.
+      const { cv: conformCv } = enforceTailoredCvIntegrity(
+        sanitizeExtractedCv(cv),
+        tailoredCv as ExtractedCV,
+      );
+      // Ce que le modèle a réellement changé se mesure contre le CV qu'il a lu (préparé pour
+      // le prompt : la première expérience sans fin datée y est « en cours »), pas contre le CV brut.
+      const rewritten = enforceTailoredCvIntegrity(
+        prepareCvForMatchingPrompt(cv, referenceDate),
+        tailoredCv as ExtractedCV,
+      ).restored;
+      if (rewritten.length > 0) {
+        // Jamais le contenu du CV : uniquement les champs remis d'origine.
+        console.warn('Tailored CV integrity: fields restored from the source CV', {
+          positioningId,
+          count: rewritten.length,
+          paths: rewritten.slice(0, 20).map((d) => d.path),
+        });
       }
-      acc.tailoredCv = tailoredCv;
+      if (referenceYears !== undefined && conformCv.personalInfo) {
+        conformCv.personalInfo = { ...conformCv.personalInfo, yearsOfExperience: referenceYears };
+      }
+      acc.tailoredCv = conformCv;
       await emitter.flush();
     }
     await runLocked(finalizeTailoredCv);
