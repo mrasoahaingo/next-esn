@@ -475,18 +475,21 @@ Pour décider si le candidat **tient le niveau** du poste (séniorité, autonomi
 
 /**
  * Consigne ajoutée à la synthèse quand le score a été calculé par le code sur le barème
- * (phase 15, D-11) : le modèle ne recalcule pas le score, il l'explique.
+ * (phase 15, D-11 et D-19) : le résumé explique le score affiché, et `matchScore` reste
+ * l'estimation propre du modèle. Elle n'est pas affichée : un grand écart avec le calcul
+ * plafonne la fiabilité (`scoreDivergence`). Si le modèle recopiait le score calculé, ce
+ * contrôle ne verrait jamais rien.
  */
 export function buildComputedScoreSynthesisBlock(mergedAnalysis: Partial<PositioningAnalysis>): string {
   const rubric = mergedAnalysis.rubric;
   if (!rubric || rubric.method !== 'rubric' || typeof rubric.score !== 'number') return '';
-  return `## Score déjà calculé (ne pas le recalculer)
+  return `## Score affiché : calculé par le système
 
-Le score est **${rubric.score} / 100**. Le système l'a calculé sur le barème de la mission, à partir du verdict de chaque critère et des citations qu'il a retrouvées dans le CV (détail dans \`rubric\` ci-dessous). **matchScore vaut exactement ${rubric.score}.**
+Le score affiché à l'utilisateur est **${rubric.score} / 100**. Le système l'a calculé sur le barème de la mission, à partir du verdict de chaque critère et des citations qu'il a retrouvées dans le CV (détail dans \`rubric\` ci-dessous).
 
-- Rédige **matchSummary** pour qu'il explique ce score : les critères prouvés qui pèsent le plus, ceux qui restent sans preuve, et les critères éliminatoires encore à vérifier.
+- **matchSummary** explique ce score affiché : les critères prouvés qui pèsent le plus, ceux qui restent sans preuve, et les critères éliminatoires encore à vérifier. N'y écris aucun chiffre de score.
 - N'affirme rien qu'un verdict \`unproven\`, \`absent\` ou \`unassessed\` contredit : sans citation retrouvée, une compétence n'est pas acquise, elle est à vérifier.
-- Les règles ci-dessus sur la fenêtre récente et le niveau attendu s'appliquent au résumé et à la fiabilité, plus au score.
+- **matchScore** : donne ta propre estimation, indépendante du calcul, selon les règles ci-dessus (fenêtre récente, niveau attendu). Elle n'est pas affichée : elle sert à repérer un écart avec le calcul. Ne recopie pas ${rubric.score} par principe.
 
 `;
 }

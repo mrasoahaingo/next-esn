@@ -104,8 +104,10 @@ describe('règles du barème et score calculé (phase 15)', () => {
 
   it('transmet le score calculé à la synthèse, et seulement celui-là', () => {
     const computed = buildComputedScoreSynthesisBlock({ rubric: { method: 'rubric', score: 74, criteria: [] } });
-    expect(computed).toContain('Le score est **74 / 100**');
-    expect(computed).toContain('matchScore vaut exactement 74');
+    expect(computed).toContain('Le score affiché à l\'utilisateur est **74 / 100**');
+    // Le modèle garde sa propre estimation : c'est elle que le contrôle d'écart compare au calcul.
+    expect(computed).toContain('donne ta propre estimation, indépendante du calcul');
+    expect(computed).not.toContain('vaut exactement');
     expect(buildComputedScoreSynthesisBlock({ rubric: { method: 'model', reason: 'no_rubric', criteria: [] } })).toBe('');
     expect(buildComputedScoreSynthesisBlock({})).toBe('');
     const synthesis = buildPositioningSynthesisUserContent(
@@ -117,6 +119,6 @@ describe('règles du barème et score calculé (phase 15)', () => {
       { referenceDate: REF },
       null,
     );
-    expect(synthesis).toContain('## Score déjà calculé (ne pas le recalculer)');
+    expect(synthesis).toContain('## Score affiché : calculé par le système');
   });
 });
