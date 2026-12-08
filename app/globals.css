@@ -451,3 +451,19 @@ body {
 @utility animate-shimmer {
   animation: none;
 }
+
+/* ─── Aperçu PDF (components/app/pdf-pages.tsx) ─────────────────────────
+ * Le canvas est dessiné à une largeur arrondie puis ramené à la largeur du conteneur :
+ * un écart de quelques pixels ne redessine rien. react-pdf pose min-width et la taille
+ * du canvas en style inline, d'où les !important. */
+.pdf-pages .pdf-pages-page {
+  min-width: 0 !important;
+  overflow: hidden;
+  border-radius: 2px;
+  box-shadow: var(--panel-shadow-sm);
+}
+
+.pdf-pages .pdf-pages-page canvas {
+  width: 100% !important;
+  height: auto !important;
+}
