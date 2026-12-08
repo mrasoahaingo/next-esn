@@ -4,6 +4,7 @@ import {
   experienceRelevanceBadge,
   formatCount,
   formatStrongSkillsCount,
+  scoreMethodLine,
   skillRelevanceBadge,
 } from './relevance-badge';
 
@@ -55,5 +56,45 @@ describe('formatCount', () => {
     expect(formatCount(3, 'lacune', 'lacunes')).toBe('3 lacunes');
     expect(formatCount(0, 'lacune', 'lacunes')).toBeNull();
     expect(formatCount(0, 'lacune', 'lacunes', 'Aucune')).toBe('Aucune');
+  });
+});
+
+describe('scoreMethodLine (phase 15)', () => {
+  const criterion = (over: Record<string, unknown>) => ({
+    keyPointId: 'k',
+    label: 'k',
+    weight: 0.5,
+    verdict: 'proven',
+    factor: 1,
+    points: 50,
+    maxPoints: 50,
+    ...over,
+  });
+
+  it('ne dit rien pour une analyse sans calcul', () => {
+    expect(scoreMethodLine(undefined)).toBeNull();
+    expect(scoreMethodLine(null)).toBeNull();
+  });
+
+  it('compte les critères prouvés et résume les éliminatoires', () => {
+    const line = scoreMethodLine({
+      method: 'rubric',
+      score: 75,
+      criteria: [
+        criterion({ tier: 'hard_constraint', weight: 0, verdict: 'unproven', factor: 0 }),
+        criterion({ tier: 'must_have' }),
+        criterion({ tier: 'should_have', verdict: 'mentioned', factor: 0.5 }),
+        criterion({ tier: 'should_have', verdict: 'absent', factor: 0 }),
+      ],
+    } as never);
+    expect(line?.text).toBe('Calculé sur le barème de la mission : 2 critères sur 3 avec une preuve retrouvée dans le CV.');
+    expect(line?.gates).toEqual({ label: '1 critère éliminatoire à vérifier', tone: 'warn' });
+  });
+
+  it('dit pourquoi le modèle a estimé le score', () => {
+    expect(scoreMethodLine({ method: 'model', reason: 'no_rubric', criteria: [] })?.text).toBe(
+      'Estimé par le modèle : la mission n’a pas de barème pondéré.',
+    );
+    expect(scoreMethodLine({ method: 'model', reason: 'low_coverage', coverage: 0.07, criteria: [] })?.text).toContain('7 % du barème');
   });
 });

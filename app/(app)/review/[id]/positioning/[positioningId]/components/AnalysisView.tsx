@@ -24,6 +24,7 @@ import {
   experienceRelevanceBadge,
   formatCount,
   formatStrongSkillsCount,
+  scoreMethodLine,
 } from './relevance-badge';
 
 interface AnalysisViewProps {
@@ -243,6 +244,7 @@ export function AnalysisView({
   const score = analysis?.matchScore;
   const confidence = confidenceBadge(analysis?.matchScoreConfidence);
   const confidenceNote = analysis?.matchScoreConfidenceNote?.trim();
+  const scoreMethod = scoreMethodLine(analysis?.rubric);
 
   const skills = analysis?.skillMatches ?? [];
   const experiences = analysis?.experienceRelevance ?? [];
@@ -320,6 +322,15 @@ export function AnalysisView({
                 ) : (
                   <p className="text-sm text-muted-foreground">Aucune synthèse pour ce calcul.</p>
                 )}
+
+                {scoreMethod ? (
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+                    <p className="text-xs text-muted-foreground">{scoreMethod.text}</p>
+                    {scoreMethod.gates ? (
+                      <StatusBadge tone={scoreMethod.gates.tone}>{scoreMethod.gates.label}</StatusBadge>
+                    ) : null}
+                  </div>
+                ) : null}
 
                 {recruiterDraftsDifferFromSnapshot && (
                   <Alert className="border-warning/40 bg-warning/8 text-foreground">

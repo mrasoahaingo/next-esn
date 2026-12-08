@@ -5,6 +5,7 @@
  */
 
 import type { StatusTone } from '@/components/app/status-badge';
+import type { PositioningRubric } from '@/lib/schema';
 import { normalizeRelevance, type SkillRelevance } from './matching-readout';
 
 export type RelevanceBadge = { label: string; tone: StatusTone };
@@ -67,4 +68,46 @@ export function formatStrongSkillsCount({ strong, total }: { strong: number; tot
 export function formatCount(count: number, singular: string, plural: string, zero?: string): string | null {
   if (count <= 0) return zero ?? null;
   return `${count} ${count > 1 ? plural : singular}`;
+}
+
+// ─── Méthode du score (phase 15) ─────────────────────────────────────────────
+
+export type ScoreMethodLine = {
+  /** D'où vient le score, en une phrase. */
+  text: string;
+  /** Décision portée par les critères éliminatoires, quand la mission en a. */
+  gates: RelevanceBadge | null;
+};
+
+/**
+ * La ligne sous le score : calculé sur le barème (et sur combien de critères prouvés), ou
+ * estimé par le modèle et pourquoi. `null` pour une analyse antérieure à la phase 15.
+ */
+export function scoreMethodLine(rubric: PositioningRubric | null | undefined): ScoreMethodLine | null {
+  if (!rubric) return null;
+  const gateCriteria = rubric.criteria.filter((c) => c.tier === 'hard_constraint');
+  const toCheck = gateCriteria.filter((c) => c.verdict !== 'proven').length;
+  const gates: RelevanceBadge | null =
+    gateCriteria.length === 0
+      ? null
+      : toCheck === 0
+        ? { label: gateCriteria.length > 1 ? 'Critères éliminatoires prouvés' : 'Critère éliminatoire prouvé', tone: 'ok' }
+        : { label: `${toCheck} critère${toCheck > 1 ? 's' : ''} éliminatoire${toCheck > 1 ? 's' : ''} à vérifier`, tone: 'warn' };
+
+  if (rubric.method === 'rubric') {
+    const weighted = rubric.criteria.filter((c) => c.tier !== 'hard_constraint');
+    const withProof = weighted.filter((c) => c.factor > 0).length;
+    return {
+      text: `Calculé sur le barème de la mission : ${withProof} critère${withProof > 1 ? 's' : ''} sur ${weighted.length} avec une preuve retrouvée dans le CV.`,
+      gates,
+    };
+  }
+  if (rubric.reason === 'low_coverage') {
+    const percent = Math.round((rubric.coverage ?? 0) * 100);
+    return {
+      text: `Estimé par le modèle : l’analyse n’a évalué que ${percent} % du barème de la mission. Relancez-la pour obtenir un score calculé.`,
+      gates: null,
+    };
+  }
+  return { text: 'Estimé par le modèle : la mission n’a pas de barème pondéré.', gates: null };
 }
