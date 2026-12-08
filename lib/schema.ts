@@ -736,6 +736,8 @@ export const jobPostingAnalysisSchema = z.object({
     .record(z.string(), z.lazy(() => jobPostingKeyPointExplainSchema))
     .optional()
     .describe('Cache d’explications détaillées par point clé (clé = pointId)'),
+  /** Date du dernier ajustement du barème par le recruteur (phase 18) ; une réanalyse de la fiche l'efface. */
+  rubricAdjustedAt: z.string().optional(),
 });
 
 export type JobPostingAnalysis = z.infer<typeof jobPostingAnalysisSchema>;

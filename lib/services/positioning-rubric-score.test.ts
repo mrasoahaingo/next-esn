@@ -12,7 +12,9 @@ import {
   criterionState,
   hasScoringRubric,
   mergeSkillJudgements,
+  applyRubricToAnalysis,
   resetRecruiterVerdicts,
+  reweightRubric,
   rubricConfidenceNote,
   scoreDivergence,
 } from '@/lib/services/positioning-rubric-score';
@@ -466,5 +468,115 @@ describe('niveau d’expertise attendu (D-24)', () => {
     expect(capConfidence('high', oneBelow)).toBe('medium');
     const farBelow = computeRubricScore({ keyPoints, skillMatches: [level({ relevance: 'missing', evidenceStatus: 'none' }), ...strongSkills] });
     expect(rubricConfidenceNote(farBelow)).toBe('Calcul sur le barème : niveau attendu non atteint, score plafonné à 39.');
+  });
+});
+
+describe('barème ajusté par le recruteur (phase 18)', () => {
+  const base = computeRubricScore({
+    keyPoints: KEY_POINTS,
+    skillMatches: [
+      match('site', { relevance: 'missing', evidenceStatus: 'none' }),
+      match('java'),
+      match('lead', { relevance: 'partial' }),
+      match('postgres', { relevance: 'partial', evidenceKind: 'mentioned' }),
+      match('kotlin', { relevance: 'missing', evidenceStatus: 'none' }),
+    ],
+  });
+  const find = (rubric: typeof base, id: string) => rubric.criteria.find((c) => c.keyPointId === id)!;
+  const withKeyPoint = (id: string, over: Partial<KeyPoint>): KeyPoint[] =>
+    KEY_POINTS.map((point) => (point.id === id ? { ...point, ...over } : point));
+
+  it('sur le même barème, rien ne change', () => {
+    expect(base.score).toBe(60);
+    expect(reweightRubric(base, KEY_POINTS)).toEqual(base);
+  });
+
+  it('de nouveaux poids déplacent les points, pas les verdicts', () => {
+    const keyPoints = withKeyPoint('java', { importanceWeight: 0.2 }).map((point) =>
+      point.id === 'lead' ? { ...point, importanceWeight: 0.5 } : point,
+    );
+    const out = reweightRubric(base, keyPoints);
+    // 20 + 50 × 0,5 + 20 × 0,25 + 0
+    expect(out.score).toBe(50);
+    expect(find(out, 'java')).toMatchObject({ points: 20, maxPoints: 20, verdict: 'proven' });
+    expect(find(out, 'java').weight).toBeCloseTo(0.2);
+    expect(find(out, 'lead')).toMatchObject({ points: 25, maxPoints: 50, verdict: 'partial' });
+  });
+
+  it('un critère passé en bloquant ne donne plus de points et entre dans la décision', () => {
+    const out = reweightRubric(base, withKeyPoint('java', { requirementTier: 'hard_constraint', importanceWeight: undefined }));
+    // Restent lead 0,3, postgres 0,2 et kotlin 0,1, ramenés à 1 : 50 × 0,5 + 33,3 × 0,25 + 0
+    expect(out.score).toBe(33);
+    expect(find(out, 'java')).toMatchObject({ tier: 'hard_constraint', weight: 0, points: 0, maxPoints: 0, verdict: 'proven' });
+    expect(out.decision).toBe('to_check');
+    const cleared = reweightRubric(
+      applyRecruiterVerdict(base, 'site', 'proven'),
+      withKeyPoint('java', { requirementTier: 'hard_constraint', importanceWeight: undefined }),
+    );
+    expect(cleared.decision).toBe('presentable');
+  });
+
+  it('un bloquant passé en pondéré compte avec le verdict déjà posé', () => {
+    const out = reweightRubric(base, withKeyPoint('site', { requirementTier: 'must_have', importanceWeight: 0.25 }));
+    // (40 + 15 + 5 + 0) sur un total de 125 points bruts
+    expect(out.score).toBe(48);
+    expect(find(out, 'site')).toMatchObject({ tier: 'must_have', weight: 0.2, points: 0, maxPoints: 20, verdict: 'absent' });
+    expect(out.decision).toBe('presentable');
+  });
+
+  it('garde les corrections du recruteur, et permet encore de les retirer', () => {
+    const corrected = applyRecruiterVerdict(base, 'lead', 'proven');
+    const keyPoints = withKeyPoint('java', { importanceWeight: 0.2 }).map((point) =>
+      point.id === 'lead' ? { ...point, importanceWeight: 0.5 } : point,
+    );
+    const out = reweightRubric(corrected, keyPoints);
+    expect(find(out, 'lead')).toMatchObject({ recruiterVerdict: 'proven', computedFactor: 0.5, points: 50 });
+    expect(out.score).toBe(75);
+    expect(resetRecruiterVerdicts(out).score).toBe(50);
+  });
+
+  it('un point clé jamais jugé reste « non évalué » et baisse la couverture', () => {
+    const some = reweightRubric(base, [...KEY_POINTS, kp('docker', { importanceWeight: 0.5 })]);
+    expect(find(some, 'docker')).toMatchObject({ verdict: 'unassessed', factor: 0, points: 0 });
+    expect(some).toMatchObject({ method: 'rubric', score: 40, coverage: 0.67 });
+    const most = reweightRubric(base, [...KEY_POINTS, kp('docker', { importanceWeight: 1 })]);
+    expect(most).toMatchObject({ method: 'model', reason: 'low_coverage', coverage: 0.5 });
+    expect(most.score).toBeUndefined();
+  });
+
+  it('garde le critère de niveau et son plafond', () => {
+    const keyPoints = [kp(EXPERTISE_LEVEL_KEY_POINT_ID, { requirementTier: 'hard_constraint', aspect: 'other' }), ...KEY_POINTS];
+    const capped = computeRubricScore({
+      keyPoints,
+      skillMatches: [
+        match(EXPERTISE_LEVEL_KEY_POINT_ID, { relevance: 'missing', evidenceStatus: 'none' }),
+        match('site'),
+        match('java'),
+        match('lead'),
+        match('postgres'),
+        match('kotlin'),
+      ],
+    });
+    expect(capped).toMatchObject({ score: LEVEL_NOT_MET_SCORE_CAP, scoreBeforeCap: 100 });
+    const out = reweightRubric(capped, keyPoints.map((point) => (point.id === 'java' ? { ...point, importanceWeight: 0.1 } : point)));
+    expect(out.criteria[0]).toMatchObject({ keyPointId: EXPERTISE_LEVEL_KEY_POINT_ID, level: true, verdict: 'absent' });
+    expect(out).toMatchObject({ score: LEVEL_NOT_MET_SCORE_CAP, scoreBeforeCap: 100 });
+  });
+
+  it('sans critère jugé, le barème reste tel quel', () => {
+    const none = computeRubricScore({ keyPoints: [], skillMatches: [] });
+    expect(reweightRubric(none, KEY_POINTS)).toBe(none);
+  });
+
+  it('pose le barème recalculé dans l’analyse', () => {
+    const analysis = { matchScore: 60, modelMatchScore: 71, matchScoreConfidence: 'high' as const, rubric: base };
+    const reweighted = reweightRubric(base, withKeyPoint('java', { importanceWeight: 0.2 }));
+    const next = applyRubricToAnalysis(analysis, reweighted);
+    expect(next.matchScore).toBe(reweighted.score);
+    expect(next.rubric).toBe(reweighted);
+    expect(next.matchScoreConfidence).toBe('medium');
+    // Quand le barème ne sert plus, le score du modèle reprend la main.
+    const lowCoverage = reweightRubric(base, [...KEY_POINTS, kp('docker', { importanceWeight: 1 })]);
+    expect(applyRubricToAnalysis(analysis, lowCoverage).matchScore).toBe(71);
   });
 });

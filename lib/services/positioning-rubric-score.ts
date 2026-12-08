@@ -2,6 +2,7 @@ import type {
   JobPostingAnalysis,
   JobPostingKeyPointAspect,
   JobPostingRequirementTier,
+  PositioningAnalysis,
   PositioningRubric,
   PositioningRubricCriterion,
   PositioningRubricVerdict,
@@ -177,6 +178,15 @@ function weightedKeyPoints(keyPoints: ReadonlyArray<KeyPoint>): KeyPoint[] {
       kp.requirementTier !== 'hard_constraint' &&
       (kp.requirementTier !== undefined || (typeof kp.importanceWeight === 'number' && kp.importanceWeight > 0)),
   );
+}
+
+/** Les critères pondérés d'un barème et la part du score de chacun (somme 1). */
+export function rubricWeights(
+  keyPoints: ReadonlyArray<KeyPoint> | null | undefined,
+): Array<{ keyPoint: KeyPoint; weight: number }> {
+  const weighted = weightedKeyPoints(keyPoints ?? []);
+  const weights = weightsFor(weighted);
+  return weighted.map((keyPoint, index) => ({ keyPoint, weight: weights[index] }));
 }
 
 /** Vrai quand la mission a un barème sur lequel calculer un score. */
@@ -436,6 +446,96 @@ export function resetRecruiterVerdicts(rubric: PositioningRubric): PositioningRu
   return rubric.criteria
     .filter((criterion) => criterion.recruiterVerdict)
     .reduce((current, criterion) => applyRecruiterVerdict(current, criterion.keyPointId, null), rubric);
+}
+
+// ─── Barème ajusté par le recruteur (phase 18) ───────────────────────────────
+
+/**
+ * Recalcule un barème déjà jugé sur les points clés de la mission tels qu'ils sont
+ * maintenant (niveaux d'exigence et poids ajustés par le recruteur), sans rejuger : les
+ * verdicts, les jugements partagés et les corrections du recruteur sont gardés. Un critère
+ * qui devient bloquant ne donne plus de points ; un bloquant qui devient pondéré compte
+ * avec le verdict déjà posé ; un point clé qui n'avait pas été jugé reste « non évalué ».
+ * Sans effet quand l'analyse n'avait jugé aucun critère.
+ */
+export function reweightRubric(
+  rubric: PositioningRubric,
+  keyPoints: ReadonlyArray<KeyPoint> | null | undefined,
+): PositioningRubric {
+  if (rubric.criteria.length === 0) return rubric;
+  const previous = new Map(rubric.criteria.map((criterion) => [criterion.keyPointId, criterion]));
+  const carried = (kp: KeyPoint): Partial<PositioningRubricCriterion> & Pick<PositioningRubricCriterion, 'verdict' | 'factor'> => {
+    const found = previous.get(kp.id);
+    if (!found) return { verdict: 'unassessed', factor: 0 };
+    return {
+      verdict: found.verdict,
+      factor: found.factor,
+      ...(found.recruiterVerdict ? { recruiterVerdict: found.recruiterVerdict } : {}),
+      ...(typeof found.computedFactor === 'number' ? { computedFactor: found.computedFactor } : {}),
+      ...(found.judgements ? { judgements: found.judgements } : {}),
+    };
+  };
+
+  const level = rubric.criteria.filter((criterion) => criterion.level);
+  const gateCriteria: PositioningRubricCriterion[] = (keyPoints ?? [])
+    .filter((kp) => kp.requirementTier === 'hard_constraint' && kp.id !== EXPERTISE_LEVEL_KEY_POINT_ID)
+    .map((kp) => ({
+      keyPointId: kp.id,
+      label: kp.label,
+      tier: 'hard_constraint' as const,
+      weight: 0,
+      ...carried(kp),
+      points: 0,
+      maxPoints: 0,
+    }));
+  const weightedCriteria: PositioningRubricCriterion[] = rubricWeights(keyPoints).map(({ keyPoint: kp, weight }) => {
+    const kept = carried(kp);
+    return {
+      keyPointId: kp.id,
+      label: kp.label,
+      ...(kp.requirementTier ? { tier: kp.requirementTier } : {}),
+      weight,
+      ...kept,
+      points: round1(100 * weight * kept.factor),
+      maxPoints: round1(100 * weight),
+    };
+  });
+
+  const criteria = [...level, ...gateCriteria, ...weightedCriteria];
+  const decision = decideFromGates(criteria);
+  const coverage = weightedCriteria
+    .filter((criterion) => criterion.verdict !== 'unassessed')
+    .reduce((sum, criterion) => sum + criterion.weight, 0);
+  if (weightedCriteria.length === 0) return { method: 'model', reason: 'no_rubric', decision, criteria };
+  if (coverage < RUBRIC_MIN_COVERAGE) {
+    return { method: 'model', reason: 'low_coverage', coverage: Math.round(coverage * 100) / 100, decision, criteria };
+  }
+  return {
+    method: 'rubric',
+    ...scored(criteria),
+    decision,
+    coverage: Math.min(1, Math.round(coverage * 100) / 100),
+    ...(rubric.levelYears ? { levelYears: rubric.levelYears } : {}),
+    criteria,
+  };
+}
+
+/**
+ * Pose un barème recalculé dans l'analyse : le score affiché est celui du barème quand il
+ * sert, sinon celui que le modèle proposait ; la fiabilité reste sous le plafond du calcul.
+ */
+export function applyRubricToAnalysis<T extends Partial<PositioningAnalysis>>(analysis: T, rubric: PositioningRubric): T {
+  const matchScore =
+    rubric.method === 'rubric' && typeof rubric.score === 'number'
+      ? rubric.score
+      : (analysis.modelMatchScore ?? analysis.matchScore);
+  const confidence = capConfidence(analysis.matchScoreConfidence, rubric, analysis.modelMatchScore);
+  return {
+    ...analysis,
+    rubric,
+    ...(typeof matchScore === 'number' ? { matchScore } : {}),
+    ...(confidence ? { matchScoreConfidence: confidence } : {}),
+  };
 }
 
 /** Les entrées de l'analyse rattachées à un point clé (par identifiant, à défaut par libellé identique). */
