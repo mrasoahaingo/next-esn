@@ -1319,6 +1319,7 @@ export default function PositioningWizardPage() {
             sourceCv={(candidateData?.extracted_data as ExtractedCV | null | undefined) ?? null}
             onRecruiterVerdict={handleRecruiterVerdict}
             onResetRecruiterVerdicts={handleResetRecruiterVerdicts}
+            matchSheetHref={positioningIdParam ? `/api/positioning/${positioningIdParam}/match-sheet` : null}
             onReAnalyze={handleReAnalyze}
             reAnalyzeDisabled={!canRunPositioningAnalysis || updatePositioning.isPending}
             analysisSnapshotRecruiterEntries={analysisSnapshotRecruiterEntries}

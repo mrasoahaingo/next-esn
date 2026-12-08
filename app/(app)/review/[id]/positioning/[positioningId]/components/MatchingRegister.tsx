@@ -1,7 +1,7 @@
 'use client';
 
 import { Fragment, useState } from 'react';
-import { ChevronRight, FileText, ListChecks, Undo2 } from 'lucide-react';
+import { ChevronRight, FileDown, FileText, ListChecks, Undo2 } from 'lucide-react';
 import { Panel, PanelFooter, PanelHeader } from '@/components/app/panel';
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -115,6 +115,8 @@ interface MatchingRegisterProps {
   onResetCorrections?: () => void;
   /** Enregistrement en cours ou analyse en cours : les sélecteurs sont figés. */
   disabled?: boolean;
+  /** Adresse du PDF « fiche de synthèse client » de ce positionnement (phase 17). */
+  matchSheetHref?: string | null;
 }
 
 /**
@@ -132,6 +134,7 @@ export function MatchingRegister({
   onVerdictChange,
   onResetCorrections,
   disabled,
+  matchSheetHref,
 }: MatchingRegisterProps): React.JSX.Element {
   const [openId, setOpenId] = useState<string | null>(null);
 
@@ -143,6 +146,19 @@ export function MatchingRegister({
         title="Barème de la mission"
         count={`${rows.length} critère${rows.length > 1 ? 's' : ''}`}
         description="Ce que la mission demande, ce que le CV prouve, ce que cela pèse. Corrigez un verdict si vous en savez plus que le CV."
+        actions={
+          matchSheetHref ? (
+            <Button
+              variant="outline"
+              size="sm"
+              nativeButton={false}
+              render={<a href={matchSheetHref} target="_blank" rel="noreferrer" />}
+            >
+              <FileDown aria-hidden />
+              Fiche client
+            </Button>
+          ) : undefined
+        }
       />
       <Table>
         <TableHeader>

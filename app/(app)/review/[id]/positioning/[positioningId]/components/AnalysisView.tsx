@@ -80,6 +80,8 @@ interface AnalysisViewProps {
   onResetRecruiterVerdicts?: () => void;
   /** Enregistrement en cours : les sélecteurs du Registre sont figés. */
   registerDisabled?: boolean;
+  /** Adresse du PDF « fiche de synthèse client » (Registre). */
+  matchSheetHref?: string | null;
 }
 
 const GATE_STATE_TONE: Record<CriterionState, 'ok' | 'warn' | 'err'> = { proven: 'ok', partial: 'warn', absent: 'err' };
@@ -355,6 +357,7 @@ export function AnalysisView({
   onRecruiterVerdict,
   onResetRecruiterVerdicts,
   registerDisabled,
+  matchSheetHref,
 }: AnalysisViewProps) {
   if (!analysis && !isAnalyzing) return null;
 
@@ -500,6 +503,7 @@ export function AnalysisView({
           onVerdictChange={onRecruiterVerdict}
           onResetCorrections={onResetRecruiterVerdicts}
           disabled={registerDisabled}
+          matchSheetHref={matchSheetHref}
         />
       ) : null}
 
