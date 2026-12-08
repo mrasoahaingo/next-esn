@@ -5,7 +5,7 @@ milestone_name: Positionnement prouvé
 status: in_progress
 stopped_at: Phases 15 et 16 terminées et vérifiées en vrai — lot 3 à cadrer
 last_updated: "2026-12-08T00:00:00Z"
-last_activity: 2026-12-08 -- barème des points : trois jugements moyennés par critère, preuve de repli, « partiel » maintenu à la moitié
+last_activity: 2026-12-08 -- niveau d'expertise attendu : critère jugé à part, plafond du score quand il n'est pas atteint
 progress:
   total_phases: 7
   completed_phases: 0
@@ -52,8 +52,7 @@ _To be updated after first plans complete._
 
 - Base de dev : les 22 tâches LLM sont sur `openai/gpt-6-luna` depuis le 2026-12-08 (données de la migration `20261124162405_llm_models_gpt6_luna.sql` appliquées à la main ; l'historique des migrations de cette base n'en garde pas trace).
 - Phases 15 et 16 : vérifiées en vrai le 2026-12-08 sur le positionnement de démonstration `471d6980` (analyse, Registre, correction, génération du CV retravaillé). La remise d'origine d'un champ réécrit n'a pas été exercée en vrai : le modèle n'a rien réécrit.
-- Barème des points traité le 2026-12-08 (15-CONTEXT D-20 à D-23) : « partiel » reste à la moitié, trois jugements moyennés par critère, preuve de repli. La variation entre deux analyses est réduite, pas supprimée. Reste ouvert : le niveau d'expertise attendu ne pèse pas sur le score calculé.
-- Phase 15, point ouvert : le niveau d'expertise attendu ne pèse plus sur le score calculé (il n'entre dans le barème que s'il y figure comme critère) ; l'écart avec le modèle est signalé, pas corrigé. À traiter avec le lot 2 ou 3.
+- Barème des points traité le 2026-12-08 (15-CONTEXT D-20 à D-23) : « partiel » reste à la moitié, trois jugements moyennés par critère, preuve de repli. La variation entre deux analyses est réduite, pas supprimée. Niveau d'expertise attendu traité le même jour (D-24 à D-27) : critère à part en tête du Registre, plafond à 39 seulement s'il est dit non atteint à l'unanimité, garde-fou sur les années.
 - Base de dev : la colonne `positionings.workflow_started_at` manque (`PGRST204` à la prise d'un run d'analyse).
 - Appliquer `supabase/migrations/*_drop_radar.sql` en prod — UNIQUEMENT après accord explicite de l'utilisateur.
 - Appliquer `supabase/migrations/20261208114908_cv_text_rewrite_task.sql` (tâche LLM `cv.text.rewrite`) en prod pour rendre le prompt éditable dans l'admin — déjà appliquée le 2026-12-08 sur `next-esn-local` (hors historique des migrations) ; sans elle, le prompt par défaut du code s'applique. Ne pas utiliser `supabase db push` (appliquerait aussi drop_radar).

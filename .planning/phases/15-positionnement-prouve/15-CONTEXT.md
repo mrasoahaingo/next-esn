@@ -54,6 +54,16 @@ Mesures : la branche « compétences » jugée à répétition par `openai/gpt-6
 - **Limite connue.** Les jugements faits au même moment se ressemblent plus que des jugements faits à des moments différents : le gain réel est sans doute inférieur au gain simulé. Sur le dossier de démonstration, quatre analyses à trois jugements ont donné 78, 66, 66 et 72.
 - **Fiabilité de l'appel.** Le modèle omet `note` sur toutes les entrées dans environ 3 % des appels, ce qui faisait échouer la validation : `note` vaut maintenant une chaîne vide par défaut, et un jugement en échec n'arrête plus l'analyse tant qu'un autre aboutit.
 
+### Le niveau d'expertise attendu (2026-12-08)
+
+Constat : le niveau attendu existe pour chaque mission (`expectedExpertiseLevel` : bande, libellé, parfois un minimum d'années), mais le niveau déduit du CV (`inferredSeniorityBand`) manque sur 46 CV sur 51 de la base de dev, et `hardOnLevel` vaut toujours vrai : aucune comparaison purement calculée n'est possible.
+
+- **D-24 — Le niveau est un critère à part, jugé par la branche « compétences »** (`keyPointId` réservé `expertise-level`), sur le poste actuel du candidat corroboré par le précédent, comme le voulait déjà la consigne de synthèse. Il ne donne pas de points ; il se lit en tête du Registre (« Atteint », « À confirmer », « Non atteint ») et le recruteur peut le corriger.
+- **D-25 — Seul « non atteint » plafonne le score, à 39** (sous la zone « partiel » des couleurs de score), et seulement si les trois jugements le disent. C'est la traduction en calcul de la règle des prompts « le niveau prime sur les technologies ». Un premier essai plafonnait aussi « à confirmer » à 69 : mesuré sur le vrai modèle, il faisait sauter un développeur de 19 ans d'expérience de 83 à 69 d'une analyse à l'autre, le modèle hésitant entre « atteint » et « à confirmer ». « À confirmer » ne touche donc pas au score : il passe la décision à « sous réserve ».
+- **D-26 — Garde-fou calculé sur les années.** Sous le minimum d'années que la fiche demande clairement (`minYearsHint`), le niveau est au mieux « à confirmer », quoi qu'en dise le modèle. Les années sont celles que le code calcule sur les dates des expériences.
+- **D-27 — Seul le recruteur écarte un profil** : « Non atteint » posé par lui donne la décision « écarté » ; jugé par le modèle, il plafonne le score et demande de vérifier.
+- **Mesuré** (sept dossiers, deux à trois analyses chacun) : un stagiaire pour un poste senior est dit « non atteint » à l'unanimité à chaque fois ; les autres profils, y compris des seniors, sont dits « à confirmer » presque toujours. La décision « sous réserve » sera donc fréquente. Le plafond n'a pas eu à jouer en vrai : le seul profil « non atteint » avait déjà 9 points au barème.
+
 ## Hors périmètre
 
 - L'écran « Registre » et la correction des verdicts par le recruteur (lot 2).
@@ -63,7 +73,7 @@ Mesures : la branche « compétences » jugée à répétition par `openai/gpt-6
 
 ## Points ouverts, assumés
 
-- **Le niveau attendu ne pèse plus sur le score calculé.** Les prompts donnaient au niveau d'expertise une « priorité absolue » ; le barème ne le compte que s'il y figure comme critère. D-19 signale l'écart, sans le corriger. À traiter avec le lot 2 ou 3 (par exemple un critère de niveau ajouté d'office au barème).
+- Le niveau attendu : traité, voir D-24 à D-27.
 - **Aucun vrai passage par le modèle n'a pu être fait** : la passerelle IA refuse le modèle de la branche « questions » (« No provider for google/gemini-3-flash supports the requested inference region »). L'effet des nouvelles consignes sur les citations du modèle reste donc à constater.
 
 - Les seuils (80 % de recouvrement, 40 % de poids non évalué, facteur 0,5 pour « mentionné ») sont des choix de départ, nommés en constantes ; ils n'ont pas été calibrés sur des analyses réelles.

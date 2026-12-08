@@ -54,11 +54,15 @@ Lancée par le bouton « Générer le CV » de l'étape 3, sur le positionnement
 
 Traité, voir 15-CONTEXT D-20 à D-23. Vérifié en vrai sur le positionnement de démonstration, par « Relancer l'analyse » : trois jugements, score 68 (estimation du modèle 74), quatre critères aux jugements partagés, dont Node.js et TypeScript à 14,7 sur 22 (« partiel, partiel, prouvé ») ; le Registre affiche la mention.
 
+## Niveau d'expertise attendu (2026-12-08, nuit)
+
+Traité, voir 15-CONTEXT D-24 à D-27. Vérifié en vrai sur le positionnement de démonstration : ligne « Niveau attendu : senior » en tête du Registre, jugée « À confirmer » sans effet sur le score (72) ; posée à « Non atteint » par le recruteur, le score passe à 39 (« Total 72 / 100, plafonné à 39 par le niveau »), la décision à « Écarté par le recruteur » ; « Revenir à l'analyse » rétablit 72.
+
 ## Reste ouvert
 
-1. La variation n'est pas supprimée, elle est réduite d'environ un tiers en simulation, peut-être moins en vrai.
-2. Le niveau d'expertise attendu ne pèse pas sur le score calculé (D-19 signale l'écart, sans le corriger).
+1. La variation entre deux analyses est réduite, pas supprimée.
+2. Le modèle dit presque toujours le niveau « à confirmer », même pour des profils seniors : la décision « sous réserve » est fréquente, et le plafond n'a joué en vrai que sur correction du recruteur.
 
 ## Tests
 
-- `npx vitest run` : 498 passent.
+- `npx vitest run` : 513 passent.
