@@ -141,6 +141,7 @@ export default function PositioningWizardPage() {
     setRecruiterAnswerEntries,
     appendRecruiterAnswer,
     removeRecruiterAnswerEntry,
+    restoreRecruiterAnswerEntry,
   } = store;
 
   const setTemplateConfig = useTemplateStore((s) => s.setTemplateConfig);
@@ -189,6 +190,11 @@ export default function PositioningWizardPage() {
       analysis,
     });
   }, [positioningData, mergedPhaseAnswersForCompare, analysis]);
+
+  /** Le dernier calcul a-t-il gardé trace des notes qu'il a prises en compte ? */
+  const hasAnalysisRecruiterSnapshot =
+    (positioningData as { analysis_recruiter_answers?: unknown } | undefined)?.analysis_recruiter_answers !=
+    null;
 
   const analysisSnapshotRecruiterEntries = useMemo(() => {
     const raw = (positioningData as { analysis_recruiter_answers?: unknown } | undefined)
@@ -1277,9 +1283,20 @@ export default function PositioningWizardPage() {
                   <QuestionsPanel
                     analysis={analysis}
                     onReAnalyze={handleReAnalyze}
-                    isAnalyzing={false}
+                    reAnalyzeDisabledReason={
+                      !canRunPositioningAnalysis
+                        ? 'Ajoutez la fiche de poste pour relancer l’analyse.'
+                        : updatePositioning.isPending
+                          ? 'Enregistrement en cours…'
+                          : null
+                    }
                     recruiterAnswerEntries={recruiterAnswerEntries}
                     appendRecruiterAnswer={appendRecruiterAnswer}
+                    removeRecruiterAnswerEntry={removeRecruiterAnswerEntry}
+                    restoreRecruiterAnswerEntry={restoreRecruiterAnswerEntry}
+                    analysisSnapshotRecruiterEntries={
+                      hasAnalysisRecruiterSnapshot ? analysisSnapshotRecruiterEntries : null
+                    }
                   />
                   {positioningIdParam ? (
                     <PositioningAnalysisHistoryPanel

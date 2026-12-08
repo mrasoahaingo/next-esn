@@ -44,6 +44,8 @@ interface PositioningState {
   setRecruiterAnswerEntries: (v: Record<string, PositioningRecruiterAnswerEntry[]>) => void;
   appendRecruiterAnswer: (key: string, text: string) => void;
   removeRecruiterAnswerEntry: (key: string, entryId: string) => void;
+  /** Remet une note retirée à sa place chronologique (« Annuler » du panneau Questions). */
+  restoreRecruiterAnswerEntry: (key: string, entry: PositioningRecruiterAnswerEntry) => void;
   reset: () => void;
 }
 
@@ -126,6 +128,14 @@ export const usePositioningStore = create<PositioningState>((set, get) => ({
       if (next.length === 0) delete nextMap[key];
       else nextMap[key] = next;
       return { recruiterAnswerEntries: nextMap };
+    }),
+
+  restoreRecruiterAnswerEntry: (key, entry) =>
+    set((s) => {
+      const prev = s.recruiterAnswerEntries[key] ?? [];
+      if (prev.some((e) => e.id === entry.id)) return {};
+      const next = [...prev, entry].sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+      return { recruiterAnswerEntries: { ...s.recruiterAnswerEntries, [key]: next } };
     }),
 
   reset: () => {

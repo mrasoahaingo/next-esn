@@ -655,6 +655,11 @@ Sans, rien) : les pages réglages, modèles et administration suivent sans être
   champ nu, « Version d'origine ». La bascule range le texte courant dans le côté quitté, rien ne se perd. La même
   bande porte l'attente (« Correction en cours… »), le succès sans changement (« Aucune faute trouvée. »), l'échec
   avec « Réessayer » et la proposition ignorée parce que le texte a bougé : pas de toast, tout reste au champ.
+- **Les notes du recruteur et le score** (panneau Questions du positionnement, `QuestionsPanel.tsx`, 2026-12-08) :
+  chaque question porte son état (« ? » en mono dans un cercle pointillé : à traiter ; coche `success` : traitée) ;
+  chaque note dit si elle compte déjà dans le score (« Dans le score ») ou non (« Pas encore dans le score », filet
+  gauche et mot en `warning`), d'après l'instantané du dernier calcul ; l'en-tête compte ces notes et dit de
+  relancer. Retirer une note : pas de dialogue, « Note retirée · Annuler » à sa place, le focus sur « Annuler ».
 - Pas de confirmation pour ce qui est réversible ; `AlertDialog` seulement pour supprimer.
 
 ## Mouvement
